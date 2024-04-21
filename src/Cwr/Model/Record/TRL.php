@@ -2,23 +2,27 @@
 
 declare(strict_types=1);
 
-namespace CWR\Models\Record;
+namespace Cwr\Model\Record;
 
-use CWR\Model;
+use Cwr\Model;
+use Cwr\Model\Record;
+use Cwr\Data\DataElement;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class TRL extends CWR\Model\BaseRecord
+class TRL extends BaseRecord
 {
 	protected $Transmission;
 
-	public function __construct() {
-		$this->Transmission = parent;
-		var_dump(parent instanceof CWR\Transmission);
+	public function __construct(\Cwr\Model\Transmission $Transmission)
+	{
+		parent::__construct('TRL');
+
+		$this->Transmission = $Transmission;
 
 		// Create DataElements
-		$this->data['GroupCount'] = new CWR\DataElement([
+		$this->_data['GroupCount'] = new DataElement([
 			"Name"			=> "Group Count",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -26,7 +30,7 @@ class TRL extends CWR\Model\BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of groups included within this file.",
 		]);
-		$this->data['TransactionCount'] = new CWR\DataElement([
+		$this->_data['TransactionCount'] = new DataElement([
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -34,7 +38,7 @@ class TRL extends CWR\Model\BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of transactions included within this file.",
 		]);
-		$this->data['RecordCount'] = new CWR\DataElement([
+		$this->_data['RecordCount'] = new DataElement([
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -52,23 +56,20 @@ class TRL extends CWR\Model\BaseRecord
 	 */
 	public function setGroupCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$this->_data['GroupCount']->setValue((int) $value);
 		}
-		$this->data['GroupCount']->setValue($value);
 	}
 
 	public function setTransactionCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$this->_data['TransactionCount']->setValue((int) $value);
 		}
-		$this->data['TransactionCount']->setValue($value);
 	}
 
 	public function setRecordCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$this->_data['RecordCount']->setValue((int) $value);
 		}
-		$this->data['RecordCount']->setValue($value);
 	}
 
 
@@ -78,13 +79,13 @@ class TRL extends CWR\Model\BaseRecord
 	 * ==============================================
 	 */
 	public function getGroupCount() {
-		return $this->data['GroupCount']->getValue();
+		return $this->_data['GroupCount']->getValue();
 	}
 	public function getTransactionCount() {
-		return $this->data['TransactionCount']->getValue();
+		return $this->_data['TransactionCount']->getValue();
 	}
 	public function getRecordCount() {
-		return $this->data['RecordCount']->getValue();
+		return $this->_data['RecordCount']->getValue();
 	}
 
 

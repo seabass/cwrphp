@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR;
+namespace Cwr;
 
 class Exception extends \Exception
 {

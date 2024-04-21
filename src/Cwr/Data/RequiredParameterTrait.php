@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,9 +9,9 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR\Traits;
+namespace Cwr\Data;
 
-use CWR;
+use Cwr;
 
 trait RequiredParameterTrait
 {
@@ -21,18 +21,8 @@ trait RequiredParameterTrait
 	 * O	Optional
 	 */
 
-	const AVAILABLE_CHOICES = ['M', 'C', 'O'];
 
-	protected $data = "O"; // default
-
-	
-	public function __construct($value = null) {
-		if($value) {
-			$this->setRequired($value);
-		}
-		return $this;
-	}
-
+	public $Required;
 	public function setRequired(string $value = '')
 	{
 		// TODO: catch bad data
@@ -41,26 +31,22 @@ trait RequiredParameterTrait
 			case true:
 			case 1:
 			case 'M':
-				$this->data = "M";
+				$this->Required = "M";
 				break;
 
 			case 'C':
-				$this->data = "C";
+				$this->Required = "C";
 				break;
 			
 			// false, 0, defaults
 			default:
-				$this->data = 'O';
+				$this->Required = 'O';
 				break;
 		}
 	}
 
-
-	// Link conditions here?
-
-
 	public function getRequired()
 	{
-		return $this->data;
+		return $this->Required;
 	}
 }

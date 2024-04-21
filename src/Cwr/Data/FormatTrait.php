@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,19 +9,19 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR\Traits;
+namespace Cwr\Data;
 
-use CWR;
+use Cwr;
 
-trait RequiredParameterTrait
-{
+trait FormatTrait
+{	
 	/**
 	 * A
 	 * Alpha or Alphanumeric
 	 * Default size: None
 	 * Any string containing valid ASCII text. Note that nulls are not acceptable and all alphabetic characters must be in upper case. If there is no data to be entered in an alpha field, blanks must be entered.
 	 */
-	const PROPERTY_TYPE_ALPHANUMERIC = 'A';
+	var $PROPERTY_TYPE_ALPHANUMERIC = 'A';
 
 
 	/**
@@ -32,7 +32,7 @@ trait RequiredParameterTrait
 	 * 
 	 * Internally cast as bool
 	 */
-	const PROPERTY_TYPE_BOOLEAN = 'B';
+	var $PROPERTY_TYPE_BOOLEAN = 'B';
 
 
 	/**
@@ -41,7 +41,7 @@ trait RequiredParameterTrait
 	 * Default size: 1
 	 * Field must be equal to <Y>es, <N>o, or <U>nknown. Note that the difference between Boolean and Flag is the allowance of an unknown condition for all fields declared as Flag.
 	 */
-	const PROPERTY_TYPE_FLAG = 'F';
+	var $PROPERTY_TYPE_FLAG = 'F';
 
 	/**
 	 * D
@@ -51,7 +51,7 @@ trait RequiredParameterTrait
 	 * 
 	 * Stored internally as php date
 	 */
-	const PROPERTY_TYPE_DATE = 'date';
+	var $PROPERTY_TYPE_DATE = 'date';
 
 
 	/**
@@ -60,7 +60,7 @@ trait RequiredParameterTrait
 	 * Default size: None
 	 * Numeric fields are to be right justified and zero filled. If there is an implied decimal point, it will be defined in the record layout. If there is no data to be entered in a numeric field, zeroes must be entered.
 	 */
-	const PROPERTY_TYPE_NUMERIC = 'N';
+	var $PROPERTY_TYPE_NUMERIC = 'N';
 
 
 	/**
@@ -69,7 +69,7 @@ trait RequiredParameterTrait
 	 * Default size: 6
 	 * Time/Duration fields are all formatted as HHMMSS. Time of day is to be expressed in 24 hour format, otherwise known as military time. If there is no data to be entered in a time or duration field, zeroes must be entered.
 	 */
-	const PROPERTY_TYPE_TIME = 'T';
+	var $PROPERTY_TYPE_TIME = 'T';
 
 
 	/**
@@ -78,18 +78,11 @@ trait RequiredParameterTrait
 	 * Default size: None
 	 * The valid entries for these fields come from a list in the field description or a table. Note that the values for these tables are to be found in the Lookup Table document.
 	 */
-	const PROPERTY_TYPE_LOOKUP = 'L';
-
-	protected $data = "O"; // default
+	var $PROPERTY_TYPE_LOOKUP = 'L';
 
 
-	public function __construct($value = null) {
-		if($value) {
-			$this->setFormat($value);
-		}
-		return $this;
-	}
 
+	public $Format;
 	public function setFormat(string $value = '')
 	{
 		$value = strtoupper(trim((string) $value));
@@ -100,13 +93,13 @@ trait RequiredParameterTrait
 
 		$formats = ['A', 'B', 'F', 'D', 'N', 'T', 'L'];
 		if(in_array($value, $formats)) {
-			$this->data = $value;
+			$this->Format = $value;
 		}
 	}
 
 
 	public function getFormat()
 	{
-		return $this->data;
+		return $this->Format;
 	}
 }

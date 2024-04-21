@@ -2,30 +2,37 @@
 
 declare(strict_types=1);
 
-namespace CWR\Models\Record;
+namespace Cwr\Model\Record;
 
-use CWR\Model;
+use Cwr\Model;
+use Cwr\Model\Record;
+use Cwr\Data\DataElement;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class GRH extends CWR\Model\TransmissionGroup
+class GRH extends BaseRecord
 {
-	protected $TransmissionGroup;
+	protected $Group;
 
-	public function __construct() {
-		$this->TransmissionGroup = parent;
+	public function __construct(\Cwr\Model\Group $Group)
+	{
+		parent::__construct('GRH');
+
+		$this->Group = $Group;
+
 
 		// Create DataElements
-		$this->data['TransactionType'] = new CWR\DataElement([
+		$this->_data['TransactionType'] = new DataElement([
 			"Name"			=> "Transaction Type",
 			"Start"			=> 4,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "M",
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
+			"DefaultValue"	=> $this->Group->TransactionType,
 		]);
-		$this->data['GroupID'] = new CWR\DataElement([
+		$this->_data['GroupID'] = new DataElement([
 			"Name"			=> "Group ID",
 			"Start"			=> 7,
 			"Size"			=> 5,
@@ -33,15 +40,15 @@ class GRH extends CWR\Model\TransmissionGroup
 			"Required"		=> "M",
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
 		]);
-		$this->data['TransactionVersionNumber'] = new CWR\DataElement([
+		$this->_data['TransactionVersionNumber'] = new DataElement([
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
 			"Size"			=> 5,
 			"Format"		=> "A",
 			"Required"		=> "M",
-			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For CWR version 2.1, set to 02.10",
+			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
 		]);
-		$this->data['BatchRequest'] = new CWR\DataElement([
+		$this->_data['BatchRequest'] = new DataElement([
 			"Name"			=> "Batch request",
 			"Start"			=> 17,
 			"Size"			=> 10,
@@ -49,13 +56,13 @@ class GRH extends CWR\Model\TransmissionGroup
 			"Required"		=> "O",
 			"Description"	=> "A unique sequential number to identify the group. This number is managed by the submitter to identify the group among multiple submission files",
 		]);
-		$this->data['SubmissionType'] = new CWR\DataElement([
+		$this->_data['SubmissionType'] = new DataElement([
 			"Name"			=> "Submission/Distribution type",
 			"Start"			=> 17,
 			"Size"			=> 2,
 			"Format"		=> "L",
 			"Required"		=> "C",
-			"Description"	=> "Set to blank - Not used for CWR",
+			"Description"	=> "Set to blank - Not used for Cwr",
 		]);
 
 		return $this;
@@ -75,7 +82,7 @@ class GRH extends CWR\Model\TransmissionGroup
 		$value = strtoupper(trim((string) $value));
 		if($value && in_array($value, $this->__getTransactionTypes())) {
 
-			$this->data['TransactionType']->setValue($value);
+			$this->_data['TransactionType']->setValue($value);
 		}
 		return $this;
 	}
@@ -84,7 +91,7 @@ class GRH extends CWR\Model\TransmissionGroup
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->data['GroupID']->setValue($value);
+			$this->_data['GroupID']->setValue($value);
 		}
 		return $this;
 	}
@@ -93,7 +100,7 @@ class GRH extends CWR\Model\TransmissionGroup
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->data['TransactionVersionNumber']->setValue($value);
+			$this->_data['TransactionVersionNumber']->setValue($value);
 		}
 		return $this;
 	}
@@ -102,7 +109,7 @@ class GRH extends CWR\Model\TransmissionGroup
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->data['BatchRequest']->setValue($value);
+			$this->_data['BatchRequest']->setValue($value);
 		}
 		return $this;
 	}
@@ -111,7 +118,7 @@ class GRH extends CWR\Model\TransmissionGroup
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->data['SubmissionType']->setValue($value);
+			$this->_data['SubmissionType']->setValue($value);
 		}
 		return $this;
 	}
@@ -123,19 +130,19 @@ class GRH extends CWR\Model\TransmissionGroup
 	 * ==============================================
 	 */
 	public function getTransactionType() {
-		return $this->data['TransactionType']->getValue();
+		return $this->_data['TransactionType']->getValue();
 	}
 	public function getGroupID() {
-		return $this->data['GroupID']->getValue();
+		return $this->_data['GroupID']->getValue();
 	}
 	public function getTransactionVersionNumber() {
-		return $this->data['TransactionVersionNumber']->getValue();
+		return $this->_data['TransactionVersionNumber']->getValue();
 	}
 	public function getBatchRequest() {
-		return $this->data['BatchRequest']->getValue();
+		return $this->_data['BatchRequest']->getValue();
 	}
 	public function getSubmissionType() {
-		return $this->data['SubmissionType']->getValue();
+		return $this->_data['SubmissionType']->getValue();
 	}
 
 
@@ -173,7 +180,7 @@ class GRH extends CWR\Model\TransmissionGroup
 
 
 		/*
-		 * 4. For use of the CWR version 2 as described in this document, the Version Number must be '02.20’. (GR)
+		 * 4. For use of the Cwr version 2 as described in this document, the Version Number must be '02.20’. (GR)
 		 */
 
 
@@ -183,7 +190,7 @@ class GRH extends CWR\Model\TransmissionGroup
 
 
 		/*
-		 * Note: Submission / Distribution Type is used only in the case of audio-visual transactions. This field will be ignored for CWR transactions.
+		 * Note: Submission / Distribution Type is used only in the case of audio-visual transactions. This field will be ignored for Cwr transactions.
 		 */
 
 
@@ -209,9 +216,9 @@ class GRH extends CWR\Model\TransmissionGroup
 
 
 		/**
-		 * 3. If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the CWR Sender ID and Codes Table 
+		 * 3. If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the Cwr Sender ID and Codes Table 
 		 * 
-		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the CWR Sender ID and Codes Table. (ER)
+		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the Cwr Sender ID and Codes Table. (ER)
 		 * 
 		 */
 		if(in_array(['PB', 'WR', 'AA'], $this->__get('SenderType'))) {
@@ -229,7 +236,7 @@ class GRH extends CWR\Model\TransmissionGroup
 
 		
 		/**
-		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the CWR Sender ID and Codes Table. (ER)
+		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)
 		 * 
 		 */
 
@@ -280,7 +287,7 @@ class GRH extends CWR\Model\TransmissionGroup
 
 		
 		/**
-		 * 12. If the Sender Type is PB, the Sender ID must be for an approved CWR participant. (ER)
+		 * 12. If the Sender Type is PB, the Sender ID must be for an approved Cwr participant. (ER)
 		 * 
 		 */
 
@@ -308,7 +315,7 @@ class GRH extends CWR\Model\TransmissionGroup
 
 
 		/**
-		  * 16. Revision number if entered must be a valid CWR version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)
+		  * 16. Revision number if entered must be a valid Cwr version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)
 		  *
 		  */
 
@@ -332,7 +339,7 @@ class GRH extends CWR\Model\TransmissionGroup
 	 * 		AA = Administrative Agency
 	 * 		WR = Writer
 	 * 
-	 * If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.
+	 * If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.
 	 */
 	protected function __getTransactionTypes() {
 		return [

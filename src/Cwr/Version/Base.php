@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CWR\Versions;
+namespace Cwr\Version;
 
 abstract class Base extends \stdClass
 {

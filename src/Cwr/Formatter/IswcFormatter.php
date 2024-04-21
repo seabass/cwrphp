@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace CWR\Formatter;
+namespace Cwr\Formatter;
 
-class IswcFormatter extends CWR
+class IswcFormatter extends Cwr
 {
 
 	public function formatIswc($iswc)

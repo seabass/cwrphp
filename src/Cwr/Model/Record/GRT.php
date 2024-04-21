@@ -2,23 +2,27 @@
 
 declare(strict_types=1);
 
-namespace CWR\Models\Record;
+namespace Cwr\Model\Record;
 
-use CWR\Model;
+use Cwr\Model;
+use Cwr\Model\Record;
+use Cwr\Data\DataElement;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class GRT extends CWR\Model\BaseRecord
+class GRT extends BaseRecord
 {
-	protected $Transmission;
+	protected $Group;
 
-	public function __construct() {
-		$this->Transmission = parent;
-		var_dump(parent instanceof CWR\Transmission);
+	public function __construct(\Cwr\Model\Group $Group)
+	{
+		parent::__construct('GRT');
+
+		$this->Group = $Group;
 
 		// Create DataElements
-		$this->data['GroupID'] = new CWR\DataElement([
+		$this->_data['GroupID'] = new DataElement([
 			"Name"			=> "Group ID",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -26,7 +30,7 @@ class GRT extends CWR\Model\BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
 		]);
-		$this->data['TransactionCount'] = new CWR\DataElement([
+		$this->_data['TransactionCount'] = new DataElement([
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -34,7 +38,7 @@ class GRT extends CWR\Model\BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of transactions included within this file.",
 		]);
-		$this->data['RecordCount'] = new CWR\DataElement([
+		$this->_data['RecordCount'] = new DataElement([
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -42,7 +46,7 @@ class GRT extends CWR\Model\BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
-		$this->data['CurrencyIndicator'] = new CWR\DataElement([
+		$this->_data['CurrencyIndicator'] = new DataElement([
 			"Name"			=> "Currency indicator",
 			"Start"			=> 25,
 			"Size"			=> 3,
@@ -50,7 +54,7 @@ class GRT extends CWR\Model\BaseRecord
 			"Required"		=> "C",
 			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
 		]);
-		$this->data['TotalMonetaryValue'] = new CWR\DataElement([
+		$this->_data['TotalMonetaryValue'] = new DataElement([
 			"Name"			=> "Total monetary value",
 			"Start"			=> 25,
 			"Size"			=> 10,
@@ -68,37 +72,37 @@ class GRT extends CWR\Model\BaseRecord
 	 */
 	public function setGroupCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$value = strtoupper(trim((string) $value));
 		}
-		$this->data['GroupCount']->setValue($value);
+		$this->_data['GroupCount']->setValue($value);
 	}
 
 	public function setTransactionCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$value = strtoupper(trim((string) $value));
 		}
-		$this->data['RecordCount']->TransactionCount($value);
+		$this->_data['RecordCount']->TransactionCount($value);
 	}
 
 	public function setRecordCount($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$value = strtoupper(trim((string) $value));
 		}
-		$this->data['RecordCount']->setValue($value);
+		$this->_data['RecordCount']->setValue($value);
 	}
 
 	public function setCurrencyIndicator($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$value = strtoupper(trim((string) $value));
 		}
-		$this->data['CurrencyIndicator']->setValue($value);
+		$this->_data['CurrencyIndicator']->setValue($value);
 	}
 
 	public function setTotalMonetaryValue($value) {
 		if($value) {
-			$value = strtoupper(trim((string) $value);
+			$value = strtoupper(trim((string) $value));
 		}
-		$this->data['TotalMonetaryValue']->setValue($value);
+		$this->_data['TotalMonetaryValue']->setValue($value);
 	}
 
 
@@ -109,23 +113,23 @@ class GRT extends CWR\Model\BaseRecord
 	 */
 	
 	public function getGroupCount() {
-		return $this->data['GroupCount']->getValue();
+		return $this->_data['GroupCount']->getValue();
 	}
 	
 	public function getTransactionCount() {
-		return $this->data['TransactionCount']->getValue();
+		return $this->_data['TransactionCount']->getValue();
 	}
 	
 	public function getRecordCount() {
-		return $this->data['RecordCount']->getValue();
+		return $this->_data['RecordCount']->getValue();
 	}
 	
 	public function getCurrencyIndicator() {
-		return $this->data['CurrencyIndicator']->getValue();
+		return $this->_data['CurrencyIndicator']->getValue();
 	}
 	
 	public function getTotalMonetaryValue() {
-		return $this->data['TotalMonetaryValue']->getValue();
+		return $this->_data['TotalMonetaryValue']->getValue();
 	}
 
 
@@ -155,7 +159,7 @@ class GRT extends CWR\Model\BaseRecord
 		/**
 		 * 3. Record count must be equal to the total number of physical records inclusive of the GRH and GRT records. (GR)
 		 * 
-		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
+		 * Note: Currency Indicator and Total Monetary Value will be ignored for Cwr.
 		 */
 		$ValidationRules_list['GRT_3'] = new Rules\Key('RecordCount', new Rules\AllOf(
 			new Rules\Equals($this->countRecords()),
@@ -165,7 +169,7 @@ class GRT extends CWR\Model\BaseRecord
 		/**
 		 * 4. Currency Indicator is mandatory if Total Monetary Value is provided (GR).
 		 * 
-		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
+		 * Note: Currency Indicator and Total Monetary Value will be ignored for Cwr.
 		 */
 		if($this->_data['TotalMonetaryValue']) {
 			$ValidationRules_list['GRT_4'] = new Rules\Key('CurrencyIndicator', new Rules\AllOf(
@@ -197,8 +201,8 @@ class GRT extends CWR\Model\BaseRecord
 
 		/*
 		$this->TransmissionHeader->validate();
-		foreach($this->_data['TransmissionGroups'] as $TransmissionGroup) {
-			$TransmissionGroup->validate();
+		foreach($this->_data['Groups'] as $Group) {
+			$Group->validate();
 		}
 		$this->TransmissionTrailer->validate();
 		*/

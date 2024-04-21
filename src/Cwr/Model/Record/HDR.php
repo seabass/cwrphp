@@ -2,40 +2,43 @@
 
 declare(strict_types=1);
 
-namespace CWR\Models\Record;
+namespace Cwr\Model\Record;
 
-use CWR\Model;
+use Cwr\Model;
+use Cwr\Model\Record;
+use Cwr\Data\DataElement;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class HDR extends CWR\Model\TransmissionGroup
+class HDR extends BaseRecord
 {
-	const EDI_VERSION = "01.10";
+	protected $Transmission;
 
-	protected $TransmissionGroup;
+	public function __construct(\Cwr\Model\Transmission $Transmission)
+	{
+		parent::__construct('HDR');
 
-	public function __construct() {
-		$this->TransmissionGroup = parent;
+		$this->Transmission = $Transmission;
 		
 		// Create DataElements
-		$this->data['SenderType'] = new CWR\DataElement([
+		$this->_data['SenderType'] = new DataElement([
 			"Name"			=> "Sender Type",
 			"Start"			=> 4,
 			"Size"			=> 2,
 			"Format"		=> "A",
 			"Required"		=> "M",
-			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.",
+			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
 		]);
-		$this->data['SenderID'] = new CWR\DataElement([
+		$this->_data['SenderID'] = new DataElement([
 			"Name"			=> "Sender ID",
 			"Start"			=> 6,
 			"Size"			=> 9,
 			"Format"		=> "N",
 			"Required"		=> "M",
-			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned CWR IPI # in this field. These values reside in the CWR Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If CWR Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the CWR Sender ID.",
+			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
 		]);
-		$this->data['SenderName'] = new CWR\DataElement([
+		$this->_data['SenderName'] = new DataElement([
 			"Name"			=> "Sender Name",
 			"Start"			=> 15,
 			"Size"			=> 45,
@@ -43,16 +46,16 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "M",
 			"Description"	=> "The name of the sender (publisher, society, agency)",
 		]);
-		$this->data['EDIStandardVersionNumber'] = new CWR\DataElement([
+		$this->_data['EDIStandardVersionNumber'] = new DataElement([
 			"Name"			=> "EDI Standard Version Number",
 			"Start"			=> 60,
 			"Size"			=> 5,
 			"Format"		=> "A",
 			"Required"		=> "M",
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
-			"DefaultValue"	=> $this->EDI_VERSION, // this Class
+			"DefaultValue"	=> $this->getConfig('EDI_VERSION'),
 		]);
-		$this->data['CreationDate'] = new CWR\DataElement([
+		$this->_data['CreationDate'] = new DataElement([
 			"Name"			=> "Creation Date",
 			"Start"			=> 65,
 			"Size"			=> 8,
@@ -60,7 +63,7 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "M",
 			"Description"	=> "The date that this file was created.",
 		]);
-		$this->data['CreationTime'] = new CWR\DataElement([
+		$this->_data['CreationTime'] = new DataElement([
 			"Name"			=> "Creation Time",
 			"Start"			=> 73,
 			"Size"			=> 6,
@@ -68,7 +71,7 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "M",
 			"Description"	=> "The time of day that this file was created.",
 		]);
-		$this->data['TransmissionDate'] = new CWR\DataElement([
+		$this->_data['TransmissionDate'] = new DataElement([
 			"Name"			=> "Transmission Date",
 			"Start"			=> 79,
 			"Size"			=> 8,
@@ -76,7 +79,7 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "M",
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
 		]);
-		$this->data['CharacterSet'] = new CWR\DataElement([
+		$this->_data['CharacterSet'] = new DataElement([
 			"Name"			=> "Character Set",
 			"Start"			=> 87,
 			"Size"			=> 15,
@@ -84,23 +87,23 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "O",
 			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
 		]);
-		$this->data['Version'] = new CWR\DataElement([
+		$this->_data['Version'] = new DataElement([
 			"Name"			=> "Version",
 			"Start"			=> 102,
 			"Size"			=> 3,
 			"Format"		=> "A",
 			"Required"		=> "O",
-			"Description"	=> "CWR version (2.2)",
+			"Description"	=> "Cwr version (2.2)",
 		]);
-		$this->data['Revision'] = new CWR\DataElement([
+		$this->_data['Revision'] = new DataElement([
 			"Name"			=> "Revision",
 			"Start"			=> 105,
 			"Size"			=> 3,
 			"Format"		=> "N",
 			"Required"		=> "O",
-			"Description"	=> "CWR revision number",
+			"Description"	=> "Cwr revision number",
 		]);
-		$this->data['SoftwarePackage'] = new CWR\DataElement([
+		$this->_data['SoftwarePackage'] = new DataElement([
 			"Name"			=> "Software Package",
 			"Start"			=> 108,
 			"Size"			=> 30,
@@ -108,14 +111,14 @@ class HDR extends CWR\Model\TransmissionGroup
 			"Required"		=> "O",
 			"Description"	=> "Name of the software package from which the file originated",
 		]);
-		$this->data['SoftwarePackageVersion'] = new CWR\DataElement([
+		$this->_data['SoftwarePackageVersion'] = new DataElement([
 			"Name"			=> "Software Package Version",
 			"Start"			=> 138,
 			"Size"			=> 30,
 			"Format"		=> "A",
 			"Required"		=> "O",
 			"Description"	=> "Version of the software package from which the file originated",
-			"DefaultValue"	=> $this->CWR_VERSION, // from root
+			"DefaultValue"	=> self::CWR_VERSION,
 		]);
 
 		return $this;
@@ -133,7 +136,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value && in_array($value, $this->__getSenderTypes())) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['SenderType']->setValue($value);
+			$this->_data['SenderType']->setValue($value);
 		}
 		return $this;
 	}
@@ -143,7 +146,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['SenderID']->setValue($value);
+			$this->_data['SenderID']->setValue($value);
 		}
 		return $this;
 	}
@@ -153,7 +156,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['SenderName']->setValue($value);
+			$this->_data['SenderName']->setValue($value);
 		}
 		return $this;
 	}
@@ -163,7 +166,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['RecordType']->setValue($EDIStandardVersionNumber);
+			$this->_data['RecordType']->setValue($EDIStandardVersionNumber);
 		}
 		return $this;
 	}
@@ -173,7 +176,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['CreationDate']->setValue($value);
+			$this->_data['CreationDate']->setValue($value);
 		}
 		return $this;
 	}
@@ -183,7 +186,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['CreationTime']->setValue($value);
+			$this->_data['CreationTime']->setValue($value);
 		}
 		return $this;
 	}
@@ -193,7 +196,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['RecordType']->TransmissionDate($value);
+			$this->_data['RecordType']->TransmissionDate($value);
 		}
 		return $this;
 	}
@@ -203,7 +206,7 @@ class HDR extends CWR\Model\TransmissionGroup
 		if($value && in_array($value, $this->__getCharacterSets())) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->data['CharacterSet']->setValue($value);
+			$this->_data['CharacterSet']->setValue($value);
 		}
 		return $this;
 	}
@@ -216,48 +219,43 @@ class HDR extends CWR\Model\TransmissionGroup
 	 */
 
 	public function getSenderType() {
-		return $this->data['SenderType']->getValue();
+		return $this->_data['SenderType']->getValue();
 	}
 	public function getSenderID() {
-		return $this->data['SenderID']->getValue();
+		return $this->_data['SenderID']->getValue();
 	}
 	public function getSenderName() {
-		return $this->data['SenderName']->getValue();
+		return $this->_data['SenderName']->getValue();
 	}
 	public function getEDIStandardVersionNumber() {
-		return $this->data['EDIStandardVersionNumber']->getValue();
+		return $this->_data['EDIStandardVersionNumber']->getValue();
 	}
 	public function getCreationDate() {
-		return $this->data['CreationDate']->getValue();
+		return $this->_data['CreationDate']->getValue();
 	}
 	public function getCreationTime() {
-		return $this->data['CreationTime']->getValue();
+		return $this->_data['CreationTime']->getValue();
 	}
 	public function getTransmissionDate() {
-		return $this->data['TransmissionDate']->getValue();
+		return $this->_data['TransmissionDate']->getValue();
 	}
 	public function getCharacterSet() {
-		return $this->data['CharacterSet']->getValue();
+		return $this->_data['CharacterSet']->getValue();
 	}
 	public function getVersion() {
-		return $this->data['Version']->getValue();
+		return $this->_data['Version']->getValue();
 	}
 	public function getRevision() {
-		return $this->data['Revision']->getValue();
+		return $this->_data['Revision']->getValue();
 	}
 	public function getSoftwarePackage() {
-		return $this->data['SoftwarePackage']->getValue();
+		return $this->_data['SoftwarePackage']->getValue();
 	}
 	public function getSoftwarePackageVersion() {
-		return $this->data['SoftwarePackageVersion']->getValue();
+		return $this->_data['SoftwarePackageVersion']->getValue();
 	}
 	
 
-	/**
-	 * ==============================================
-	 * VALIDATION
-	 * ==============================================
-	 */
 
 	protected function getValidationRules() {
 		$ValidationRules_list = [];
@@ -284,9 +282,9 @@ class HDR extends CWR\Model\TransmissionGroup
 
 
 		/**
-		 * 3. If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the CWR Sender ID and Codes Table 
+		 * 3. If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the Cwr Sender ID and Codes Table 
 		 * 
-		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the CWR Sender ID and Codes Table. (ER)
+		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the Cwr Sender ID and Codes Table. (ER)
 		 * 
 		 */
 		if(in_array(['PB', 'WR', 'AA'], $this->__get('SenderType'))) {
@@ -304,7 +302,7 @@ class HDR extends CWR\Model\TransmissionGroup
 
 		
 		/**
-		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the CWR Sender ID and Codes Table. (ER)
+		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)
 		 * 
 		 */
 
@@ -355,7 +353,7 @@ class HDR extends CWR\Model\TransmissionGroup
 
 		
 		/**
-		 * 12. If the Sender Type is PB, the Sender ID must be for an approved CWR participant. (ER)
+		 * 12. If the Sender Type is PB, the Sender ID must be for an approved Cwr participant. (ER)
 		 * 
 		 */
 
@@ -383,7 +381,7 @@ class HDR extends CWR\Model\TransmissionGroup
 
 
 		/**
-		  * 16. Revision number if entered must be a valid CWR version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)
+		  * 16. Revision number if entered must be a valid Cwr version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)
 		  *
 		  */
 
@@ -407,7 +405,7 @@ class HDR extends CWR\Model\TransmissionGroup
 	 * 		AA = Administrative Agency
 	 * 		WR = Writer
 	 * 
-	 * If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.
+	 * If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.
 	 */
 	protected function __getSenderTypes() {
 		return [

@@ -1,0 +1,67 @@
+<?php
+declare(strict_types=1);
+
+namespace Cwr\Model;
+
+use Cwr\Model;
+use Cwr\Model\Record;
+use Cwr\Data\DataElement;
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+final class TransactionGroup extends Model
+{
+	private $Group; //TransmissionGroup
+
+	public $TransactionSequenceNumber;
+	public $RecordSequenceNumber;
+
+	public function __construct(\Cwr\Model\Group $Group)
+	{
+		parent::__construct();
+
+		$this->TransactionSequenceNumber = 0;
+		$this->RecordSequenceNumber = 0;
+
+		$this->Group = $Group;
+
+		$this->_data['Records'] = new \Cwr\Collection();
+	}
+
+	public function createRecord()
+	{
+		$fqcn = '\Cwr\Model\Record\\' . $this->Group->TransactionType;
+		$Record = new $fqcn($this);
+
+		// Iterate RecordSequenceNumber
+		$Record->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
+
+		$this->_data['Records'][] = $Record;
+
+		return $Record;
+
+	}
+
+	protected function iterateRecordSequenceNumber() {
+		return $this->RecordSequenceNumber++;
+	}
+	
+
+	public function setTransactionSequenceNumber($value)
+	{
+		if($value)
+		{
+			$this->_data['TransactionSequenceNumber']->setValue((int) $value);
+		}
+		return $this;
+	}
+
+	// Deep count: we return the total number of Records in all TransactionRecords in all Records
+	public function countRecords() {
+		$total_Records = 0;
+		foreach($this->_data['Records'] as $Record) {
+			$total_Records += $Record->countRecords();
+		}
+		return $total_Records;
+	}
+}

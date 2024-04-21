@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace CWR\Formatter;
+namespace Cwr\Formatter;
 
-class NumberFormatter extends CWR
+class NumberFormatter extends Cwr
 {
 
 	public function formatNumber($n, $field_length)

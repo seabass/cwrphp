@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,25 +9,25 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR;
+namespace Cwr;
 
-abstract class Model implements \JsonSerializable, \ArrayAccess
+use Cwr\Root;
+
+abstract class Model extends Root
+//abstract class Model implements \JsonSerializable, \ArrayAccess
 //abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
 {
 
 	protected $_data;
 	protected $_associated_objects;
 
-	public function __construct() {
+	public function __construct()
+	{
+		parent::__construct();
+
 		$this->_data = [];
 		$this->_associated_objects = [];
 	}
-
-	public function validate() {
-		// TODO
-		return true; // yay
-	}
-
 
 
 	public function __isset($property)
@@ -67,7 +67,7 @@ abstract class Model implements \JsonSerializable, \ArrayAccess
 	{
 		$DataArray = [];
 		foreach($this->_data as $key => $DataElement) {
-			$DataArray[$key] => $DataElement->getFormattedValue();
+			$DataArray[$key] = $DataElement->getFormattedValue();
 		}
 		return $DataArray;
 
@@ -78,7 +78,8 @@ abstract class Model implements \JsonSerializable, \ArrayAccess
 
 
 
-	public function validate() {
+	public function validate()
+	{
 
 		$ValidationRules_list = $this->__getValidationRules();
 		if($ValidationRules_list)

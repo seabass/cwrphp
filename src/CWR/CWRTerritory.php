@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,14 +9,14 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR;
+namespace Cwr;
 
-use CWR\Data\Territory;
-//use CWR\Exceptions\InvalidTerritoryException;
+use Cwr\Data\Territory;
+//use Cwr\Exceptions\InvalidTerritoryException;
 //use Throwable;
 
 
-class CWRTerritory extends CWR
+class CwrTerritory extends Cwr
 {
 
 	public function __construct()

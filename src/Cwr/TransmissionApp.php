@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,29 +9,38 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR;
+namespace Cwr;
 
-use CWR\Models\Transmission;
+use Cwr\Root;
+use Cwr\Model\Transmission;
 
 
-class Application
+class TransmissionApp extends Root
 {
-	public const CWR_VERSION = 22;
+
 
 	public $Transmission;
 	//protected $Application;
-	//protected $File = new CWR\File;
+	//protected $File = new Cwr\File;
 
 	public function __construct()
 	{
-		$this->Transmission = new Models\Transmission\Transmission();
+		parent::__construct();
+		$this->createTransmission();
 	}
 
+	public function createTransmission()
+	{
+		$this->Transmission = new Transmission($this);
+
+		return $this->Transmission;
+	}
 
 	public function createRecord($type)
 	{
 
-		if(!$type) {
+		if(!$type)
+		{
 			throw new Exception('addRecord requires a type');
 		}
 		$type = strtoupper(trim((string) $type));
@@ -39,11 +48,12 @@ class Application
 			//'HDR',
 			'NWR',
 		];
-		if(!in_array($type, $supported_records)) {
+		if(!in_array($type, $supported_records))
+		{
 			throw new Exception('unsupported type "' . $type . '" provided for addRecord');
 		}
 
-		return new CWR\Record($type);
+		return new Cwr\Record($type);
 
 	}
 

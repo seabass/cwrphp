@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CWRPHP package.
+ * This file is part of the CwrPHP package.
  * 
  * (c) Sebastian Wolff <seabass88@gmail.com>
  * 
@@ -9,29 +9,39 @@
  * file that was distributed with this source code.
  */
 
-namespace CWR;
+namespace Cwr\Data;
 
-use CWR\Traits\RequiredParameterTrait;
-use CWR\Traits\DataFormatTrait;
+use Cwr\Data\RequiredParameterTrait;
+use Cwr\Data\FormatTrait;
 
-abstract class DataElement
+class DataElement
 {
+	use RequiredParameterTrait; //Required
+	use FormatTrait; //Format
 
-	public $Value = null;
-	public $DefaultValue = null;
+	public $Value;
+	public $DefaultValue;
 
-	public $Name = "";
-	public $Start = 1;
-	public $Size = 1;
-	public $Format = new DataFormatTrait();
-	public $Required = new RequiredParameterTrait();
-	public $Description = "";
-	public $Validation = [];
+	public $Name;
+	public $Start;
+	public $Size;
+	public $Description;
+	public $Validation;
 
 	public function __construct(
 		mixed $DataElement = [],
 	)
 	{
+		// Defaults
+
+		$this->Name = "";
+		$this->Start = 1;
+		$this->Size = 1;
+		$this->Description = "";
+		$this->Validation = [];
+
+		// Parse data
+
 		$fields = ['Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue'];
 
 		foreach($DataElement as $key => $value)
@@ -39,11 +49,19 @@ abstract class DataElement
 			if(in_array($key, $fields))
 			{
 				$func = 'set' . $key;
-				call_user_func([$this, $func], $value);
+				if($value) {
+					call_user_func([$this, $func], $value);
+				}
 			}
 		}
 	}
 
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
 	public function setName(string $value)
 	{
 		$this->Name = trim((string) $value);
@@ -58,20 +76,13 @@ abstract class DataElement
 	{
 		$this->Size = trim((string) $value);
 	}
-	
-	public function setFormat($value)
-	{
-		$this->Format->setFormat($value);
-	}
-	
-	public function setRequired($value)
-	{
-		$this->Required->setRequired($value);
-	}
-	
 	public function setDescription(string $value)
 	{
 		$this->Description = trim((string) $value);
+	}
+	public function setDefaultValue(string $value)
+	{
+		$this->DefaultValue = trim((string) $value);
 	}
 	
 	public function setValue($value)
@@ -87,6 +98,14 @@ abstract class DataElement
 		$this->Value = $value;
 	}
 
+
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
 	public function getRawValue()
 	{
 
@@ -98,7 +117,11 @@ abstract class DataElement
 	}
 
 
-
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
 	public function setValidation(array $value)
 	{
 		$this->Validation = $value;
@@ -108,5 +131,5 @@ abstract class DataElement
 	{
 
 	}
-
+	
 }

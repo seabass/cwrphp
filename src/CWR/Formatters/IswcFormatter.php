@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace CWR\Formatter;
+
+class IswcFormatter extends CWR
+{
+
+	public function formatIswc($iswc)
+	{
+		// "T-345246800-1" -> "T3452468001"
+		if(!$iswc) {
+			return null;
+		}
+		$iswc = strtoupper(trim((string) $iswc));
+		// TODO: check checkdigit
+		return str_replace(['-','.'], ['',''], $iswc);
+	}
+}

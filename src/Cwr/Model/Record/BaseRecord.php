@@ -12,6 +12,13 @@ abstract class BaseRecord extends Model
 {
 	private $data;
 
+	public $name;
+	public $type;
+
+	public const RECORD_TYPE_HEADER = "Header"; //HDR, GRH, GRT, TRL
+	public const RECORD_TYPE_TRANSACTION_HEADER = "TransactionHeader";
+	public const RECORD_TYPE_DETAIL_RECORD = "DetailRecord";
+
 	public function __construct($RecordType_value)
 	{
 		parent::__construct();
@@ -31,12 +38,35 @@ abstract class BaseRecord extends Model
 			"Description"	=> "Dynamic Header",
 		]);
 
-		$this->__set("RecordType", $RecordType_value);
+		$this->name = $RecordType_value;
+		$this->setRecordType($RecordType_value);
 
 
 		return $this;
 	}
 
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */ 
+
+
+	public function getRecordType()
+	{
+		$this->_data['RecordType'];
+	}
+
+	public function getTransactionSequenceNumber()
+	{
+		return $this->_data['TransactionSequenceNumber'];
+	}
+	
+	public function getRecordSequenceNumber()
+	{
+		return $this->_data['RecordSequenceNumber'];
+	}
 
 	/**
 	 * ==============================================
@@ -48,7 +78,8 @@ abstract class BaseRecord extends Model
 
 	public function setRecordType($value)
 	{
-		if($value && in_array($value, $this->getSupportedRecordTypes())) {
+		if($value) {
+		//if($value && in_array($value, $this->getSupportedRecordTypes())) {
 			$value = strtoupper(trim((string) $value));
 
 			$this->_data['RecordType']->setValue($value);
@@ -114,5 +145,17 @@ abstract class BaseRecord extends Model
 			"EXC",
 			"ACK",
 		];
+	}
+
+
+	/**
+	 * ==============================================
+	 * DATA EXPORTERS
+	 * ==============================================
+	 */ 
+
+	public function getLineText()
+	{
+		
 	}
 }

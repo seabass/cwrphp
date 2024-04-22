@@ -13,11 +13,12 @@ use Respect\Validation\Exceptions\NestedValidationException;
 
 class TRL extends BaseRecord
 {
-	protected $Transmission;
+	private $Transmission;
 
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('TRL');
+		$this->type = parent::RECORD_TYPE_HEADER;
 
 		$this->Transmission = $Transmission;
 
@@ -46,6 +47,15 @@ class TRL extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
+
+		$this->Exportables = [
+			'RecordType',
+			'GroupCount',
+			'TransactionCount',
+			'RecordCount',
+		];
+
+		return $this;
 	}
 
 

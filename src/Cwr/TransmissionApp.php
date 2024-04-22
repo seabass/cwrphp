@@ -13,6 +13,7 @@ namespace Cwr;
 
 use Cwr\Root;
 use Cwr\Model\Transmission;
+use Cwr\System\Textadapter;
 
 
 class TransmissionApp extends Root
@@ -34,27 +35,6 @@ class TransmissionApp extends Root
 		$this->Transmission = new Transmission($this);
 
 		return $this->Transmission;
-	}
-
-	public function createRecord($type)
-	{
-
-		if(!$type)
-		{
-			throw new Exception('addRecord requires a type');
-		}
-		$type = strtoupper(trim((string) $type));
-		$supported_records = [
-			//'HDR',
-			'NWR',
-		];
-		if(!in_array($type, $supported_records))
-		{
-			throw new Exception('unsupported type "' . $type . '" provided for addRecord');
-		}
-
-		return new Cwr\Record($type);
-
 	}
 
 }

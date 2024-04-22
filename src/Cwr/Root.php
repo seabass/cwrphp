@@ -11,20 +11,30 @@
 
 namespace Cwr;
 
+use \Cwr\Trait\ConfigTrait;
+
+//use Brick\DateTime\Instant;
+
 class Root
 {
+	use ConfigTrait;
 
-	public const CWR_VERSION = 22;
-	public const EDI_VERSION = "01.10";
+	public const APPLICATION_NAME = "CWRPHP";
+	public const APPLICATION_VERSION = "0.1";
 
+	public const DATE_FORMAT = "Ymd"; //YYYYMMDD.
+	public const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
 
 	protected static $_config_defaults = [
-	    'CWR_VERSION' => 22,
-	    'EDI_VERSION' => "01.10",
-	    'defaultContactName' => "",
-	    'defaultContactID' => "",
+		'CWR_VERSION' => 2.2,
+		'EDI_VERSION' => "01.10",
+
+		'CreationDate' => null,
+		'TransmissionDate' => null,
+
+		'defaultContactName' => "",
+		'defaultContactID' => "",
 	];
-	protected $config;
 
 	private static $instance;
 
@@ -33,26 +43,14 @@ class Root
 		self::$instance =& $this;
 
 		$this->config = static::$_config_defaults;
-	}
 
-	public function setConfig($config)
-	{
-	    $this->config = array_replace_recursive(
-	        self::$_config_defaults,
-	        $config
-	    );
-		//var_dump($this->config);
-	    return $this->config;
-	}
+		//$now = Instant::now();
+		$phpdate = date_create();
 
-	public function getConfig($key)
-	{
-		//var_dump($this->config);exit;
-	    if (!isset($this->config[$key])) {
-	        throw new Exception("Invalid configuration key [{$key}]");
-	    }
+		
+		$this->setConfig(['TransmissionDate' => $phpdate]);
+		$this->setConfig(['CreationDate' => $phpdate]);
 
-	    return $this->config[$key];
 	}
 
 	public static function &get_instance()

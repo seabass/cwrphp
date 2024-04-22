@@ -7,17 +7,19 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
+use Cwr\Formatter\CwrFormatter;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
 class GRH extends BaseRecord
 {
-	protected $Group;
+	private $Group;
 
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRH');
+		$this->type = parent::RECORD_TYPE_HEADER;
 
 		$this->Group = $Group;
 
@@ -40,13 +42,16 @@ class GRH extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
 		]);
-		$this->_data['TransactionVersionNumber'] = new DataElement([
+
+		$CwrFormatter = new CwrFormatter;
+		$this->_data['VersionNumber'] = new DataElement([
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
 			"Size"			=> 5,
 			"Format"		=> "A",
 			"Required"		=> "M",
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
+			"DefaultValue"	=> $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
 		]);
 		$this->_data['BatchRequest'] = new DataElement([
 			"Name"			=> "Batch request",
@@ -64,6 +69,15 @@ class GRH extends BaseRecord
 			"Required"		=> "C",
 			"Description"	=> "Set to blank - Not used for Cwr",
 		]);
+
+		$this->Exportables = [
+			'RecordType',
+			'TransactionType',
+			'GroupID',
+			'VersionNumber',
+			'BatchRequest',
+			'SubmissionType',
+		];
 
 		return $this;
 	}

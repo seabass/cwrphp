@@ -13,7 +13,7 @@ namespace Cwr\Data;
 
 use Cwr;
 
-trait FormatTrait
+class FormatData
 {	
 	/**
 	 * A

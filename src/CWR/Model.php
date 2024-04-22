@@ -13,13 +13,16 @@ namespace Cwr;
 
 use Cwr\Root;
 
+
 abstract class Model extends Root
 //abstract class Model implements \JsonSerializable, \ArrayAccess
 //abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
 {
 
-	protected $_data;
+	public $_data;
 	protected $_associated_objects;
+
+	public $Exportables;
 
 	public function __construct()
 	{
@@ -60,7 +63,7 @@ abstract class Model extends Root
 
 	public function addAssociatedObject($property, self $object)
 	{
-	    $this->_associated_objects[$property] = $object;
+		$this->_associated_objects[$property] = $object;
 	}
 
 	public function getFlatDataArray()

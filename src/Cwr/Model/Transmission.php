@@ -6,12 +6,14 @@ namespace Cwr\Model;
 use \Cwr\Model;
 use \Cwr\Collection;
 use \Cwr\Model\Group;
+use \Cwr\Model\Entity;
+use \Cwr\System\Composer;
 
 final class Transmission extends Model
 {
 
-	protected $HDR_TransmissionHeader;
-	protected $TRL_TransmissionTrailer;
+	public $SendingEntity;
+	public $ReceivingEntity;
 
 
 	/*
@@ -41,29 +43,50 @@ final class Transmission extends Model
 	{
 		parent::__construct($application);
 
-		$this->HDR_TransmissionHeader = new Record\HDR($this);
-		$this->TRL_TransmissionTrailer = new Record\TRL($this);
+		$this->SendingEntity = new \Cwr\Model\Entity\SendingEntity($this);
+		$this->ReceivingEntity = new \Cwr\Model\Entity\ReceivingEntity($this);
+
+		$this->_data['HDR_TransmissionHeader'] = new Record\HDR($this);
+		$this->_data['TRL_TransmissionTrailer'] = new Record\TRL($this);
 
 		$this->_data['Groups'] = new \Cwr\Collection();
+
+		$this->Exportables = [
+			'HDR_TransmissionHeader',
+			'Groups',
+			'TRL_TransmissionTrailer',
+		];
 	}
 	
+
+	// Set up Sender
+	public function setSenderName($value)
+	{
+		$this->SendingEntity->setEntityName($value);
+		$this->_data['HDR_TransmissionHeader']->setSenderName($this->SendingEntity->getEntityName());
+		return $this;
+	}
 	public function setSenderType($value)
 	{
-		$this->HDR_TransmissionHeader->setSenderType($value);
+		$this->SendingEntity->setEntityType($value);
+		$this->_data['HDR_TransmissionHeader']->setSenderType($this->SendingEntity->getEntityType());
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
-		$this->HDR_TransmissionHeader->setSenderID($value);
+		$this->SendingEntity->setEntityID($value);
+		$this->_data['HDR_TransmissionHeader']->setSenderID($this->SendingEntity->getEntityID());
 		return $this;
 	}
 
-	public function setSenderName($value)
+	public function setSenderSocietyCode($value)
 	{
-		$this->HDR_TransmissionHeader->setSenderName($value);
+		$this->SendingEntity->setEntitySocietyCode($value);
 		return $this;
 	}
+
+
 
 	public function addGroup(Group $value)
 	{
@@ -121,23 +144,39 @@ final class Transmission extends Model
 	public function finalizeTransmission() {
 
 		// calculate Groups, TransactionGroups, and Records
-		$this->TRL_TransmissionTrailer->setGroupCount($this->countGroups());
-		$this->TRL_TransmissionTrailer->setTransactionCount($this->countTransactions());
-		$this->TRL_TransmissionTrailer->setRecordCount($this->countRecords());
+		$this->_data['TRL_TransmissionTrailer']->setGroupCount($this->countGroups());
+		$this->_data['TRL_TransmissionTrailer']->setTransactionCount($this->countTransactions());
+		$this->_data['TRL_TransmissionTrailer']->setRecordCount($this->countRecords());
 
 		/*
-		$this->HDR_TransmissionHeader->validate();
+		$this->_data['HDR_TransmissionHeader']->validate();
 		foreach($this->_data['Groups'] as $Group) {
 			$Group->validate();
 		}
-		$this->TRL_TransmissionTrailer->validate();
+		$this->_data['TRL_TransmissionTrailer']->validate();
 		*/
 
 	}
 
 
 	public function toString() {
-		$response = "test";
+		// Safety and preflight
+		$this->finalizeTransmission();
+
+		// Load Composer model
+		$Composer = new \Cwr\System\Composer;
+
+		$config = [
+			'CWR_VERSION' => $this->getConfig('CWR_VERSION'),
+			'EDI_VERSION' => $this->getConfig('EDI_VERSION'),
+		];
+
+		$Composer->init($config);
+		$Composer->loadTransmission($this);
+
+		// Validation?
+
+		$response = $Composer->toString();
 
 		return $response;
 

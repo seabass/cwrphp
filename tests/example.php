@@ -12,6 +12,15 @@
 require(dirname(dirname(__FILE__)) . '/bootstrap.php');
 Cwr\Bootstrap::init();
 
+
+
+
+
+
+/**
+ * All of this goes into the second layer
+ * 
+ */ 
 use Cwr\TransmissionApp;
 use Cwr\Model\TransmissionGroup;
 use Cwr\Model\Record;
@@ -33,24 +42,61 @@ $Recipient = new Cwr\Recipient; // Recipient is an abstraction of an interested 
 */
 
 // Create the Transmission
-$app->Transmission->setSenderType('PB');
-$app->Transmission->setSenderName('MATERIA COLLECTIONS');
-$app->Transmission->setSenderID(123456789);
+
+$app->Transmission
+	->setSenderType('PB')
+	->setSenderName('MATERIA COLLECTIONS')
+	->setSenderID(817344242)
+	->setSenderSocietyCode('MTC')
+	;
+
 
 
 /**
  * Create a new TransmissionGroup
  */
 
-$Transmission = $app->createTransmission();
-$Group = $Transmission->createGroup("NWR");
+$Group = $app->Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
+
 
 $NWR = $TransactionGroup->createRecord();
 $NWR->setISWC(12345);
 
-echo $Transmission->countRecords();
-
-
 
 echo $app->Transmission->toString();
+
+// File handling
+
+
+exit;
+
+/**
+ * Public interface, third layer
+ * 
+ */ 
+/*
+$WorkRegistration = new Cwr\Common\WriteCWRInterface;
+
+$WorkRegistration->setConfig([
+	'defaultContactName' => "SEBASTIAN WOLFF",
+	'defaultContactID' => 1,
+]);
+
+$WorkRegistration
+	->setSenderType('PB')
+	->setSenderName('MATERIA COLLECTIONS')
+	->setSenderID(817344242)
+	->setSenderSocietyCode('MTC')
+
+	
+	;
+
+// foreach database pulled works
+$NWR = $WorkRegistration->newWork();
+$NWR->setISWC(12345);
+
+
+$WorkRegistration->writeFile();
+
+*/

@@ -11,9 +11,6 @@ class Group extends Model
 {
 	private $Transmission;
 
-	private $GRH_GroupHeader;
-	private $GRT_GroupTrailer;
-
 	public $TransactionType;
 	public $TransactionSequenceNumber; // This is unique per GROUP
 
@@ -23,10 +20,18 @@ class Group extends Model
 		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
 
-		$this->GRH_GroupHeader = new Record\GRH($this);
-		$this->GRT_GroupTrailer = new Record\GRT($this);
+		$this->_data['GRH_GroupHeader'] = new Record\GRH($this);
+		$this->_data['GRT_GroupTrailer'] = new Record\GRT($this);
 
 		$this->_data['TransactionGroups'] = new \Cwr\Collection();
+
+		$this->Exportables = [
+			'GRH_GroupHeader',
+			'TransactionGroups',
+			'GRT_GroupTrailer',
+		];
+
+		return $this;
 	}
 
 	public function createTransactionGroup()
@@ -61,8 +66,8 @@ class Group extends Model
 	// Deep count: we return the total number of Records in all TransactionGroupsf
 	public function countRecords() {
 		$total_Records = 0;
-		foreach($this->_data['TransactionGroups'] as $Transaction) {
-			$total_Records += $Transaction->countRecords();
+		foreach($this->_data['TransactionGroups'] as $TransactionGroup) {
+			$total_Records += $TransactionGroup->countRecords();
 		}
 		return $total_Records;
 	}

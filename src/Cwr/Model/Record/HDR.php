@@ -13,14 +13,16 @@ use Respect\Validation\Exceptions\NestedValidationException;
 
 class HDR extends BaseRecord
 {
-	protected $Transmission;
+
+	private $Transmission;
 
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('HDR');
+		$this->type = parent::RECORD_TYPE_HEADER;
 
 		$this->Transmission = $Transmission;
-		
+
 		// Create DataElements
 		$this->_data['SenderType'] = new DataElement([
 			"Name"			=> "Sender Type",
@@ -62,6 +64,7 @@ class HDR extends BaseRecord
 			"Format"		=> "D",
 			"Required"		=> "M",
 			"Description"	=> "The date that this file was created.",
+			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT)
 		]);
 		$this->_data['CreationTime'] = new DataElement([
 			"Name"			=> "Creation Time",
@@ -70,6 +73,7 @@ class HDR extends BaseRecord
 			"Format"		=> "T",
 			"Required"		=> "M",
 			"Description"	=> "The time of day that this file was created.",
+			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
 		]);
 		$this->_data['TransmissionDate'] = new DataElement([
 			"Name"			=> "Transmission Date",
@@ -78,6 +82,7 @@ class HDR extends BaseRecord
 			"Format"		=> "D",
 			"Required"		=> "M",
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
+			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
 		$this->_data['CharacterSet'] = new DataElement([
 			"Name"			=> "Character Set",
@@ -110,6 +115,7 @@ class HDR extends BaseRecord
 			"Format"		=> "A",
 			"Required"		=> "O",
 			"Description"	=> "Name of the software package from which the file originated",
+			"DefaultValue"	=> self::APPLICATION_NAME,
 		]);
 		$this->_data['SoftwarePackageVersion'] = new DataElement([
 			"Name"			=> "Software Package Version",
@@ -118,8 +124,25 @@ class HDR extends BaseRecord
 			"Format"		=> "A",
 			"Required"		=> "O",
 			"Description"	=> "Version of the software package from which the file originated",
-			"DefaultValue"	=> self::CWR_VERSION,
+			"DefaultValue"	=> self::APPLICATION_VERSION,
 		]);
+
+
+		$this->Exportables = [
+			'RecordType',
+			'SenderType',
+			'SenderID',
+			'SenderName',
+			'EDIStandardVersionNumber',
+			'CreationDate',
+			'CreationTime',
+			'TransmissionDate',
+			'CharacterSet',
+			'Version',
+			'Revision',
+			'SoftwarePackage',
+			'SoftwarePackageVersion',
+		];
 
 		return $this;
 	}

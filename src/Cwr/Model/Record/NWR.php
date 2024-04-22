@@ -18,11 +18,10 @@ class NWR extends BaseRecord
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('NWR');
+		$this->type = parent::RECORD_TYPE_TRANSACTION_HEADER;
 
 		$this->TransactionGroup = $TransactionGroup;
 		
-
-		$this->_data['Records'] = new \Cwr\Collection();
 
 		// Create DataElements
 
@@ -33,6 +32,7 @@ class NWR extends BaseRecord
 			"Format"		=> "A",
 			"Required"		=> "M",
 			"Description"	=> "Set Record Type = NWR (New Work Registration) for new registrations, REV (Revised Registration) for revisions, or ISW (Notification of ISWC) or EXC (Existing Work in Conflict) for outgoing notifications.",
+			"DefaultValue"	=> "NWR",
 		]);
 		$this->_data['WorkTitle'] = new DataElement([
 			"Name"			=> "Work Title",
@@ -236,6 +236,37 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Indicates that this work should be processed faster because it is on the charts, is by a well-known composer, etc.",
 		]);
+
+		$this->Exportables = [
+			'RecordType',
+
+			'RecordPrefix',
+			'WorkTitle',
+			'LanguageCode',
+			'SubmitterWorkNumber',
+			'ISWC',
+			'CopyrightDate',
+			'CopyrightNumber',
+			'MusicalWorkDistribution',
+			'Duration',
+			'RecordedIndicator',
+			'TextMusicRelationship',
+			'CompositeType',
+			'VersionType',
+			'ExcerptType',
+			'MusicArrangement',
+			'LyricAdaptation',
+			'ContactName',
+			'ContactID',
+			'CWRWorkType',
+			'GrandRightsIndicator',
+			'CompositeComponentCount',
+			'PrintedEditionDate',
+			'ExceptionalClause',
+			'OpusNumber',
+			'CatalogueNumber',
+			'PriorityFlag',
+		];
 
 		return $this;
 	}
@@ -481,29 +512,6 @@ class NWR extends BaseRecord
 		return $this;
 	}
 
-
-
-	public function addRecord(Record $value)
-	{
-
-		if (!isset($this->_data['Records'])) {
-			$this->_data['Records'] = new Collection();
-		}
-		$this->_data['Records'][] = $value;
-
-		return $this;
-	}
-
-	public function createRecord()
-	{
-		if (!isset($this->_data['Records'])) {
-			$this->_data['Records'] = new Collection();
-		}
-		$Record = new Record($this);
-		$this->_data['Records'][] = $Record;
-
-		return $Record;
-	}
 
 
 
@@ -888,10 +896,6 @@ class NWR extends BaseRecord
 	 * ==============================================
 	 */
 	
-	// Deep count: we return the total number of Records in all Transactionsf
-	public function countRecords() {
-		return sizeof($this->_data['Records']);
-	}
 
 	/*
 	Language Code Table

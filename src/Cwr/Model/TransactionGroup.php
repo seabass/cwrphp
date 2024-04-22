@@ -26,6 +26,12 @@ final class TransactionGroup extends Model
 		$this->Group = $Group;
 
 		$this->_data['Records'] = new \Cwr\Collection();
+
+		$this->Exportables = [
+			'Records',
+		];
+
+		return $this;
 	}
 
 	public function createRecord()
@@ -58,10 +64,13 @@ final class TransactionGroup extends Model
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
 	public function countRecords() {
+		return sizeof($this->_data['Records']);
+		/*
 		$total_Records = 0;
 		foreach($this->_data['Records'] as $Record) {
 			$total_Records += $Record->countRecords();
 		}
 		return $total_Records;
+		*/
 	}
 }

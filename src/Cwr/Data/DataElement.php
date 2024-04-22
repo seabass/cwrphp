@@ -11,22 +11,24 @@
 
 namespace Cwr\Data;
 
-use Cwr\Data\RequiredParameterTrait;
-use Cwr\Data\FormatTrait;
+use \Cwr\Data\RequiredParameterTrait;
+use \Cwr\Data\FormatData;
+use \Cwr\Formatter\Formatter;
 
 class DataElement
 {
 	use RequiredParameterTrait; //Required
-	use FormatTrait; //Format
+	//use FormatTrait; //Format
 
-	public $Value;
-	public $DefaultValue;
+	private $Value;
+	private $DefaultValue;
 
-	public $Name;
-	public $Start;
-	public $Size;
-	public $Description;
-	public $Validation;
+	private $Name;
+	private $Start;
+	private $Size;
+	private $Format;
+	private $Description;
+	private $Validation;
 
 	public function __construct(
 		mixed $DataElement = [],
@@ -37,6 +39,7 @@ class DataElement
 		$this->Name = "";
 		$this->Start = 1;
 		$this->Size = 1;
+		$this->Format = new FormatData();
 		$this->Description = "";
 		$this->Validation = [];
 
@@ -54,8 +57,37 @@ class DataElement
 				}
 			}
 		}
+
+		// Ensure DefaultValue is populated
+		if($this->DefaultValue) {
+			$this->Value = $this->DefaultValue;
+		}
 	}
 
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+	public function getValue() {
+		return (string) $this->Value;
+	}
+	public function getName() {
+		return (string) $this->Name;
+	}
+	public function getStart() {
+		return (int) $this->Start;
+	}
+	public function getSize() {
+		return (int) $this->Size;
+	}
+	public function getFormat() {
+		return $this->Format->getFormat();
+	}
+	public function getDescription() {
+		return (string) $this->Description;
+	}
 
 	/**
 	 * ==============================================
@@ -69,20 +101,27 @@ class DataElement
 	
 	public function setStart(int $value)
 	{
-		$this->Start = trim((string) $value);
+		$this->Start = (int) $value;
 	}
 	
-	public function setSize(string $value)
+	public function setSize(int $value)
 	{
-		$this->Size = trim((string) $value);
+		$this->Size = (int) $value;
 	}
+	
+	public function setFormat(string $value)
+	{
+		$this->Format->setFormat((string) $value);
+	}
+
 	public function setDescription(string $value)
 	{
 		$this->Description = trim((string) $value);
 	}
+
 	public function setDefaultValue(string $value)
 	{
-		$this->DefaultValue = trim((string) $value);
+		$this->DefaultValue = $this->parseValue((string) $value);
 	}
 	
 	public function setValue($value)
@@ -94,8 +133,71 @@ class DataElement
 				formatting based on field type
 		*/
 
+		$this->Value = $this->parseValue((string) $value);
+	}
 
-		$this->Value = $value;
+	private function parseValue($value)
+	{
+		// parses value based on current Format
+		$response = null;
+		switch ($this->Format->getFormat()) {
+			case 'A':
+				$response = trim((string) $value);
+				break;
+
+			case 'B':
+				if($value == "Y" || $value === true || intval($value) == 1) {
+					$response = true;
+				} else {
+					$response = false;
+				}
+				break;
+			
+
+			case 'F':
+				if($value == "Y" || $value === true || intval($value) == 1) {
+					$response = "Y"; // Yes
+				} elseif($value == "U") {
+					$response = "U"; // Unknown
+				} else {
+					$response = "N"; // No
+				}
+				break;
+			
+
+			case 'D':
+				if($value) {
+					try {
+						//date_create_from_format('Y-m-d', $value);
+						// Dates are communicated as Y-m-d
+						$response = date_create($value);
+					} catch (Exception $e) {}
+				}
+				break;
+			
+			case 'N':
+				if($value) {
+					$response = (int) $value;
+				}
+				break;
+
+			case 'T':
+				if($value) {
+					$Time_in_sections = (int) $value;
+					$response = $Time_in_sections;
+				}
+				break;
+
+			case 'L':
+				// TODO;
+				break;
+			
+			default:
+				// code...
+				break;
+		}
+
+		return $response;
 	}
 
 
@@ -108,11 +210,51 @@ class DataElement
 	 */
 	public function getRawValue()
 	{
-
+		return $this->Value;
 	}
 
 	public function getFormattedValue()
 	{
+		$value = $this->Value;
+
+
+		// parses value based on current Format
+		$response = null;
+		switch ($this->Format->getFormat()) {
+			case 'A':
+				$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
+				break;
+
+			case 'B':
+				$response = (new Formatter($value))->standardFormat_B()->getValue();
+				break;
+
+			case 'F':
+				$response = (new Formatter($value))->standardFormat_F()->getValue();
+				break;
+			
+			case 'D':
+				$response = (new Formatter($value))->standardFormat_D()->getValue();
+				break;
+			
+			case 'N':
+				$response = (new Formatter($value))->standardFormat_N($this->getSize())->getValue();
+				break;
+
+			case 'T':
+				$response = (new Formatter($value))->standardFormat_T()->getValue();
+				break;
+
+			case 'L':
+				// TODO;
+				break;
+			
+			default:
+				// code...
+				break;
+		}
+
+		return (string) $response;
 
 	}
 

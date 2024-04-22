@@ -13,11 +13,12 @@ use Respect\Validation\Exceptions\NestedValidationException;
 
 class GRT extends BaseRecord
 {
-	protected $Group;
+	private $Group;
 
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRT');
+		$this->type = parent::RECORD_TYPE_HEADER;
 
 		$this->Group = $Group;
 
@@ -62,6 +63,17 @@ class GRT extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Total monetary value represented by the group.",
 		]);
+
+		$this->Exportables = [
+			'RecordType',
+			'GroupID',
+			'TransactionCount',
+			'RecordCount',
+			'CurrencyIndicator',
+			'TotalMonetaryValue',
+		];
+
+		return $this;
 	}
 
 

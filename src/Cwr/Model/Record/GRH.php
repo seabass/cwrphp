@@ -8,6 +8,8 @@ use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
 use Cwr\Formatter\CwrFormatter;
+use \Cwr\Data\FormatData;
+
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -29,8 +31,8 @@ class GRH extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "GRH = Group Header",
 			"Value"			=> "GRH",
 			"LookupTable"	=> "RecordType",
@@ -39,8 +41,8 @@ class GRH extends BaseRecord
 			"Name"			=> "Transaction Type",
 			"Start"			=> 4,
 			"Size"			=> 3,
-			"Format"		=> "L",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
 			"DefaultValue"	=> $this->Group->TransactionType,
 			"LookupTable"	=> 'TransactionType',
@@ -49,8 +51,8 @@ class GRH extends BaseRecord
 			"Name"			=> "Group ID",
 			"Start"			=> 7,
 			"Size"			=> 5,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
 		]);
 
@@ -59,8 +61,8 @@ class GRH extends BaseRecord
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
 			"Size"			=> 5,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
 			"DefaultValue"	=> $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
 		]);
@@ -68,16 +70,16 @@ class GRH extends BaseRecord
 			"Name"			=> "Batch request",
 			"Start"			=> 17,
 			"Size"			=> 10,
-			"Format"		=> "N",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "A unique sequential number to identify the group. This number is managed by the submitter to identify the group among multiple submission files",
 		]);
 		$this->_addContentDataElement('SubmissionType', [
 			"Name"			=> "Submission/Distribution type",
 			"Start"			=> 17,
 			"Size"			=> 2,
-			"Format"		=> "L",
-			"Required"		=> "C",
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Set to blank - Not used for Cwr",
 		]);
 

@@ -7,6 +7,8 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
+use \Cwr\Data\FormatData;
+
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -27,8 +29,8 @@ class GRT extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "GRT = Group Trailer",
 			"Value"			=> "GRT",
 			"LookupTable"	=> "RecordType",
@@ -37,32 +39,32 @@ class GRT extends BaseRecord
 			"Name"			=> "Group ID",
 			"Start"			=> 4,
 			"Size"			=> 5,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
 		]);
 		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
 		]);
 		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
 		$this->_addContentDataElement('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",
 			"Start"			=> 25,
 			"Size"			=> 3,
-			"Format"		=> "L",
-			"Required"		=> "C",
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
 			"LookupTable"	=> "Currency",
 		]);
@@ -70,8 +72,8 @@ class GRT extends BaseRecord
 			"Name"			=> "Total monetary value",
 			"Start"			=> 25,
 			"Size"			=> 10,
-			"Format"		=> "N",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Total monetary value represented by the group.",
 		]);
 

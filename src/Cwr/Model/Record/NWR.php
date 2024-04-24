@@ -33,7 +33,7 @@ class NWR extends BaseRecord
 			"Size"			=> 3,
 			"Format"		=> "A",
 			"Required"		=> "M",
-			"Description"	=> "TRL = Transmission Trailer",
+			"Description"	=> "NWR = New Work Registration",
 			"Value"			=> "NWR",
 		]);
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [
@@ -858,22 +858,4 @@ class NWR extends BaseRecord
 	 * ==============================================
 	 */
 	
-
-	/*
-	Language Code Table
-
-	Musical Work Distribution Category Table
-
-	Text Music Relationship Table
-
-	Composite Type Table
-
-	Version Type Table
-
-	Music Arrangement Table
-
-	CWR Work Type table
-	*/
-
-
 }

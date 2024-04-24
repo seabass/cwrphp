@@ -7,6 +7,8 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
+use \Cwr\Data\FormatData;
+
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -27,8 +29,8 @@ class TRL extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "TRL = Transmission Trailer",
 			"Value"			=> "TRL",
 			"LookupTable"	=> "RecordType",
@@ -37,24 +39,24 @@ class TRL extends BaseRecord
 			"Name"			=> "Group Count",
 			"Start"			=> 4,
 			"Size"			=> 5,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of groups included within this file.",
 		]);
 		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
 		]);
 		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
 

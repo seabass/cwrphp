@@ -7,6 +7,8 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
+use \Cwr\Data\FormatData;
+
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -28,8 +30,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "HDR = Transmission Header",
 			"Value"			=> "HDR",
 			"LookupTable"	=> "RecordType",
@@ -38,32 +40,32 @@ class HDR extends BaseRecord
 			"Name"			=> "Sender Type",
 			"Start"			=> 4,
 			"Size"			=> 2,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
 		]);
 		$this->_addContentDataElement('SenderID', [
 			"Name"			=> "Sender ID",
 			"Start"			=> 6,
 			"Size"			=> 9,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
 		]);
 		$this->_addContentDataElement('SenderName', [
 			"Name"			=> "Sender Name",
 			"Start"			=> 15,
 			"Size"			=> 45,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of the sender (publisher, society, agency)",
 		]);
 		$this->_addContentDataElement('EDIStandardVersionNumber', [
 			"Name"			=> "EDI Standard Version Number",
 			"Start"			=> 60,
 			"Size"			=> 5,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
 			"DefaultValue"	=> $this->getConfig('EDI_VERSION'),
 		]);
@@ -71,8 +73,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Creation Date",
 			"Start"			=> 65,
 			"Size"			=> 8,
-			"Format"		=> "D",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT)
 		]);
@@ -80,8 +82,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Creation Time",
 			"Start"			=> 73,
 			"Size"			=> 6,
-			"Format"		=> "T",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_TIME,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The time of day that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
 		]);
@@ -89,8 +91,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Transmission Date",
 			"Start"			=> 79,
 			"Size"			=> 8,
-			"Format"		=> "D",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
@@ -98,8 +100,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Character Set",
 			"Start"			=> 87,
 			"Size"			=> 15,
-			"Format"		=> "L",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
 			"LookupTable"	=> "CharacterSet",
 		]);
@@ -107,24 +109,24 @@ class HDR extends BaseRecord
 			"Name"			=> "Version",
 			"Start"			=> 102,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr version (2.2)",
 		]);
 		$this->_addContentDataElement('Revision', [
 			"Name"			=> "Revision",
 			"Start"			=> 105,
 			"Size"			=> 3,
-			"Format"		=> "N",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr revision number",
 		]);
 		$this->_addContentDataElement('SoftwarePackage', [
 			"Name"			=> "Software Package",
 			"Start"			=> 108,
 			"Size"			=> 30,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the software package from which the file originated",
 			"DefaultValue"	=> self::APPLICATION_NAME,
 		]);
@@ -132,8 +134,8 @@ class HDR extends BaseRecord
 			"Name"			=> "Software Package Version",
 			"Start"			=> 138,
 			"Size"			=> 30,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Version of the software package from which the file originated",
 			"DefaultValue"	=> self::APPLICATION_VERSION,
 		]);

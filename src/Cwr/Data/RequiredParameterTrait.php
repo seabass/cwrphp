@@ -11,7 +11,7 @@
 
 namespace Cwr\Data;
 
-use Cwr;
+use \Cwr\Data\FormatData;
 
 trait RequiredParameterTrait
 {
@@ -30,17 +30,17 @@ trait RequiredParameterTrait
 		switch (strtoupper((string) $value)) {
 			case true:
 			case 1:
-			case 'M':
-				$this->Required = "M";
+			case FormatData::REQUIRED_TYPE_MANDATORY:
+				$this->Required = FormatData::REQUIRED_TYPE_MANDATORY;
 				break;
 
-			case 'C':
-				$this->Required = "C";
+			case FormatData::REQUIRED_TYPE_CONDITIONAL:
+				$this->Required = FormatData::REQUIRED_TYPE_CONDITIONAL;
 				break;
 			
 			// false, 0, defaults
 			default:
-				$this->Required = 'O';
+				$this->Required = FormatData::REQUIRED_TYPE_OPTIONAL;
 				break;
 		}
 	}

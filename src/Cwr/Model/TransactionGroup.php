@@ -25,18 +25,22 @@ final class TransactionGroup extends Model
 
 		$this->Group = $Group;
 
-		$this->_data['Content']['Records'] = new \Cwr\Collection();
+
+		$fqcn = '\Cwr\Model\Record\\' . $this->Group->TransactionType;
+		$this->_data['Content']['Transaction'] = new $fqcn($this);
+		$this->_data['Content']['DetailRecords'] = new \Cwr\Collection();
 
 		$this->Exportables = [
-			'Records',
+			'Transaction',
+			'DetailRecords',
 		];
 
 		return $this;
 	}
 
-	public function createRecord()
+	public function createDetailRecord($DetailRecordType)
 	{
-		$fqcn = '\Cwr\Model\Record\\' . $this->Group->TransactionType;
+		$fqcn = '\Cwr\Model\Record\\' . $DetailRecordType;
 		$Record = new $fqcn($this);
 
 		// Iterate RecordSequenceNumber
@@ -50,6 +54,11 @@ final class TransactionGroup extends Model
 
 	protected function iterateRecordSequenceNumber() {
 		return $this->RecordSequenceNumber++;
+	}
+
+	public function getTransaction()
+	{
+		return $this->_data['Content']['Transaction'];
 	}
 	
 

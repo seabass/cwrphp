@@ -175,7 +175,7 @@ class DataElement
 				} elseif($value == "U") {
 					$response = "U"; // Unknown
 				} else {
-					$response = "N"; // No
+					$response = FormatData::FORMAT_TYPE_NUMERIC; // No
 				}
 				break;
 			
@@ -211,7 +211,6 @@ class DataElement
 						$valueKey = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
 
 						$foundValue = $this->LookupTable->findValue($valueKey);
-						var_dump([$valueKey, $foundValue]);
 						if($foundValue)
 						{
 							// debug

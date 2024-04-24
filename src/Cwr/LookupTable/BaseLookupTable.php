@@ -21,6 +21,11 @@ abstract class BaseLookupTable extends Root
 		$this->_data = $data;
 	}
 
+	protected function getData()
+	{
+		return $this->_data;
+	}
+
 	public function findValue($key = null)
 	{
 		if(!$key) return false;

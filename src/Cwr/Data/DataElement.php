@@ -14,6 +14,7 @@ namespace Cwr\Data;
 use \Cwr\Data\RequiredParameterTrait;
 use \Cwr\Data\FormatData;
 use \Cwr\Formatter\Formatter;
+use \Cwr\LookupProcessor;
 
 class DataElement
 {
@@ -28,6 +29,9 @@ class DataElement
 	private $Size;
 	private $Format;
 	private $Description;
+
+	private $LookupTable;
+
 	private $Validation;
 
 	public function __construct(
@@ -35,17 +39,19 @@ class DataElement
 	)
 	{
 		// Defaults
-
-		$this->Name = "";
 		$this->Start = 1;
 		$this->Size = 1;
 		$this->Format = new FormatData();
+
 		$this->Description = "";
+		$this->LookupTable = null;
+
 		$this->Validation = [];
 
 		// Parse data
 
-		$fields = ['Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue'];
+		// LookupTable must come before Value to ensure validation pass
+		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue',];
 
 		foreach($DataElement as $key => $value)
 		{
@@ -123,6 +129,15 @@ class DataElement
 	{
 		$this->DefaultValue = $this->parseValue((string) $value);
 	}
+
+	public function setLookupTable(string $value)
+	{
+		if($value) {
+			$this->LookupTable = new LookupProcessor($value);
+		} else {
+			die('bad implementation of LookupTable');
+		}
+	}
 	
 	public function setValue($value)
 	{
@@ -189,7 +204,26 @@ class DataElement
 				break;
 
 			case 'L':
-				// TODO;
+				if($value) {
+					if($this->LookupTable && $this->LookupTable instanceof \Cwr\LookupProcessor)
+					{
+						// standardize first for lookup
+						$valueKey = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
+
+						$foundValue = $this->LookupTable->findValue($valueKey);
+						var_dump([$valueKey, $foundValue]);
+						if($foundValue)
+						{
+							// debug
+							//print_r($foundValue);
+
+							// Found it? return the standardized value
+							$response = $valueKey;
+						} else {
+							// throw stuff around
+						}
+					}
+				}
 				break;
 			
 			default:
@@ -246,7 +280,9 @@ class DataElement
 				break;
 
 			case 'L':
-				// TODO;
+				$response = $value;
+				// Formatting not neccesary; standardized/formatted on set
+				//$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
 				break;
 			
 			default:

@@ -7,6 +7,9 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
+use \Cwr\Formatter\NumberFormatter;
+use \Cwr\Formatter\IswcFormatter;
+
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -24,8 +27,36 @@ class NWR extends BaseRecord
 		
 
 		// Create DataElements
+		$this->_addPrefixDataElement('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> "A",
+			"Required"		=> "M",
+			"Description"	=> "TRL = Transmission Trailer",
+			"Value"			=> "NWR",
+		]);
+		$this->_addPrefixDataElement('TransactionSequenceNumber', [
+			"Name"			=> "Record Type",
+			"Start"			=> 4,
+			"Size"			=> 8,
+			"Format"		=> "N",
+			"Required"		=> "M",
+			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
+			//"Value"			=> "0",
+		]);
+		$this->_addPrefixDataElement('RecordSequenceNumber', [
+			"Name"			=> "Record Sequence #",
+			"Start"			=> 12,
+			"Size"			=> 8,
+			"Format"		=> "N",
+			"Required"		=> "M",
+			"Description"	=> "For transaction headers, always set to 00000000. For detail records, set this field to the Record Sequence # of the previous record written to the file incremented by 1.",
+			//"Value"			=> "0",
+		]);
 
-		$this->_data['RecordPrefix'] = new DataElement([
+
+		$this->_addContentDataElement('RecordPrefix', [
 			"Name"			=> "Record Prefix",
 			"Start"			=> 1,
 			"Size"			=> 19,
@@ -34,7 +65,7 @@ class NWR extends BaseRecord
 			"Description"	=> "Set Record Type = NWR (New Work Registration) for new registrations, REV (Revised Registration) for revisions, or ISW (Notification of ISWC) or EXC (Existing Work in Conflict) for outgoing notifications.",
 			"DefaultValue"	=> "NWR",
 		]);
-		$this->_data['WorkTitle'] = new DataElement([
+		$this->_addContentDataElement('WorkTitle', [
 			"Name"			=> "Work Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -42,15 +73,16 @@ class NWR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "Name/Title of the work.",
 		]);
-		$this->_data['LanguageCode'] = new DataElement([
+		$this->_addContentDataElement('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 80,
 			"Size"			=> 2,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "The code representing the language of this title. These values reside in the Language Code Table.",
+			"LookupTable"	=> "Language",
 		]);
-		$this->_data['SubmitterWorkNumber'] = new DataElement([
+		$this->_addContentDataElement('SubmitterWorkNumber', [
 			"Name"			=> "Submitter Work #",
 			"Start"			=> 82,
 			"Size"			=> 14,
@@ -58,7 +90,7 @@ class NWR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "Number assigned to the work by the publisher submitting or receiving the file. This number must be unique for the publisher.",
 		]);
-		$this->_data['ISWC'] = new DataElement([
+		$this->_addContentDataElement('ISWC', [
 			"Name"			=> "ISWC",
 			"Start"			=> 96,
 			"Size"			=> 11,
@@ -66,7 +98,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "The International Standard Work Code assigned to this work.",
 		]);
-		$this->_data['CopyrightDate'] = new DataElement([
+		$this->_addContentDataElement('CopyrightDate', [
 			"Name"			=> "Copyright Date",
 			"Start"			=> 107,
 			"Size"			=> 8,
@@ -74,7 +106,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Original copyright date of the work.",
 		]);
-		$this->_data['CopyrightNumber'] = new DataElement([
+		$this->_addContentDataElement('CopyrightNumber', [
 			"Name"			=> "Copyright Number",
 			"Start"			=> 115,
 			"Size"			=> 12,
@@ -82,15 +114,16 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Original copyright number of the work.",
 		]);
-		$this->_data['MusicalWorkDistribution'] = new DataElement([
+		$this->_addContentDataElement('MusicalWorkDistribution', [
 			"Name"			=> "Musical Work Distribution",
 			"Start"			=> 127,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "M",
 			"Description"	=> "Describes the type of music as it applies to special distribution rules. Values for this field reside in the Musical Work Distribution Category Table.",
+			"LookupTable"	=> "MusicWorkDistributionCategory",
 		]);
-		$this->_data['Duration'] = new DataElement([
+		$this->_addContentDataElement('Duration', [
 			"Name"			=> "Duration",
 			"Start"			=> 130,
 			"Size"			=> 6,
@@ -98,7 +131,7 @@ class NWR extends BaseRecord
 			"Required"		=> "C",
 			"Description"	=> "Duration of the work in hours, minutes, and seconds. This field must be greater than zero if Musical Work Distribution Category is equal to SER. Note that some societies may also require duration for works where the Musical Work Distribution Category is equal to JAZ (e.g. BMI).",
 		]);
-		$this->_data['RecordedIndicator'] = new DataElement([
+		$this->_addContentDataElement('RecordedIndicator', [
 			"Name"			=> "Recorded Indicator",
 			"Start"			=> 136,
 			"Size"			=> 1,
@@ -106,55 +139,61 @@ class NWR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "Indicates whether or not the work has ever been recorded.",
 		]);
-		$this->_data['TextMusicRelationship'] = new DataElement([
+		$this->_addContentDataElement('TextMusicRelationship', [
 			"Name"			=> "Text Music Relationship",
 			"Start"			=> 137,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "Indicates whether this work contains music, text, and/or both. Values reside in the Text Music Relationship Table.",
+			"LookupTable"	=> "TextMusicRelationship",
 		]);
-		$this->_data['CompositeType'] = new DataElement([
+		$this->_addContentDataElement('CompositeType', [
 			"Name"			=> "Composite Type",
 			"Start"			=> 140,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "If this is a composite work, this field will indicate the type of composite. Values reside in the Composite Type Table.",
+			"LookupTable"	=> "CompositeType",
 		]);
-		$this->_data['VersionType'] = new DataElement([
+		$this->_addContentDataElement('VersionType', [
 			"Name"			=> "Version Type",
 			"Start"			=> 143,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "M",
 			"Description"	=> "Indicates relationships between this work and other works. Note that this field is used to indicate whether or not this work is an arrangement. Values reside in the Version Type Table.",
+			"LookupTable"	=> "VersionType",
 		]);
-		$this->_data['ExcerptType'] = new DataElement([
+		$this->_addContentDataElement('ExcerptType', [
 			"Name"			=> "Excerpt Type",
 			"Start"			=> 146,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "If this is an excerpt, this field will indicate the type of excerpt. Values reside in the Excerpt Type Table.",
+			"LookupTable"	=> "ExcerptType",
 		]);
-		$this->_data['MusicArrangement'] = new DataElement([
+		$this->_addContentDataElement('MusicArrangement', [
 			"Name"			=> "Music Arrangement",
 			"Start"			=> 149,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "C",
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of music arrangement. Values reside in the Music Arrangement Table.",
+			"LookupTable"	=> "MusicArrangement",
 		]);
-		$this->_data['LyricAdaptation'] = new DataElement([
+		$this->_addContentDataElement('LyricAdaptation', [
 			"Name"			=> "Lyric Adaptation",
 			"Start"			=> 152,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "C",
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of lyric adaptation. Values reside in the Lyric Adaptation Table.",
+			"LookupTable"	=> "LyricAdaptation",
 		]);
-		$this->_data['ContactName'] = new DataElement([
+		$this->_addContentDataElement('ContactName', [
 			"Name"			=> "Contact Name",
 			"Start"			=> 155,
 			"Size"			=> 30,
@@ -163,7 +202,7 @@ class NWR extends BaseRecord
 			"Description"	=> "The name of a business contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactName'),
 		]);
-		$this->_data['ContactID'] = new DataElement([
+		$this->_addContentDataElement('ContactID', [
 			"Name"			=> "Contact ID",
 			"Start"			=> 185,
 			"Size"			=> 10,
@@ -172,15 +211,16 @@ class NWR extends BaseRecord
 			"Description"	=> "An identifier associated with the contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactID'),
 		]);
-		$this->_data['CWRWorkType'] = new DataElement([
+		$this->_addContentDataElement('CWRWorkType', [
 			"Name"			=> "CWR Work Type",
 			"Start"			=> 195,
 			"Size"			=> 2,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "These values reside in the CWR Work Type table.",
+			"LookupTable"	=> "WorkType",
 		]);
-		$this->_data['GrandRightsIndicator'] = new DataElement([
+		$this->_addContentDataElement('GrandRightsIndicator', [
 			"Name"			=> "Grand Rights Ind",
 			"Start"			=> 197,
 			"Size"			=> 1,
@@ -188,7 +228,7 @@ class NWR extends BaseRecord
 			"Required"		=> "C",
 			"Description"	=> "Indicates whether this work is originally intended for performance on stage. Note that this field is mandatory for registrations with the UK societies.",
 		]);
-		$this->_data['CompositeComponentCount'] = new DataElement([
+		$this->_addContentDataElement('CompositeComponentCount', [
 			"Name"			=> "Composite Component Count",
 			"Start"			=> 198,
 			"Size"			=> 3,
@@ -196,7 +236,7 @@ class NWR extends BaseRecord
 			"Required"		=> "C",
 			"Description"	=> "If Composite Type is entered, this field represents the number of components contained in this composite. Note that this is required for composite works where ASCAP is represented on the work.",
 		]);
-		$this->_data['PrintedEditionDate'] = new DataElement([
+		$this->_addContentDataElement('PrintedEditionDate', [
 			"Name"			=> "Date of publication of printed edition",
 			"Start"			=> 201,
 			"Size"			=> 8,
@@ -204,7 +244,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "For registrations with GEMA: Indicates the date that the printed, new edition published by the submitting publisher appeared. This information is especially relevant for the notification of sub-published works by GEMA-sub-publishers.",
 		]);
-		$this->_data['ExceptionalClause'] = new DataElement([
+		$this->_addContentDataElement('ExceptionalClause', [
 			"Name"			=> "Exceptional Clause",
 			"Start"			=> 209,
 			"Size"			=> 1,
@@ -212,7 +252,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "For registrations with GEMA: By entering Y (Yes), the submitting GEMA-sub-publisher declares that the exceptional clause of the GEMA distribution rules with regard to printed editions applies (GEMA-Verteilungsplan A Anhang III).",
 		]);
-		$this->_data['OpusNumber'] = new DataElement([
+		$this->_addContentDataElement('OpusNumber', [
 			"Name"			=> "Opus Number",
 			"Start"			=> 210,
 			"Size"			=> 25,
@@ -220,7 +260,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Indicates the number assigned to this work, usually by the composer. Part numbers are to be added with an # e.g. 28#3 (meaning Opus 28 part 3).",
 		]);
-		$this->_data['CatalogueNumber'] = new DataElement([
+		$this->_addContentDataElement('CatalogueNumber', [
 			"Name"			=> "Catalogue Number",
 			"Start"			=> 235,
 			"Size"			=> 25,
@@ -228,7 +268,7 @@ class NWR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "The work catalogue number. The abbreviated name of the catalogue is to be added (like BWV, KV), without dots. Part numbers are to be added with an # e.g. KV 297#1 (meaning Köchel Verzeichnis Nr.297 part 1).",
 		]);
-		$this->_data['PriorityFlag'] = new DataElement([
+		$this->_addContentDataElement('PriorityFlag', [
 			"Name"			=> "Priority Flag",
 			"Start"			=> 260,
 			"Size"			=> 1,
@@ -238,7 +278,6 @@ class NWR extends BaseRecord
 		]);
 
 		$this->Exportables = [
-			'RecordType',
 
 			'RecordPrefix',
 			'WorkTitle',
@@ -278,237 +317,160 @@ class NWR extends BaseRecord
 	 * ==============================================
 	 */
 
-	public function setRecordPrefix($value)
+	public function setRecordPrefix($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['RecordPrefix']->setValue($value);
-		}
+		$this->_data['Content']['RecordPrefix']->setValue($value);
 		return $this;
 	}
 
-	public function setWorkTitle($value)
+	public function setWorkTitle($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['WorkTitle']->setValue($value);
-		}
+		$this->_data['Content']['WorkTitle']->setValue($value);
 		return $this;
 	}
 
-	public function setLanguageCode($value)
+	public function setLanguageCode($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['LanguageCode']->setValue($value);
-		}
+		$this->_data['Content']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
-	public function setSubmitterWorkNumber($value)
+	public function setSubmitterWorkNumber($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['SubmitterWorkNumber']->setValue($value);
-		}
+		$this->_data['Content']['SubmitterWorkNumber']->setValue($value);
 		return $this;
 	}
 
-	public function setISWC($value)
+	public function setISWC($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['ISWC']->setValue($value);
-		}
+		$IswcFormatter = new IswcFormatter;
+		$this->_data['Content']['ISWC']->setValue($IswcFormatter->formatIswc($value));
 		return $this;
 	}
 
-	public function setCopyrightDate($value)
+	public function setCopyrightDate($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CopyrightDate']->setValue($value);
-		}
+		$this->_data['Content']['CopyrightDate']->setValue($value);
 		return $this;
 	}
 
-	public function setCopyrightNumber($value)
+	public function setCopyrightNumber($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CopyrightNumber']->setValue($value);
-		}
+		$this->_data['Content']['CopyrightNumber']->setValue($value);
 		return $this;
 	}
 
-	public function setMusicalWorkDistribution($value)
+	public function setMusicalWorkDistribution($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['MusicalWorkDistribution']->setValue($value);
-		}
+		$this->_data['Content']['MusicalWorkDistribution']->setValue($value);
 		return $this;
 	}
 
-	public function setDuration($value)
+	public function setDuration($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['Duration']->setValue($value);
-		}
+		$this->_data['Content']['Duration']->setValue($value);
 		return $this;
 	}
 
-	public function setRecordedIndicator($value)
+	public function setRecordedIndicator($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['RecordedIndicator']->setValue($value);
-		}
+		$this->_data['Content']['RecordedIndicator']->setValue($value);
 		return $this;
 	}
 
-	public function setTextMusicRelationship($value)
+	public function setTextMusicRelationship($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['TextMusicRelationship']->setValue($value);
-		}
+		$this->_data['Content']['TextMusicRelationship']->setValue($value);
 		return $this;
 	}
 
-	public function setCompositeType($value)
+	public function setCompositeType($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CompositeType']->setValue($value);
-		}
+		$this->_data['Content']['CompositeType']->setValue($value);
 		return $this;
 	}
 
-	public function setVersionType($value)
+	public function setVersionType($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['VersionType']->setValue($value);
-		}
+		$this->_data['Content']['VersionType']->setValue($value);
 		return $this;
 	}
 
-	public function setExcerptType($value)
+	public function setExcerptType($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['ExcerptType']->setValue($value);
-		}
+		$this->_data['Content']['ExcerptType']->setValue($value);
 		return $this;
 	}
 
-	public function setMusicArrangement($value)
+	public function setMusicArrangement($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['MusicArrangement']->setValue($value);
-		}
+		$this->_data['Content']['MusicArrangement']->setValue($value);
 		return $this;
 	}
 
-	public function setLyricAdaptation($value)
+	public function setLyricAdaptation($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['LyricAdaptation']->setValue($value);
-		}
+		$this->_data['Content']['LyricAdaptation']->setValue($value);
 		return $this;
 	}
 
-	public function setContactName($value)
+	public function setContactName($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['ContactName']->setValue($value);
-		}
+		$this->_data['Content']['ContactName']->setValue($value);
 		return $this;
 	}
 
-	public function setContactID($value)
+	public function setContactID($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['ContactID']->setValue($value);
-		}
+		$this->_data['Content']['ContactID']->setValue($value);
 		return $this;
 	}
 
-	public function setCWRWorkType($value)
+	public function setCWRWorkType($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CWRWorkType']->setValue($value);
-		}
+		$this->_data['Content']['CWRWorkType']->setValue($value);
 		return $this;
 	}
 
-	public function setGrandRightsIndicator($value)
+	public function setGrandRightsIndicator($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['GrandRightsIndicator']->setValue($value);
-		}
+		$this->_data['Content']['GrandRightsIndicator']->setValue($value);
 		return $this;
 	}
 
-	public function setCompositeComponentCount($value)
+	public function setCompositeComponentCount($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CompositeComponentCount']->setValue($value);
-		}
+		$this->_data['Content']['CompositeComponentCount']->setValue($value);
 		return $this;
 	}
 
-	public function setPrintedEditionDate($value)
+	public function setPrintedEditionDate($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['PrintedEditionDate']->setValue($value);
-		}
+		$this->_data['Content']['PrintedEditionDate']->setValue($value);
 		return $this;
 	}
 
-	public function setExceptionalClause($value)
+	public function setExceptionalClause($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['ExceptionalClause']->setValue($value);
-		}
+		$this->_data['Content']['ExceptionalClause']->setValue($value);
 		return $this;
 	}
 
-	public function setOpusNumber($value)
+	public function setOpusNumber($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['OpusNumber']->setValue($value);
-		}
+		$this->_data['Content']['OpusNumber']->setValue($value);
 		return $this;
 	}
 
-	public function setCatalogueNumber($value)
+	public function setCatalogueNumber($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['CatalogueNumber']->setValue($value);
-		}
+		$this->_data['Content']['CatalogueNumber']->setValue($value);
 		return $this;
 	}
 
-	public function setPriorityFlag($value)
+	public function setPriorityFlag($value = null)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-			$this->_data['PriorityFlag']->setValue($value);
-		}
+		$this->_data['Content']['PriorityFlag']->setValue($value);
 		return $this;
 	}
 
@@ -522,82 +484,82 @@ class NWR extends BaseRecord
 	 */
 
 	public function getRecordPrefix() {
-		return $this->_data['RecordPrefix'];
+		return $this->_data['Content']['RecordPrefix'];
 	}
 	public function getWorkTitle() {
-		return $this->_data['WorkTitle'];
+		return $this->_data['Content']['WorkTitle'];
 	}
 	public function getLanguageCode() {
-		return $this->_data['LanguageCode'];
+		return $this->_data['Content']['LanguageCode'];
 	}
 	public function getSubmitterWorkNumber() {
-		return $this->_data['SubmitterWorkNumber'];
+		return $this->_data['Content']['SubmitterWorkNumber'];
 	}
 	public function getISWC() {
-		return $this->_data['ISWC'];
+		return $this->_data['Content']['ISWC'];
 	}
 	public function getCopyrightDate() {
-		return $this->_data['CopyrightDate'];
+		return $this->_data['Content']['CopyrightDate'];
 	}
 	public function getCopyrightNumber() {
-		return $this->_data['CopyrightNumber'];
+		return $this->_data['Content']['CopyrightNumber'];
 	}
 	public function getMusicalWorkDistribution() {
-		return $this->_data['MusicalWorkDistribution'];
+		return $this->_data['Content']['MusicalWorkDistribution'];
 	}
 	public function getDuration() {
-		return $this->_data['Duration'];
+		return $this->_data['Content']['Duration'];
 	}
 	public function getRecordedIndicator() {
-		return $this->_data['RecordedIndicator'];
+		return $this->_data['Content']['RecordedIndicator'];
 	}
 	public function getTextMusicRelationship() {
-		return $this->_data['TextMusicRelationship'];
+		return $this->_data['Content']['TextMusicRelationship'];
 	}
 	public function getCompositeType() {
-		return $this->_data['CompositeType'];
+		return $this->_data['Content']['CompositeType'];
 	}
 	public function getVersionType() {
-		return $this->_data['VersionType'];
+		return $this->_data['Content']['VersionType'];
 	}
 	public function getExcerptType() {
-		return $this->_data['ExcerptType'];
+		return $this->_data['Content']['ExcerptType'];
 	}
 	public function getMusicArrangement() {
-		return $this->_data['MusicArrangement'];
+		return $this->_data['Content']['MusicArrangement'];
 	}
 	public function getLyricAdaptation() {
-		return $this->_data['LyricAdaptation'];
+		return $this->_data['Content']['LyricAdaptation'];
 	}
 	public function getContactName() {
-		return $this->_data['ContactName'];
+		return $this->_data['Content']['ContactName'];
 	}
 	public function getContactID() {
-		return $this->_data['ContactID'];
+		return $this->_data['Content']['ContactID'];
 	}
 	public function getCWRWorkType() {
-		return $this->_data['CWRWorkType'];
+		return $this->_data['Content']['CWRWorkType'];
 	}
 	public function getGrandRightsIndicator() {
-		return $this->_data['GrandRightsIndicator'];
+		return $this->_data['Content']['GrandRightsIndicator'];
 	}
 	public function getCompositeComponentCount() {
-		return $this->_data['CompositeComponentCount'];
+		return $this->_data['Content']['CompositeComponentCount'];
 	}
 	public function getPrintedEditionDate() {
-		return $this->_data['PrintedEditionDate'];
+		return $this->_data['Content']['PrintedEditionDate'];
 	}
 	public function getExceptionalClause() {
-		return $this->_data['ExceptionalClause'];
+		return $this->_data['Content']['ExceptionalClause'];
 	}
 	public function getOpusNumber() {
-		return $this->_data['OpusNumber'];
+		return $this->_data['Content']['OpusNumber'];
 	}
 	public function getCatalogueNumber() {
-		return $this->_data['CatalogueNumber'];
+		return $this->_data['Content']['CatalogueNumber'];
 	}
 	public function getPriorityFlag() {
-		return $this->_data['PriorityFlag'];
+		return $this->_data['Content']['PriorityFlag'];
 	}
 	
 

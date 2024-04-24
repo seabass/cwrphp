@@ -46,10 +46,10 @@ final class Transmission extends Model
 		$this->SendingEntity = new \Cwr\Model\Entity\SendingEntity($this);
 		$this->ReceivingEntity = new \Cwr\Model\Entity\ReceivingEntity($this);
 
-		$this->_data['HDR_TransmissionHeader'] = new Record\HDR($this);
-		$this->_data['TRL_TransmissionTrailer'] = new Record\TRL($this);
+		$this->_data['Content']['HDR_TransmissionHeader'] = new Record\HDR($this);
+		$this->_data['Content']['TRL_TransmissionTrailer'] = new Record\TRL($this);
 
-		$this->_data['Groups'] = new \Cwr\Collection();
+		$this->_data['Content']['Groups'] = new \Cwr\Collection();
 
 		$this->Exportables = [
 			'HDR_TransmissionHeader',
@@ -63,20 +63,20 @@ final class Transmission extends Model
 	public function setSenderName($value)
 	{
 		$this->SendingEntity->setEntityName($value);
-		$this->_data['HDR_TransmissionHeader']->setSenderName($this->SendingEntity->getEntityName());
+		$this->_data['Content']['HDR_TransmissionHeader']->setSenderName($this->SendingEntity->getEntityName());
 		return $this;
 	}
 	public function setSenderType($value)
 	{
 		$this->SendingEntity->setEntityType($value);
-		$this->_data['HDR_TransmissionHeader']->setSenderType($this->SendingEntity->getEntityType());
+		$this->_data['Content']['HDR_TransmissionHeader']->setSenderType($this->SendingEntity->getEntityType());
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
 		$this->SendingEntity->setEntityID($value);
-		$this->_data['HDR_TransmissionHeader']->setSenderID($this->SendingEntity->getEntityID());
+		$this->_data['Content']['HDR_TransmissionHeader']->setSenderID($this->SendingEntity->getEntityID());
 		return $this;
 	}
 
@@ -90,7 +90,7 @@ final class Transmission extends Model
 
 	public function addGroup(Group $value)
 	{
-		$this->_data['Groups'][] = $value;
+		$this->_data['Content']['Groups'][] = $value;
 
 		return $this;
 	}
@@ -100,21 +100,21 @@ final class Transmission extends Model
 		// TODO: verify $TransactionType, should be AGR | NWR | REV | | ISW | ACK
 
 		$Group = new Group($this, $TransactionType);
-		$this->_data['Groups'][] = $Group;
+		$this->_data['Content']['Groups'][] = $Group;
 
 		return $Group;
 	}
 
 
 	public function countGroups() {
-		return sizeof($this->_data['Groups']);
+		return sizeof($this->_data['Content']['Groups']);
 	}
 
 
 	// Deep count: we return the total number of TransactionGroups in all Groups
 	public function countTransactions() {
 		$total_Transactions = 0;
-		foreach($this->_data['Groups'] as $Group) {
+		foreach($this->_data['Content']['Groups'] as $Group) {
 			//$total_Transactions += 2; // Count GRH and GRT for each Group? unclear, TODO
 			$total_Transactions += $Group->countTransactions();
 		}
@@ -124,7 +124,7 @@ final class Transmission extends Model
 	// Deep count: we return the total number of Records in all TransactionGroups in all Groups
 	public function countRecords() {
 		$total_Records = 0;
-		foreach($this->_data['Groups'] as $Group) {
+		foreach($this->_data['Content']['Groups'] as $Group) {
 			$total_Records += 2; // Count GRH and GRT for each Group
 			$total_Records += $Group->countRecords();
 		}
@@ -144,9 +144,9 @@ final class Transmission extends Model
 	public function finalizeTransmission() {
 
 		// calculate Groups, TransactionGroups, and Records
-		$this->_data['TRL_TransmissionTrailer']->setGroupCount($this->countGroups());
-		$this->_data['TRL_TransmissionTrailer']->setTransactionCount($this->countTransactions());
-		$this->_data['TRL_TransmissionTrailer']->setRecordCount($this->countRecords());
+		$this->_data['Content']['TRL_TransmissionTrailer']->setGroupCount($this->countGroups());
+		$this->_data['Content']['TRL_TransmissionTrailer']->setTransactionCount($this->countTransactions());
+		$this->_data['Content']['TRL_TransmissionTrailer']->setRecordCount($this->countRecords());
 
 		/*
 		$this->_data['HDR_TransmissionHeader']->validate();

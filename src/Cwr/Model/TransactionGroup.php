@@ -25,7 +25,7 @@ final class TransactionGroup extends Model
 
 		$this->Group = $Group;
 
-		$this->_data['Records'] = new \Cwr\Collection();
+		$this->_data['Content']['Records'] = new \Cwr\Collection();
 
 		$this->Exportables = [
 			'Records',
@@ -42,7 +42,7 @@ final class TransactionGroup extends Model
 		// Iterate RecordSequenceNumber
 		$Record->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
 
-		$this->_data['Records'][] = $Record;
+		$this->_data['Content']['Records'][] = $Record;
 
 		return $Record;
 
@@ -57,17 +57,17 @@ final class TransactionGroup extends Model
 	{
 		if($value)
 		{
-			$this->_data['TransactionSequenceNumber']->setValue((int) $value);
+			$this->_data['Content']['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
 	public function countRecords() {
-		return sizeof($this->_data['Records']);
+		return sizeof($this->_data['Content']['Records']);
 		/*
 		$total_Records = 0;
-		foreach($this->_data['Records'] as $Record) {
+		foreach($this->_data['Content']['Records'] as $Record) {
 			$total_Records += $Record->countRecords();
 		}
 		return $total_Records;

@@ -8,6 +8,9 @@ use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement as DataElement;
 
+use \Cwr\System\Textadapter;
+
+
 abstract class BaseRecord extends Model
 {
 	private $data;
@@ -15,7 +18,7 @@ abstract class BaseRecord extends Model
 	public $name;
 	public $type;
 
-	public const RECORD_TYPE_HEADER = "Header"; //HDR, GRH, GRT, TRL
+	public const RECORD_TYPE_CONTROL_RECORD = "ControlRecord"; //HDR, GRH, GRT, TRL
 	public const RECORD_TYPE_TRANSACTION_HEADER = "TransactionHeader";
 	public const RECORD_TYPE_DETAIL_RECORD = "DetailRecord";
 
@@ -23,26 +26,24 @@ abstract class BaseRecord extends Model
 	{
 		parent::__construct();
 
-		$this->_data = [];
-
-		$this->_data['TransactionSequenceNumber'] = 0;
-		$this->_data['RecordSequenceNumber'] = 0;
-
-		// Create DataElements
-		$this->_data['RecordType'] = new DataElement([
-			"Name"			=> "Record Type",
-			"Start"			=> 1,
-			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
-			"Description"	=> "Dynamic Header",
-		]);
+		$this->_data = [
+			'Content' => [],
+		];
 
 		$this->name = $RecordType_value;
-		$this->setRecordType($RecordType_value);
 
 
 		return $this;
+	}
+
+	protected function _addContentDataElement(string $name, array $data = [])
+	{
+		$this->_data['Content'][$name] = new DataElement($data);
+	}
+
+	protected function _addPrefixDataElement(string $name, array $data = [])
+	{
+		$this->_data['Prefix'][$name] = new DataElement($data);
 	}
 
 
@@ -55,17 +56,28 @@ abstract class BaseRecord extends Model
 
 	public function getRecordType()
 	{
-		$this->_data['RecordType'];
+		// RecordType is stored in Content for Detail Records and Transaction Headers, and in Content for Control Records...
+		if($this->type == self::RECORD_TYPE_CONTROL_RECORD)
+		{
+			return $this->_data['Content']['RecordType'];
+		} elseif(
+			$this->type == self::RECORD_TYPE_TRANSACTION_HEADER
+			||
+			$this->type == self::RECORD_TYPE_DETAIL_RECORD
+		) {
+			return $this->_data['Prefix']['RecordType'];
+		}
+
 	}
 
 	public function getTransactionSequenceNumber()
 	{
-		return $this->_data['TransactionSequenceNumber'];
+		return $this->_data['Prefix']['TransactionSequenceNumber'];
 	}
 	
 	public function getRecordSequenceNumber()
 	{
-		return $this->_data['RecordSequenceNumber'];
+		return $this->_data['Prefix']['RecordSequenceNumber'];
 	}
 
 	/**
@@ -76,22 +88,11 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 */ 
 
-	public function setRecordType($value)
-	{
-		if($value) {
-		//if($value && in_array($value, $this->getSupportedRecordTypes())) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['RecordType']->setValue($value);
-		}
-		return $this;
-	}
-
 	public function setTransactionSequenceNumber($value)
 	{
 		if($value)
 		{
-			$this->_data['TransactionSequenceNumber']->setValue((int) $value);
+			$this->_data['Prefix']['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
@@ -100,7 +101,7 @@ abstract class BaseRecord extends Model
 	{
 		if($value)
 		{
-			$this->_data['RecordSequenceNumber']->setValue((int) $value);
+			$this->_data['Prefix']['RecordSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
@@ -114,48 +115,30 @@ abstract class BaseRecord extends Model
 
 
 	/**
-	 * Valid Transaction Types:
-	 * 
-	 * AGR: Agreement supporting Work Registration
-	 * NWR: New Works Registration
-	 * REV: Revised Registration
-	 * ISW: Notification of ISWC assigned to a work
-	 * EXC: Existing work which is in conflict with a work registration
-	 * ACK: Acknowledgment of Transaction
-	 */
-
-
-	/**
-	 * Detail Record Types:
-	 * 
-	 * AGR: Agreement supporting Work Registration
-	 * NWR: New Works Registration
-	 * REV: Revised Registration
-	 * ISW: Notification of ISWC assigned to a work
-	 * EXC: Existing work which is in conflict with a work registration
-	 * ACK: Acknowledgment of Transaction
-	 */
-
-	protected function getSupportedRecordTypes() {
-		return [
-			"AGR",
-			"NWR",
-			"REV",
-			"ISW",
-			"EXC",
-			"ACK",
-		];
-	}
-
-
-	/**
 	 * ==============================================
-	 * DATA EXPORTERS
+	 * VALUE ACCESSORS
 	 * ==============================================
 	 */ 
 
-	public function getLineText()
+	public function toString()
 	{
+
+		$Textadapter = new Textadapter;
+		return $Textadapter->collectDataFomRecord($this);
 		
 	}
+	public function getValues()
+	{
+		$flattened_data = [];
+		foreach($this->_data['Prefix'] as $Key => $DataElement) {
+			$flattened_data['Prefix'][$Key] = $DataElement->getFormattedValue();
+		}
+		foreach($this->_data['Content'] as $Key => $DataElement) {
+			$flattened_data['Content'][$Key] = $DataElement->getFormattedValue();
+		}
+		return $flattened_data;
+		
+	}
+
+
 }

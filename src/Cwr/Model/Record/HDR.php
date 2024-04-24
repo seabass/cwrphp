@@ -19,12 +19,22 @@ class HDR extends BaseRecord
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('HDR');
-		$this->type = parent::RECORD_TYPE_HEADER;
+		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Transmission = $Transmission;
 
 		// Create DataElements
-		$this->_data['SenderType'] = new DataElement([
+		$this->_addContentDataElement('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> "A",
+			"Required"		=> "M",
+			"Description"	=> "HDR = Transmission Header",
+			"Value"			=> "HDR",
+			"LookupTable"	=> "RecordType",
+		]);
+		$this->_addContentDataElement('SenderType', [
 			"Name"			=> "Sender Type",
 			"Start"			=> 4,
 			"Size"			=> 2,
@@ -32,7 +42,7 @@ class HDR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
 		]);
-		$this->_data['SenderID'] = new DataElement([
+		$this->_addContentDataElement('SenderID', [
 			"Name"			=> "Sender ID",
 			"Start"			=> 6,
 			"Size"			=> 9,
@@ -40,7 +50,7 @@ class HDR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
 		]);
-		$this->_data['SenderName'] = new DataElement([
+		$this->_addContentDataElement('SenderName', [
 			"Name"			=> "Sender Name",
 			"Start"			=> 15,
 			"Size"			=> 45,
@@ -48,7 +58,7 @@ class HDR extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The name of the sender (publisher, society, agency)",
 		]);
-		$this->_data['EDIStandardVersionNumber'] = new DataElement([
+		$this->_addContentDataElement('EDIStandardVersionNumber', [
 			"Name"			=> "EDI Standard Version Number",
 			"Start"			=> 60,
 			"Size"			=> 5,
@@ -57,7 +67,7 @@ class HDR extends BaseRecord
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
 			"DefaultValue"	=> $this->getConfig('EDI_VERSION'),
 		]);
-		$this->_data['CreationDate'] = new DataElement([
+		$this->_addContentDataElement('CreationDate', [
 			"Name"			=> "Creation Date",
 			"Start"			=> 65,
 			"Size"			=> 8,
@@ -66,7 +76,7 @@ class HDR extends BaseRecord
 			"Description"	=> "The date that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT)
 		]);
-		$this->_data['CreationTime'] = new DataElement([
+		$this->_addContentDataElement('CreationTime', [
 			"Name"			=> "Creation Time",
 			"Start"			=> 73,
 			"Size"			=> 6,
@@ -75,7 +85,7 @@ class HDR extends BaseRecord
 			"Description"	=> "The time of day that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
 		]);
-		$this->_data['TransmissionDate'] = new DataElement([
+		$this->_addContentDataElement('TransmissionDate', [
 			"Name"			=> "Transmission Date",
 			"Start"			=> 79,
 			"Size"			=> 8,
@@ -84,15 +94,16 @@ class HDR extends BaseRecord
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
-		$this->_data['CharacterSet'] = new DataElement([
+		$this->_addContentDataElement('CharacterSet', [
 			"Name"			=> "Character Set",
 			"Start"			=> 87,
 			"Size"			=> 15,
 			"Format"		=> "L",
 			"Required"		=> "O",
 			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
+			"LookupTable"	=> "CharacterSet",
 		]);
-		$this->_data['Version'] = new DataElement([
+		$this->_addContentDataElement('Version', [
 			"Name"			=> "Version",
 			"Start"			=> 102,
 			"Size"			=> 3,
@@ -100,7 +111,7 @@ class HDR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Cwr version (2.2)",
 		]);
-		$this->_data['Revision'] = new DataElement([
+		$this->_addContentDataElement('Revision', [
 			"Name"			=> "Revision",
 			"Start"			=> 105,
 			"Size"			=> 3,
@@ -108,7 +119,7 @@ class HDR extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "Cwr revision number",
 		]);
-		$this->_data['SoftwarePackage'] = new DataElement([
+		$this->_addContentDataElement('SoftwarePackage', [
 			"Name"			=> "Software Package",
 			"Start"			=> 108,
 			"Size"			=> 30,
@@ -117,7 +128,7 @@ class HDR extends BaseRecord
 			"Description"	=> "Name of the software package from which the file originated",
 			"DefaultValue"	=> self::APPLICATION_NAME,
 		]);
-		$this->_data['SoftwarePackageVersion'] = new DataElement([
+		$this->_addContentDataElement('SoftwarePackageVersion', [
 			"Name"			=> "Software Package Version",
 			"Start"			=> 138,
 			"Size"			=> 30,
@@ -159,7 +170,7 @@ class HDR extends BaseRecord
 		if($value && in_array($value, $this->__getSenderTypes())) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['SenderType']->setValue($value);
+			$this->_data['Content']['SenderType']->setValue($value);
 		}
 		return $this;
 	}
@@ -169,7 +180,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['SenderID']->setValue($value);
+			$this->_data['Content']['SenderID']->setValue($value);
 		}
 		return $this;
 	}
@@ -179,7 +190,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['SenderName']->setValue($value);
+			$this->_data['Content']['SenderName']->setValue($value);
 		}
 		return $this;
 	}
@@ -189,7 +200,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['RecordType']->setValue($EDIStandardVersionNumber);
+			$this->_data['Content']['RecordType']->setValue($EDIStandardVersionNumber);
 		}
 		return $this;
 	}
@@ -199,7 +210,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['CreationDate']->setValue($value);
+			$this->_data['Content']['CreationDate']->setValue($value);
 		}
 		return $this;
 	}
@@ -209,7 +220,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['CreationTime']->setValue($value);
+			$this->_data['Content']['CreationTime']->setValue($value);
 		}
 		return $this;
 	}
@@ -219,7 +230,7 @@ class HDR extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['RecordType']->TransmissionDate($value);
+			$this->_data['Content']['RecordType']->TransmissionDate($value);
 		}
 		return $this;
 	}
@@ -229,7 +240,7 @@ class HDR extends BaseRecord
 		if($value && in_array($value, $this->__getCharacterSets())) {
 			$value = strtoupper(trim((string) $value));
 
-			$this->_data['CharacterSet']->setValue($value);
+			$this->_data['Content']['CharacterSet']->setValue($value);
 		}
 		return $this;
 	}
@@ -242,40 +253,40 @@ class HDR extends BaseRecord
 	 */
 
 	public function getSenderType() {
-		return $this->_data['SenderType']->getValue();
+		return $this->_data['Content']['SenderType']->getValue();
 	}
 	public function getSenderID() {
-		return $this->_data['SenderID']->getValue();
+		return $this->_data['Content']['SenderID']->getValue();
 	}
 	public function getSenderName() {
-		return $this->_data['SenderName']->getValue();
+		return $this->_data['Content']['SenderName']->getValue();
 	}
 	public function getEDIStandardVersionNumber() {
-		return $this->_data['EDIStandardVersionNumber']->getValue();
+		return $this->_data['Content']['EDIStandardVersionNumber']->getValue();
 	}
 	public function getCreationDate() {
-		return $this->_data['CreationDate']->getValue();
+		return $this->_data['Content']['CreationDate']->getValue();
 	}
 	public function getCreationTime() {
-		return $this->_data['CreationTime']->getValue();
+		return $this->_data['Content']['CreationTime']->getValue();
 	}
 	public function getTransmissionDate() {
-		return $this->_data['TransmissionDate']->getValue();
+		return $this->_data['Content']['TransmissionDate']->getValue();
 	}
 	public function getCharacterSet() {
-		return $this->_data['CharacterSet']->getValue();
+		return $this->_data['Content']['CharacterSet']->getValue();
 	}
 	public function getVersion() {
-		return $this->_data['Version']->getValue();
+		return $this->_data['Content']['Version']->getValue();
 	}
 	public function getRevision() {
-		return $this->_data['Revision']->getValue();
+		return $this->_data['Content']['Revision']->getValue();
 	}
 	public function getSoftwarePackage() {
-		return $this->_data['SoftwarePackage']->getValue();
+		return $this->_data['Content']['SoftwarePackage']->getValue();
 	}
 	public function getSoftwarePackageVersion() {
-		return $this->_data['SoftwarePackageVersion']->getValue();
+		return $this->_data['Content']['SoftwarePackageVersion']->getValue();
 	}
 	
 

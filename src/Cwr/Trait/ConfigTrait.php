@@ -28,13 +28,11 @@ trait ConfigTrait
 			self::$_config_defaults,
 			$config
 		);
-		//var_dump($this->config);
 		return $this->config;
 	}
 
 	public function getConfig($key)
 	{
-		//var_dump($this->config);exit;
 		if (!isset($this->config[$key])) {
 			throw new Exception("Invalid configuration key [{$key}]");
 		}

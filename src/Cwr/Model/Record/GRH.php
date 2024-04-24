@@ -19,13 +19,23 @@ class GRH extends BaseRecord
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRH');
-		$this->type = parent::RECORD_TYPE_HEADER;
+		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Group = $Group;
 
 
 		// Create DataElements
-		$this->_data['TransactionType'] = new DataElement([
+		$this->_addContentDataElement('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> "A",
+			"Required"		=> "M",
+			"Description"	=> "GRH = Group Header",
+			"Value"			=> "GRH",
+			"LookupTable"	=> "RecordType",
+		]);
+		$this->_addContentDataElement('TransactionType', [
 			"Name"			=> "Transaction Type",
 			"Start"			=> 4,
 			"Size"			=> 3,
@@ -33,8 +43,9 @@ class GRH extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
 			"DefaultValue"	=> $this->Group->TransactionType,
+			"LookupTable"	=> 'TransactionType',
 		]);
-		$this->_data['GroupID'] = new DataElement([
+		$this->_addContentDataElement('GroupID', [
 			"Name"			=> "Group ID",
 			"Start"			=> 7,
 			"Size"			=> 5,
@@ -44,7 +55,7 @@ class GRH extends BaseRecord
 		]);
 
 		$CwrFormatter = new CwrFormatter;
-		$this->_data['VersionNumber'] = new DataElement([
+		$this->_addContentDataElement('VersionNumber', [
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
 			"Size"			=> 5,
@@ -53,7 +64,7 @@ class GRH extends BaseRecord
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
 			"DefaultValue"	=> $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
 		]);
-		$this->_data['BatchRequest'] = new DataElement([
+		$this->_addContentDataElement('BatchRequest', [
 			"Name"			=> "Batch request",
 			"Start"			=> 17,
 			"Size"			=> 10,
@@ -61,7 +72,7 @@ class GRH extends BaseRecord
 			"Required"		=> "O",
 			"Description"	=> "A unique sequential number to identify the group. This number is managed by the submitter to identify the group among multiple submission files",
 		]);
-		$this->_data['SubmissionType'] = new DataElement([
+		$this->_addContentDataElement('SubmissionType', [
 			"Name"			=> "Submission/Distribution type",
 			"Start"			=> 17,
 			"Size"			=> 2,
@@ -96,7 +107,7 @@ class GRH extends BaseRecord
 		$value = strtoupper(trim((string) $value));
 		if($value && in_array($value, $this->__getTransactionTypes())) {
 
-			$this->_data['TransactionType']->setValue($value);
+			$this->_data['Content']['TransactionType']->setValue($value);
 		}
 		return $this;
 	}
@@ -105,7 +116,7 @@ class GRH extends BaseRecord
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->_data['GroupID']->setValue($value);
+			$this->_data['Content']['GroupID']->setValue($value);
 		}
 		return $this;
 	}
@@ -114,7 +125,7 @@ class GRH extends BaseRecord
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->_data['TransactionVersionNumber']->setValue($value);
+			$this->_data['Content']['TransactionVersionNumber']->setValue($value);
 		}
 		return $this;
 	}
@@ -123,7 +134,7 @@ class GRH extends BaseRecord
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->_data['BatchRequest']->setValue($value);
+			$this->_data['Content']['BatchRequest']->setValue($value);
 		}
 		return $this;
 	}
@@ -132,7 +143,7 @@ class GRH extends BaseRecord
 	{
 		$value = strtoupper(trim((string) $value));
 		if($value) {
-			$this->_data['SubmissionType']->setValue($value);
+			$this->_data['Content']['SubmissionType']->setValue($value);
 		}
 		return $this;
 	}
@@ -144,19 +155,19 @@ class GRH extends BaseRecord
 	 * ==============================================
 	 */
 	public function getTransactionType() {
-		return $this->_data['TransactionType']->getValue();
+		return $this->_data['Content']['TransactionType']->getValue();
 	}
 	public function getGroupID() {
-		return $this->_data['GroupID']->getValue();
+		return $this->_data['Content']['GroupID']->getValue();
 	}
 	public function getTransactionVersionNumber() {
-		return $this->_data['TransactionVersionNumber']->getValue();
+		return $this->_data['Content']['TransactionVersionNumber']->getValue();
 	}
 	public function getBatchRequest() {
-		return $this->_data['BatchRequest']->getValue();
+		return $this->_data['Content']['BatchRequest']->getValue();
 	}
 	public function getSubmissionType() {
-		return $this->_data['SubmissionType']->getValue();
+		return $this->_data['Content']['SubmissionType']->getValue();
 	}
 
 

@@ -20,10 +20,10 @@ class Group extends Model
 		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
 
-		$this->_data['GRH_GroupHeader'] = new Record\GRH($this);
-		$this->_data['GRT_GroupTrailer'] = new Record\GRT($this);
+		$this->_data['Content']['GRH_GroupHeader'] = new Record\GRH($this);
+		$this->_data['Content']['GRT_GroupTrailer'] = new Record\GRT($this);
 
-		$this->_data['TransactionGroups'] = new \Cwr\Collection();
+		$this->_data['Content']['TransactionGroups'] = new \Cwr\Collection();
 
 		$this->Exportables = [
 			'GRH_GroupHeader',
@@ -41,7 +41,7 @@ class Group extends Model
 		// Iterate TransactionSequenceNumber
 		$TransactionGroup->setTransactionSequenceNumber($this->iterateTransactionSequenceNumber());
 
-		$this->_data['TransactionGroups'][] = $TransactionGroup;
+		$this->_data['Content']['TransactionGroups'][] = $TransactionGroup;
 
 		return $TransactionGroup;
 	}
@@ -53,9 +53,9 @@ class Group extends Model
 
 
 	public function countTransactions() {
-		return sizeof($this->_data['TransactionGroups']);
+		return sizeof($this->_data['Content']['TransactionGroups']);
 		$total_Transactions = 0;
-		foreach($this->_data['TransactionGroups'] as $TransactionGroup) {
+		foreach($this->_data['Content']['TransactionGroups'] as $TransactionGroup) {
 			//$total_Transactions += 2; // Count GRH and GRT for each TransactionGroup? unclear, TODO
 			$total_Transactions += $TransactionGroup->countTransactions();
 		}
@@ -66,7 +66,7 @@ class Group extends Model
 	// Deep count: we return the total number of Records in all TransactionGroupsf
 	public function countRecords() {
 		$total_Records = 0;
-		foreach($this->_data['TransactionGroups'] as $TransactionGroup) {
+		foreach($this->_data['Content']['TransactionGroups'] as $TransactionGroup) {
 			$total_Records += $TransactionGroup->countRecords();
 		}
 		return $total_Records;

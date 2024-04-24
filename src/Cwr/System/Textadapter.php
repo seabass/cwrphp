@@ -14,19 +14,47 @@ class RecordLine
 	public $position; // Position in Transmission feed; todo
 
 	public $length;
-	public $data;
+	private $_data;
 
-	public function replaceData(string $text, int $position, int $size)
+	public function __construct()
+	{
+		$this->_data = "";
+		$this->length = 0;
+	}
+
+	public function writeData(string $text, int $position, int $size)
 	{						
-
-		// position adjustment to account for Position offset between DataElement.Start and array pointer
-
-		$this->data = substr_replace(
-			$this->data,
+		$this->_data = substr_replace(
+			$this->_data,
 			(string) $text,
-			$position -1,
+			$position -1, // position adjustment to account for Position offset between DataElement.Start and array pointer
 			$size,
 		);
+	}
+	public function getData()
+	{
+		return $this->_data;
+	}
+
+	public function initFromDataElements(array $DataElements = [])
+	{
+
+		// Reserve whitespace
+		// TODO: detect unallocated space betwee Start/Size
+		/*
+		*/
+		if($DataElements) {
+			foreach($DataElements as $DataElement)
+			{
+				$this->length += (int) $DataElement->getSize();
+			}
+		}
+
+		$Textformatter = new NumberFormatter;
+		$this->_data = $Textformatter->whitespacefill($this->length);
+
+		return $this->length;
+
 	}
 }
 
@@ -74,8 +102,6 @@ class Textadapter extends \Cwr\Root
 
 		$Model_class = get_class($Model);
 
-		//var_dump($Model_class);
-
 		/*
 		if($Data_key instanceof \Cwr\Model\Record) {
 			$Record_type = $Model->getRecordType();
@@ -88,9 +114,8 @@ class Textadapter extends \Cwr\Root
 
 		$Model_has_prefixes = false;
 		if(
-			isset($Model->type) 
-			&& $Model->type 
-			&& in_array($Model->type, ['DetailRecord', 'TransactionHeader'])
+			isset($Model->_data['Prefix']) 
+			&& $Model->_data['Prefix']
 		) {
 			$Model_has_prefixes = true;
 		}
@@ -100,10 +125,10 @@ class Textadapter extends \Cwr\Root
 		{
 			foreach($Model->Exportables as $Exportable_key)
 			{
-				$Data_key = $Model->_data[$Exportable_key];
+				$Data_key = $Model->_data['Content'][$Exportable_key];
 				$Data_key_class = get_class($Data_key);
 
-				if(!isset($Model->_data[$Exportable_key])) {
+				if(!isset($Model->_data['Content'][$Exportable_key])) {
 					throw new Exception('Bad configuration: Model ' . $Model_class . ' is missing _data for key ' . $Exportable_key);
 				}
 
@@ -145,27 +170,10 @@ class Textadapter extends \Cwr\Root
 
 
 				// RecordLine is a temp object
-				$current_RecordLine = new RecordLine;
-				// TODO; collection from Record->TransactionSequenceNumber / RecordSequenceNumber
-				//$current_RecordLine->position = 0; 
+				$current_RecordLine = new RecordLine();
 
+				$current_RecordLine->initFromDataElements($Record->DataElements);
 
-				// Total allocated whitespace length of the RecordLine
-				$current_RecordLine->length = 0;
-
-				// Reserve whitespace
-				// TODO: detect unallocated space betwee Start/Size
-				/*
-				*/
-				foreach($this->DataElements as $DataElement)
-				{
-					$current_RecordLine->length += (int) $DataElement->getSize();
-				}
-
-				$current_RecordLine->data = $Textformatter->whitespacefill($current_RecordLine->length);
-
-
-				//var_dump($Model);
 				$Record_type = null;
 				if($Data_key instanceof \Cwr\Model\Record) {
 					$Record_type = $Model->getRecordType();
@@ -173,28 +181,17 @@ class Textadapter extends \Cwr\Root
 				//echo sizeof($this->DataElements) . ' DataElements found ' . $Record_type  . '(' . $Data_key_class . ')'. PHP_EOL;
 
 				if(true) {
-					if($Model_has_prefixes) {
-						//echo "Hacking in Record Prefixes" . PHP_EOL;
+					if($Model_has_prefixes && $Model->_data['Prefix']) {
 
-						//$TransactionSequenceNumber;
-						$current_RecordLine->replaceData(
-							(new Formatter($Record_type))->standardFormat_A(3)->getValue(),
-							1,
-							3,
-						);
-						//$TransactionSequenceNumber;
-						$current_RecordLine->replaceData(
-							(new Formatter($TransactionSequenceNumber))->standardFormat_N(8)->getValue(),
-							4,
-							8,
-						);
+						foreach($Model->_data['Prefix'] as $DataElement)
+						{
 
-						//$RecordSequenceNumber;
-						$current_RecordLine->replaceData(
-							(new Formatter($RecordSequenceNumber))->standardFormat_N(8)->getValue(),
-							12,
-							8,
-						);
+							$current_RecordLine->writeData(
+								$DataElement->getFormattedValue(),
+								$DataElement->getStart(),
+								$DataElement->getSize(),
+							);
+						}
 					}
 
 					// Parse DataElement Data, and insert it
@@ -202,17 +199,8 @@ class Textadapter extends \Cwr\Root
 					{
 						$FormattedValue = $DataElement->getFormattedValue();
 
-						if($FormattedValue) {
-
-							$DataPositionOffset = 0;
-
-							// Record Prefixes
-							if($Model_has_prefixes) {
-								$DataPositionOffset += 20;
-							}
-
-							$DataPosition = (int) $DataElement->getStart() + $DataPositionOffset;
-
+						if($FormattedValue)
+						{
 
 							/*
 							echo '  Inserting ' 
@@ -225,9 +213,9 @@ class Textadapter extends \Cwr\Root
 							*/
 							
 							
-							$current_RecordLine->replaceData(
+							$current_RecordLine->writeData(
 								$DataElement->getFormattedValue(),
-								($DataPosition),
+								$DataElement->getStart(),
 								$DataElement->getSize(),
 							);
 						}
@@ -235,9 +223,91 @@ class Textadapter extends \Cwr\Root
 				}
 
 
-				$this->Lines[] = $current_RecordLine->data;
+				$this->Lines[] = $current_RecordLine->getData();
 			}
 		}
+	}
+
+
+	/**
+	 * Collect _data from a Model
+	 * It should have Exportables. We loop through those. 
+	 * For any new instances of a Model or Collection, we cycle through
+	 * 
+	 * TODO: cyclical redundancy check
+	 */
+	//public function collectDataFomRecord(\Cwr\Model\Record $Record)
+	public function collectDataFomRecord($Record)
+	{
+
+		$Record_class = get_class($Record);
+
+		/*
+		// Double check that Class and RecordType match
+		$Record_type = null;
+		if(method_exists($Record, 'getRecordType')) {
+		//if($Record instanceof \Cwr\Model\Record) { // not functional, type may include record type, " Cwr\Model\Record\NWR"
+			$Record_type = $Record->getRecordType();
+		}
+		var_dump($Record_type);
+		*/
+
+		
+
+		if(!$Record->_data) {
+			throw new Exception("Data missing for data collection in model " . $Record_class);
+		}
+
+
+		$Textformatter = new NumberFormatter;
+
+
+		// RecordLine is a temp object
+		$current_RecordLine = new RecordLine();
+		if($Record->_data['Content']) {
+			$current_RecordLine->initFromDataElements($Record->_data['Content']);
+		}
+
+
+		foreach($Record->_data['Prefix'] as $DataElement)
+		{
+
+			$current_RecordLine->writeData(
+				$DataElement->getFormattedValue(),
+				$DataElement->getStart(),
+				$DataElement->getSize(),
+			);
+		}
+
+		foreach($Record->_data['Content'] as $Key => $DataElement)
+		{
+			$FormattedValue = $DataElement->getFormattedValue();
+
+			if($FormattedValue)
+			{
+
+				/*
+				echo '  Inserting ' 
+					. $DataElement->getName() . ' ' 
+					. '(' . $DataElement->getSize() . ') ' 
+					. ' at position ' . ($DataPosition)
+					. ' with value "' . $DataElement->getFormattedValue() . '" ' 
+
+					. PHP_EOL;
+				*/
+				
+				if($Key != 'RecordPrefix') {
+					$current_RecordLine->writeData(
+						$DataElement->getFormattedValue(),
+						$DataElement->getStart(),
+						$DataElement->getSize(),
+					);
+				}
+			}
+		}
+
+
+		return $current_RecordLine->getData();
 	}
 
 
@@ -245,22 +315,16 @@ class Textadapter extends \Cwr\Root
 
 	public function collectDataFomCollection(\Cwr\Collection $Collection)
 	{
-		// Hot potato!
 		foreach($Collection as $k => $Model)
 		{
 
 			$Model_class = get_class($Model);
-			
-			var_dump($Model_class);
+			//var_dump($Model_class);
+
 			$this->collectDataFomModel($Model);
 		}
 	}
 
-
-	private function constructLine()
-	{
-
-	}
 
 
 

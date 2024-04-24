@@ -18,12 +18,22 @@ class TRL extends BaseRecord
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('TRL');
-		$this->type = parent::RECORD_TYPE_HEADER;
+		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Transmission = $Transmission;
 
 		// Create DataElements
-		$this->_data['GroupCount'] = new DataElement([
+		$this->_addContentDataElement('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> "A",
+			"Required"		=> "M",
+			"Description"	=> "TRL = Transmission Trailer",
+			"Value"			=> "TRL",
+			"LookupTable"	=> "RecordType",
+		]);
+		$this->_addContentDataElement('GroupCount', [
 			"Name"			=> "Group Count",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -31,7 +41,7 @@ class TRL extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of groups included within this file.",
 		]);
-		$this->_data['TransactionCount'] = new DataElement([
+		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -39,7 +49,7 @@ class TRL extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of transactions included within this file.",
 		]);
-		$this->_data['RecordCount'] = new DataElement([
+		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -66,19 +76,19 @@ class TRL extends BaseRecord
 	 */
 	public function setGroupCount($value) {
 		if($value) {
-			$this->_data['GroupCount']->setValue((int) $value);
+			$this->_data['Content']['GroupCount']->setValue((int) $value);
 		}
 	}
 
 	public function setTransactionCount($value) {
 		if($value) {
-			$this->_data['TransactionCount']->setValue((int) $value);
+			$this->_data['Content']['TransactionCount']->setValue((int) $value);
 		}
 	}
 
 	public function setRecordCount($value) {
 		if($value) {
-			$this->_data['RecordCount']->setValue((int) $value);
+			$this->_data['Content']['RecordCount']->setValue((int) $value);
 		}
 	}
 
@@ -89,13 +99,13 @@ class TRL extends BaseRecord
 	 * ==============================================
 	 */
 	public function getGroupCount() {
-		return $this->_data['GroupCount']->getValue();
+		return $this->_data['Content']['GroupCount']->getValue();
 	}
 	public function getTransactionCount() {
-		return $this->_data['TransactionCount']->getValue();
+		return $this->_data['Content']['TransactionCount']->getValue();
 	}
 	public function getRecordCount() {
-		return $this->_data['RecordCount']->getValue();
+		return $this->_data['Content']['RecordCount']->getValue();
 	}
 
 

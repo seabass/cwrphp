@@ -18,12 +18,22 @@ class GRT extends BaseRecord
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRT');
-		$this->type = parent::RECORD_TYPE_HEADER;
+		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Group = $Group;
 
 		// Create DataElements
-		$this->_data['GroupID'] = new DataElement([
+		$this->_addContentDataElement('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> "A",
+			"Required"		=> "M",
+			"Description"	=> "GRT = Group Trailer",
+			"Value"			=> "GRT",
+			"LookupTable"	=> "RecordType",
+		]);
+		$this->_addContentDataElement('GroupID', [
 			"Name"			=> "Group ID",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -31,7 +41,7 @@ class GRT extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
 		]);
-		$this->_data['TransactionCount'] = new DataElement([
+		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -39,7 +49,7 @@ class GRT extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of transactions included within this file.",
 		]);
-		$this->_data['RecordCount'] = new DataElement([
+		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -47,15 +57,16 @@ class GRT extends BaseRecord
 			"Required"		=> "M",
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
-		$this->_data['CurrencyIndicator'] = new DataElement([
+		$this->_addContentDataElement('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",
 			"Start"			=> 25,
 			"Size"			=> 3,
 			"Format"		=> "L",
 			"Required"		=> "C",
 			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
+			"LookupTable"	=> "Currency",
 		]);
-		$this->_data['TotalMonetaryValue'] = new DataElement([
+		$this->_addContentDataElement('TotalMonetaryValue', [
 			"Name"			=> "Total monetary value",
 			"Start"			=> 25,
 			"Size"			=> 10,
@@ -86,35 +97,35 @@ class GRT extends BaseRecord
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 		}
-		$this->_data['GroupCount']->setValue($value);
+		$this->_data['Content']['GroupCount']->setValue($value);
 	}
 
 	public function setTransactionCount($value) {
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 		}
-		$this->_data['RecordCount']->TransactionCount($value);
+		$this->_data['Content']['RecordCount']->TransactionCount($value);
 	}
 
 	public function setRecordCount($value) {
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 		}
-		$this->_data['RecordCount']->setValue($value);
+		$this->_data['Content']['RecordCount']->setValue($value);
 	}
 
 	public function setCurrencyIndicator($value) {
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 		}
-		$this->_data['CurrencyIndicator']->setValue($value);
+		$this->_data['Content']['CurrencyIndicator']->setValue($value);
 	}
 
 	public function setTotalMonetaryValue($value) {
 		if($value) {
 			$value = strtoupper(trim((string) $value));
 		}
-		$this->_data['TotalMonetaryValue']->setValue($value);
+		$this->_data['Content']['TotalMonetaryValue']->setValue($value);
 	}
 
 
@@ -125,23 +136,23 @@ class GRT extends BaseRecord
 	 */
 	
 	public function getGroupCount() {
-		return $this->_data['GroupCount']->getValue();
+		return $this->_data['Content']['GroupCount']->getValue();
 	}
 	
 	public function getTransactionCount() {
-		return $this->_data['TransactionCount']->getValue();
+		return $this->_data['Content']['TransactionCount']->getValue();
 	}
 	
 	public function getRecordCount() {
-		return $this->_data['RecordCount']->getValue();
+		return $this->_data['Content']['RecordCount']->getValue();
 	}
 	
 	public function getCurrencyIndicator() {
-		return $this->_data['CurrencyIndicator']->getValue();
+		return $this->_data['Content']['CurrencyIndicator']->getValue();
 	}
 	
 	public function getTotalMonetaryValue() {
-		return $this->_data['TotalMonetaryValue']->getValue();
+		return $this->_data['Content']['TotalMonetaryValue']->getValue();
 	}
 
 
@@ -183,7 +194,7 @@ class GRT extends BaseRecord
 		 * 
 		 * Note: Currency Indicator and Total Monetary Value will be ignored for Cwr.
 		 */
-		if($this->_data['TotalMonetaryValue']) {
+		if($this->_data['Content']['TotalMonetaryValue']) {
 			$ValidationRules_list['GRT_4'] = new Rules\Key('CurrencyIndicator', new Rules\AllOf(
 				new Rules\NotBlank(),
 				// TODO: ISO compliance, in list
@@ -213,7 +224,7 @@ class GRT extends BaseRecord
 
 		/*
 		$this->TransmissionHeader->validate();
-		foreach($this->_data['Groups'] as $Group) {
+		foreach($this->_data['Content']['Groups'] as $Group) {
 			$Group->validate();
 		}
 		$this->TransmissionTrailer->validate();

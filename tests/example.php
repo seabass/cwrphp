@@ -24,6 +24,7 @@ Cwr\Bootstrap::init();
 use Cwr\TransmissionApp;
 use Cwr\Model\TransmissionGroup;
 use Cwr\Model\Record;
+use \Cwr\LookupProcessor;
 
 
 $app = new TransmissionApp();
@@ -61,7 +62,61 @@ $TransactionGroup = $Group->createTransactionGroup();
 
 
 $NWR = $TransactionGroup->createRecord();
-$NWR->setISWC(12345);
+$NWR
+	->setWorkTitle("Megalovania")
+	->setLanguageCode("en")
+
+	->setSubmitterWorkNumber("MCMP-001-100")
+	->setISWC("T-924.031.300-2")
+
+	// Copyright
+	->setCopyrightDate("2017-04-27")
+	->setCopyrightNumber("SR0000784995")
+
+	// Recording
+
+	->setDuration(600)
+	->setRecordedIndicator("Y")
+
+	// Type
+	->setMusicalWorkDistribution("POP")
+	->setTextMusicRelationship("MUS")
+	->setVersionType("ORI")
+	->setMusicArrangement("ORI")
+	->setLyricAdaptation("NON")
+
+	/* Contact override
+	->setContactName("aaaaaaaaaaaaaa")
+	->setContactID("aaaaaaaaaaaaaa")
+	*/
+
+	->setCWRWorkType("PP")
+	->setGrandRightsIndicator(FALSE)
+
+	//
+	->setExcerptType()
+	->setCompositeType()
+	->setCompositeComponentCount()
+
+	// GEMA
+	/*
+	->setPrintedEditionDate("aaaaaaaaaaaaaa")
+	->setExceptionalClause("aaaaaaaaaaaaaa")
+	*/
+
+	// Classical
+	->setOpusNumber()
+	->setCatalogueNumber()
+	->setPriorityFlag(true)
+
+
+	;
+
+var_dump($NWR->getValues());
+echo $NWR->toString();
+exit;
+
+$NWR->
 
 
 echo $app->Transmission->toString();

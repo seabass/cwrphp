@@ -52,7 +52,6 @@ class Composer extends \Cwr\Root
 
 	public function toString()
 	{
-		//var_dump(!$this->Transmission instanceof \Cwr\Model\Transmission);exit;
 		if(!$this->Transmission instanceof \Cwr\Model\Transmission) {
 			throw new Exception("Invalid Transmission loaded");
 		}
@@ -60,10 +59,9 @@ class Composer extends \Cwr\Root
 		$Textadapter = new Textadapter;
 		$Textadapter->collectDataFomTransmission($this->Transmission);
 		
-
-		//var_dump($Textadapter->getLines());
+		print_r($Textadapter->getLines());
+		exit;
 		
-
 		return join(
 			$this->getConfig('LINE_ENDING'),
 			$Textadapter->getLines(),

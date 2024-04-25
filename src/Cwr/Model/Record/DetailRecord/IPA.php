@@ -36,8 +36,9 @@ class IPA extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "TRL = Transmission Trailer",
 			"Value"			=> "IPA",
 		]);
+		
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [
-			"Name"			=> "Record Type",
+			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,

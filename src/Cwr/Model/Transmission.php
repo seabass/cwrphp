@@ -178,19 +178,6 @@ final class Transmission extends Model
 
 	public function finalizeTransmission() {
 
-		// calculate Groups, TransactionGroups, and Records
-		$this->_data['Content']['TRL_TransmissionTrailer']->setGroupCount($this->countGroups());
-		$this->_data['Content']['TRL_TransmissionTrailer']->setTransactionCount($this->countTransactions());
-		$this->_data['Content']['TRL_TransmissionTrailer']->setRecordCount($this->countRecords());
-
-		/*
-		$this->_data['HDR_TransmissionHeader']->validate();
-		foreach($this->_data['Groups'] as $Group) {
-			$Group->validate();
-		}
-		$this->_data['TRL_TransmissionTrailer']->validate();
-		*/
-
 	}
 
 

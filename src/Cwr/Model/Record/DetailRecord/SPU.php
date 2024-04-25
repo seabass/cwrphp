@@ -14,16 +14,24 @@ use \Cwr\Data\FormatData;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-// TODO: abstract as SPUorOPU
+// TODO: abstract as SPU or OPU
 class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
+	private $SPTRecords;
+	private $OPTRecords;
 
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('SPU');
 
 		$this->TransactionGroup = $TransactionGroup;
+
+
+		// Sub Records
+		$this->NPNRecord = null;
+		$this->SPTRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->OPTRecords = new \Cwr\Model\GenericDataStructure\Collection();
 		
 
 		// Create DataElements
@@ -36,8 +44,9 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "SPU = Publisher Controlled by Submitter",
 			"Value"			=> "SPU",
 		]);
+		
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [
-			"Name"			=> "Record Type",
+			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
@@ -283,14 +292,54 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function countSPTRecords()
+	{
+		return sizeof($this->SPTRecords);
+	}
+	public function createSPTRecord()
+	{
+
+		$SPT = $this->TransactionGroup->createDetailRecord('SPT', $this);
+		$SPT->setSequenceNumber($this->countSPTRecords() + 1);
+
+		$this->SPTRecords[] = $SPT;
+
+		return $SPT;
+	}
+
+	public function countOPTRecords()
+	{
+		return sizeof($this->OPTRecords);
+	}
+	public function createOPTRecord()
+	{
+
+		$OPT = $this->TransactionGroup->createDetailRecord('OPT', $this);
+		$OPT->setSequenceNumber($this->countOPTRecords() + 1);
+
+		$this->OPTRecords[] = $OPT;
+
+		return $OPT;
+	}
+	
+	public function createNPNRecord()
+	{
+		$NPN = $this->TransactionGroup->createDetailRecord('NPN', $this);
+
+		$this->NPNRecord = $NPN;
+
+		return $NPN;
+	}
+
+
+	/**
+	 * ==============================================
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setRecordPrefix($value = null)
-	{
-		$this->_data['Content']['RecordPrefix']->setValue($value);
-		return $this;
-	}
 	public function setPublisherSequenceNumber($value = null)
 	{
 		$this->_data['Content']['PublisherSequenceNumber']->setValue($value);
@@ -405,11 +454,6 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-
-	public function getRecordPrefix()
-	{
-		return $this->_data['Content']['RecordPrefix'];
-	}
 	public function getPublisherSequenceNumber()
 	{
 		return $this->_data['Content']['PublisherSequenceNumber'];

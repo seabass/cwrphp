@@ -36,7 +36,7 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 			"Value"			=> "NWR",
 		]);
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [
-			"Name"			=> "Record Type",
+			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
@@ -76,7 +76,7 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 			"Name"			=> "Language Code",
 			"Start"			=> 80,
 			"Size"			=> 2,
-			"Format"		=> "L",
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The code representing the language of this title. These values reside in the Language Code Table.",
 			"LookupTable"	=> "Language",
@@ -275,36 +275,6 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates that this work should be processed faster because it is on the charts, is by a well-known composer, etc.",
 		]);
-
-		$this->Exportables = [
-
-			'RecordPrefix',
-			'WorkTitle',
-			'LanguageCode',
-			'SubmitterWorkNumber',
-			'ISWC',
-			'CopyrightDate',
-			'CopyrightNumber',
-			'MusicalWorkDistribution',
-			'Duration',
-			'RecordedIndicator',
-			'TextMusicRelationship',
-			'CompositeType',
-			'VersionType',
-			'ExcerptType',
-			'MusicArrangement',
-			'LyricAdaptation',
-			'ContactName',
-			'ContactID',
-			'CWRWorkType',
-			'GrandRightsIndicator',
-			'CompositeComponentCount',
-			'PrintedEditionDate',
-			'ExceptionalClause',
-			'OpusNumber',
-			'CatalogueNumber',
-			'PriorityFlag',
-		];
 
 		return $this;
 	}

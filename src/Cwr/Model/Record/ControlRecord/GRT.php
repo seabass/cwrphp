@@ -48,6 +48,10 @@ class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Group->countTransactions();
+			},
 		]);
 		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
@@ -56,6 +60,10 @@ class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Group->countRecords();
+			},
 		]);
 		$this->_addContentDataElement('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",
@@ -84,26 +92,6 @@ class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setGroupCount($value) {
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-		}
-		$this->_data['Content']['GroupCount']->setValue($value);
-	}
-
-	public function setTransactionCount($value) {
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-		}
-		$this->_data['Content']['RecordCount']->TransactionCount($value);
-	}
-
-	public function setRecordCount($value) {
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-		}
-		$this->_data['Content']['RecordCount']->setValue($value);
-	}
 
 	public function setCurrencyIndicator($value) {
 		if($value) {
@@ -125,10 +113,6 @@ class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-	
-	public function getGroupCount() {
-		return $this->_data['Content']['GroupCount']->getRawValue();
-	}
 	
 	public function getTransactionCount() {
 		return $this->_data['Content']['TransactionCount']->getRawValue();

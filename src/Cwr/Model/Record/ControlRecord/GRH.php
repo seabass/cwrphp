@@ -57,7 +57,6 @@ class GRH extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
 		]);
 
-		$CwrFormatter = new CwrFormatter;
 		$this->_addContentDataElement('VersionNumber', [
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
@@ -65,7 +64,10 @@ class GRH extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
-			"DefaultValue"	=> $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
+			"DynamicValue"	=> function() {				
+				$CwrFormatter = new CwrFormatter;
+				return $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
+			},
 		]);
 		$this->_addContentDataElement('BatchRequest', [
 			"Name"			=> "Batch request",

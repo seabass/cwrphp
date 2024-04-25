@@ -38,17 +38,17 @@ final class TransactionGroup extends Model
 		return $this;
 	}
 
-	public function createDetailRecord($DetailRecordType)
+	public function createDetailRecord($DetailRecordType, $param1 = null)
 	{
 		$fqcn = '\Cwr\Model\Record\DetailRecord\\' . $DetailRecordType;
-		$Record = new $fqcn($this);
+		$DetailRecord = new $fqcn($this, $param1);
 
 		// Iterate RecordSequenceNumber
-		$Record->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
+		$DetailRecord->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
 
-		$this->_data['Content']['Records'][] = $Record;
+		$this->_data['Content']['DetailRecords'][] = $DetailRecord;
 
-		return $Record;
+		return $DetailRecord;
 
 	}
 
@@ -73,7 +73,7 @@ final class TransactionGroup extends Model
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
 	public function countRecords() {
-		return sizeof($this->_data['Content']['Records']);
+		return sizeof($this->_data['Content']['DetailRecords']);
 		/*
 		$total_Records = 0;
 		foreach($this->_data['Content']['Records'] as $Record) {

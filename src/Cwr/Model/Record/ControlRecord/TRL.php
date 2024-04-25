@@ -40,6 +40,10 @@ class TRL extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of groups included within this file.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->countGroups();
+			},
 		]);
 		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",
@@ -48,6 +52,10 @@ class TRL extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->countTransactions();
+			},
 		]);
 		$this->_addContentDataElement('RecordCount', [
 			"Name"			=> "Record Count",
@@ -56,6 +64,10 @@ class TRL extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->countRecords();
+			},
 		]);
 
 		return $this;
@@ -67,23 +79,6 @@ class TRL extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setGroupCount($value) {
-		if($value) {
-			$this->_data['Content']['GroupCount']->setValue((int) $value);
-		}
-	}
-
-	public function setTransactionCount($value) {
-		if($value) {
-			$this->_data['Content']['TransactionCount']->setValue((int) $value);
-		}
-	}
-
-	public function setRecordCount($value) {
-		if($value) {
-			$this->_data['Content']['RecordCount']->setValue((int) $value);
-		}
-	}
 
 
 	/**

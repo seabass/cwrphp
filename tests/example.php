@@ -120,7 +120,7 @@ $NWR
 
 $SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
 
-$SPU_1 = $TransactionGroup->createDetailRecord('SPU');
+$SPU_1 = $NWR->createSPURecord();
 $SPU_1
 	->setPublisherSequenceNumber("00")
 	->setInterestedPartyNumber(817344242)
@@ -159,9 +159,9 @@ $SPU_1
 	*/
 	;
 
-$NPN = $SPU_1->createNPNRecord();
-$NPN
-	->setInterestedPartyNumber(0)
+$NPN_1 = $SPU_1->createNPNRecord();
+$NPN_1
+	->setInterestedPartyNumber(999999999)
 	->setPublisherName('MATERIA DEUTSCHLAND')
 	->setLanguageCode('DE')
 	;
@@ -201,15 +201,68 @@ $OPT_1
 	;
 
 
+$SWR_1 = $NWR->createSWRRecord();
+$SWR_1
+	->setInterestedPartyNumber(858132718)
+	->setWriterLastName("Fox")
+	->setWriterFirstName("Toby")
+	->setWriterUnknownIndicator(false)
+	->setWriterDesignationCode("C")
+	->setTaxIDNumber()
+	->setWriterIPINameNumber(858132718)
+
+	// Performance
+	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
+	->setPROwnershipShare(50)
+
+	// Mechanical
+	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
+	->setMROwnershipShare(100)
+
+	// Sync
+	->setSRSociety()
+	->setSROwnershipShare()
+
+	/*
+	->setReversionaryIndicator()
+	->setFirstRecordingRefusalIndicator()
+	->setWorkForHireIndicator()
+	*/
+	;
+
+
+$NWN_1 = $SWR_1->createNWNRecord();
+$NWN_1
+	->setInterestedPartyNumber(999999999)
+	->setWriterLastName('F O X')
+	->setWriterFIRSTName('R O B E R T')
+	->setLanguageCode('DE')
+	;
+
+$SWT_1 = $SWR_1->createSWTRecord();
+$SWT_1
+	->setInterestedPartyNumber(858132718)
+	->setPRCollectionShare(10000)
+	->setMRCollectionShare(10000)
+	->setSRCollectionShare(10000)
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(810)
+	//->setSharesChange()
+	;
+
+
 echo ''
 	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toString()
 	. $NWR->toString()
 		. $SPU_1->toString()
-			. $NPN->toString()
+			. $NPN_1->toString()
 				. $SPT_1->toString()
 				. $SPT_2->toString()
 		. $OPT_1->toString()
+		. $SWR_1->toString()
+			. $NWN_1->toString()
+				. $SWT_1->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
 	;
@@ -222,10 +275,13 @@ echo ''
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
 	. $NWR->toColorString()
 		. $SPU_1->toColorString()
-			. $NPN->toColorString()
+			. $NPN_1->toColorString()
 				. $SPT_1->toColorString()
 				. $SPT_2->toColorString()
 		. $OPT_1->toColorString()
+		. $SWR_1->toColorString()
+			. $NWN_1->toColorString()
+				. $SWT_1->toColorString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;

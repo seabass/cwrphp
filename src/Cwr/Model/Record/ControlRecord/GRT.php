@@ -191,20 +191,6 @@ class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 	public function finalizeTransmission() {
-
-		// calculate Groups, Transactions, and Records
-		$this->TransmissionTrailer->setGroupCount($this->countGroups());
-		$this->TransmissionTrailer->setTransactionCount($this->countTransactions());
-		$this->TransmissionTrailer->setRecordCount($this->countRecords());
-
-		/*
-		$this->TransmissionHeader->validate();
-		foreach($this->_data['Content']['Groups'] as $Group) {
-			$Group->validate();
-		}
-		$this->TransmissionTrailer->validate();
-		*/
-
 	}
 
 }

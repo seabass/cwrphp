@@ -74,6 +74,9 @@ class DataElementColorFormatter
 		if(in_array($DataElement->key, ['PublisherName', 'SenderName'])){
 			return Color::green();
 		}
+		if(in_array($DataElement->key, ['WriterFirstName', 'WriterLastName'])){
+			return Color::green();
+		}
 		if(in_array($DataElement->key, ['SenderType'])){
 			return Color::white();
 		}

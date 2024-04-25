@@ -18,10 +18,16 @@ use Respect\Validation\Exceptions\NestedValidationException;
 class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
+
+	private $NWR;
+
 	private $SPTRecords;
 	private $OPTRecords;
 
-	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
+	public function __construct(
+		\Cwr\Model\TransactionGroup $TransactionGroup,
+		\Cwr\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
 	{
 		parent::__construct('SPU');
 
@@ -52,7 +58,10 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			//"Value"			=> "0",
+			"DynamicValue"	=> function()
+			{
+				return $this->TransactionGroup->TransactionSequenceNumber;
+			},
 		]);
 		$this->_addPrefixDataElement('RecordSequenceNumber', [
 			"Name"			=> "Record Sequence #",
@@ -135,8 +144,7 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
-			"Description"	=> "Name/Title of the work.",
-			"LookupTable"	=> "The IPI Name # assigned to this publisher. If the record is of type SPU and followed by an SPT (and hence represents the file submitter), then the IPI Name Number is mandatory.",
+			"Description"	=> "The IPI Name # assigned to this publisher. If the record is of type SPU and followed by an SPT (and hence represents the file submitter), then the IPI Name Number is mandatory.",
 			"LookupTable"	=> "PublisherIpi",
 		]);
 
@@ -222,7 +230,7 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 			"Name"			=> "First Recording Refusal Ind",
 			"Start"			=> 138,
 			"Size"			=> 1,
-			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
+			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether the submitter has refused to give authority for the first recording. Note that this field is mandatory for registrations with the UK societies.",
 		]);
@@ -456,87 +464,87 @@ class SPU extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getPublisherSequenceNumber()
 	{
-		return $this->_data['Content']['PublisherSequenceNumber'];
+		return $this->_data['Content']['PublisherSequenceNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber()
 	{
-		return $this->_data['Content']['InterestedPartyNumber'];
+		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPublisherName()
 	{
-		return $this->_data['Content']['PublisherName'];
+		return $this->_data['Content']['PublisherName']->getRawValue();
 	}
 	public function getPublisherUnknownIndicator()
 	{
-		return $this->_data['Content']['PublisherUnknownIndicator'];
+		return $this->_data['Content']['PublisherUnknownIndicator']->getRawValue();
 	}
 	public function getPublisherType()
 	{
-		return $this->_data['Content']['PublisherType'];
+		return $this->_data['Content']['PublisherType']->getRawValue();
 	}
 	public function getTaxIDNumber()
 	{
-		return $this->_data['Content']['TaxIDNumber'];
+		return $this->_data['Content']['TaxIDNumber']->getRawValue();
 	}
 	public function getPublisherIPINameNumber()
 	{
-		return $this->_data['Content']['PublisherIPINameNumber'];
+		return $this->_data['Content']['PublisherIPINameNumber']->getRawValue();
 	}
 	public function getSubmitterAgreementNumber()
 	{
-		return $this->_data['Content']['SubmitterAgreementNumber'];
+		return $this->_data['Content']['SubmitterAgreementNumber']->getRawValue();
 	}
 	public function getPRAffiliationSocietyNumber()
 	{
-		return $this->_data['Content']['PRAffiliationSocietyNumber'];
+		return $this->_data['Content']['PRAffiliationSocietyNumber']->getRawValue();
 	}
 	public function getPROwnershipShare()
 	{
-		return $this->_data['Content']['PROwnershipShare'];
+		return $this->_data['Content']['PROwnershipShare']->getRawValue();
 	}
 	public function getMRSociety()
 	{
-		return $this->_data['Content']['MRSociety'];
+		return $this->_data['Content']['MRSociety']->getRawValue();
 	}
 	public function getMROwnershipShare()
 	{
-		return $this->_data['Content']['MROwnershipShare'];
+		return $this->_data['Content']['MROwnershipShare']->getRawValue();
 	}
 	public function getSRSociety()
 	{
-		return $this->_data['Content']['SRSociety'];
+		return $this->_data['Content']['SRSociety']->getRawValue();
 	}
 	public function getSROwnershipShare()
 	{
-		return $this->_data['Content']['SROwnershipShare'];
+		return $this->_data['Content']['SROwnershipShare']->getRawValue();
 	}
 	public function getSpecialAgreementsIndicator()
 	{
-		return $this->_data['Content']['SpecialAgreementsIndicator'];
+		return $this->_data['Content']['SpecialAgreementsIndicator']->getRawValue();
 	}
 	public function getFirstRecordingRefusalIndicator()
 	{
-		return $this->_data['Content']['FirstRecordingRefusalIndicator'];
+		return $this->_data['Content']['FirstRecordingRefusalIndicator']->getRawValue();
 	}
 	public function getPublisherIPIBaseNumber()
 	{
-		return $this->_data['Content']['PublisherIPIBaseNumber'];
+		return $this->_data['Content']['PublisherIPIBaseNumber']->getRawValue();
 	}
 	public function getInternationalStandardAgreementCode()
 	{
-		return $this->_data['Content']['InternationalStandardAgreementCode'];
+		return $this->_data['Content']['InternationalStandardAgreementCode']->getRawValue();
 	}
 	public function getSocietyassignedAgreementNumber()
 	{
-		return $this->_data['Content']['SocietyassignedAgreementNumber'];
+		return $this->_data['Content']['SocietyassignedAgreementNumber']->getRawValue();
 	}
 	public function getAgreementType()
 	{
-		return $this->_data['Content']['AgreementType'];
+		return $this->_data['Content']['AgreementType']->getRawValue();
 	}
 	public function getUSALicenseIndicator()
 	{
-		return $this->_data['Content']['USALicenseIndicator'];
+		return $this->_data['Content']['USALicenseIndicator']->getRawValue();
 	}
 	
 

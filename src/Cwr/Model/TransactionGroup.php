@@ -21,7 +21,7 @@ final class TransactionGroup extends Model
 		parent::__construct();
 
 		$this->TransactionSequenceNumber = 0;
-		$this->RecordSequenceNumber = 0;
+		$this->RecordSequenceNumber = 1; // Starts at 1 to account for TransactionHeader count
 
 		$this->Group = $Group;
 
@@ -62,11 +62,12 @@ final class TransactionGroup extends Model
 	}
 	
 
-	public function setTransactionSequenceNumber($value)
+	public function setTransactionSequenceNumber(int $value)
 	{
 		if($value)
 		{
-			$this->_data['Content']['TransactionSequenceNumber']->setValue((int) $value);
+			$this->TransactionSequenceNumber = $value;
+			//$this->_data['Content']['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}

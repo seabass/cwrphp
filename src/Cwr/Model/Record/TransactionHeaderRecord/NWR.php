@@ -18,11 +18,29 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 {
 	private $TransactionGroup;
 
+	private $SPURecords;
+	private $SWRRecords;
+	private $ALTRecords;
+	private $NATRecords;
+	private $EWTRecords;
+	private $NPRRecords;
+	private $INSRecords;
+	private $INDRecords;
+
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('NWR');
 
 		$this->TransactionGroup = $TransactionGroup;
+		
+		$this->SPURecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->SWRRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->ALTRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->NATRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->EWTRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->NPRRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->INSRecords = new \Cwr\Model\GenericDataStructure\Collection();
+		$this->INDRecords = new \Cwr\Model\GenericDataStructure\Collection();
 		
 
 		// Create DataElements
@@ -42,7 +60,10 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			//"Value"			=> "0",
+			"DynamicValue"	=> function()
+			{
+				return $this->TransactionGroup->TransactionSequenceNumber;
+			},
 		]);
 		$this->_addPrefixDataElement('RecordSequenceNumber', [
 			"Name"			=> "Record Sequence #",
@@ -286,12 +307,6 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 	 * ==============================================
 	 */
 
-	public function setRecordPrefix($value = null)
-	{
-		$this->_data['Content']['RecordPrefix']->setValue($value);
-		return $this;
-	}
-
 	public function setWorkTitle($value = null)
 	{
 		$this->_data['Content']['WorkTitle']->setValue($value);
@@ -444,7 +459,123 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 	}
 
 
+	/**
+	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
 
+
+	public function countSPURecords()
+	{
+		return sizeof($this->SPURecords);
+	}
+	public function createSPURecord()
+	{
+		$SPU = $this->TransactionGroup->createDetailRecord('SPU', $this);
+		$SPU->setTransactionSequenceNumber($this->countSPURecords() + 1);
+
+		$this->SPURecords[] = $SPU;
+		return $SPU;
+	}
+
+
+	public function countSWRRecords()
+	{
+		return sizeof($this->SWRRecords);
+	}
+	public function createSWRRecord()
+	{
+		$SWR = $this->TransactionGroup->createDetailRecord('SWR', $this);
+		$SWR->setTransactionSequenceNumber($this->countSWRRecords() + 1);
+
+		$this->SWRRecords[] = $SWR;
+		return $SWR;
+	}
+
+
+	public function countALTRecords()
+	{
+		return sizeof($this->ALTRecords);
+	}
+	public function createALTRecord()
+	{
+		$ALT = $this->TransactionGroup->createDetailRecord('ALT', $this);
+		$ALT->setTransactionSequenceNumber($this->countALTRecords() + 1);
+
+		$this->ALTRecords[] = $ALT;
+		return $ALT;
+	}
+
+
+	public function countNATRecords()
+	{
+		return sizeof($this->NATRecords);
+	}
+	public function createNATRecord()
+	{
+		$NAT = $this->TransactionGroup->createDetailRecord('NAT', $this);
+		$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
+
+		$this->NATRecords[] = $NAT;
+		return $NAT;
+	}
+
+
+	public function countEWTRecords()
+	{
+		return sizeof($this->EWTRecords);
+	}
+	public function createEWTRecord()
+	{
+		$EWT = $this->TransactionGroup->createDetailRecord('EWT', $this);
+		$EWT->setTransactionSequenceNumber($this->countEWTRecords() + 1);
+
+		$this->EWTRecords[] = $EWT;
+		return $EWT;
+	}
+
+
+	public function countNPRRecords()
+	{
+		return sizeof($this->NPRRecords);
+	}
+	public function createNPRRecord()
+	{
+		$NPR = $this->TransactionGroup->createDetailRecord('NPR', $this);
+		$NPR->setTransactionSequenceNumber($this->countNPRRecords() + 1);
+
+		$this->NPRRecords[] = $NPR;
+		return $NPR;
+	}
+
+
+	public function countINSRecords()
+	{
+		return sizeof($this->INSRecords);
+	}
+	public function createINSRecord()
+	{
+		$INS = $this->TransactionGroup->createDetailRecord('INS', $this);
+		$INS->setTransactionSequenceNumber($this->countINSRecords() + 1);
+
+		$this->INSRecords[] = $INS;
+		return $INS;
+	}
+
+
+	public function countINDRecords()
+	{
+		return sizeof($this->INDRecords);
+	}
+	public function createINDRecord()
+	{
+		$IND = $this->TransactionGroup->createDetailRecord('IND', $this);
+		$IND->setTransactionSequenceNumber($this->countINDRecords() + 1);
+
+		$this->INDRecords[] = $IND;
+		return $IND;
+	}
 
 	/**
 	 * ==============================================
@@ -452,9 +583,6 @@ class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeade
 	 * ==============================================
 	 */
 
-	public function getRecordPrefix() {
-		return $this->_data['Content']['RecordPrefix']->getRawValue();
-	}
 	public function getWorkTitle() {
 		return $this->_data['Content']['WorkTitle']->getRawValue();
 	}

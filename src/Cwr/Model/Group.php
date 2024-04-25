@@ -19,6 +19,7 @@ class Group extends Model
 		parent::__construct();
 		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
+		$this->TransactionSequenceNumber = 0;
 
 		$this->_data['Content']['GRH_GroupHeader'] = new Record\ControlRecord\GRH($this);
 		$this->_data['Content']['GRT_GroupTrailer'] = new Record\ControlRecord\GRT($this);
@@ -54,12 +55,6 @@ class Group extends Model
 
 	public function countTransactions() {
 		return sizeof($this->_data['Content']['TransactionGroups']);
-		$total_Transactions = 0;
-		foreach($this->_data['Content']['TransactionGroups'] as $TransactionGroup) {
-			//$total_Transactions += 2; // Count GRH and GRT for each TransactionGroup? unclear, TODO
-			$total_Transactions += $TransactionGroup->countTransactions();
-		}
-		return $total_Transactions;
 	}
 
 

@@ -10,10 +10,8 @@
  */
 
 require(dirname(dirname(__FILE__)) . '/bootstrap.php');
-Cwr\Bootstrap::init();
 
 use Codedungeon\PHPCliColors\Color;
-use Cwr\Output\DataElementColorFormatter;
 $colors = [
     'white',
     'red',

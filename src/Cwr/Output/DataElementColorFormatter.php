@@ -23,40 +23,74 @@ class DataElementColorFormatter
 	{
 		// Overrides
 
-		// HDR
-		if(in_array($DataElement->key, ['Filler'])){
-			return Color::bg_white();
+		// Fillers
+		if(in_array($DataElement->key, ['Filler', 'Constant'])){
+			return Color::bg_gray();
 		}
+
+
+		// Sequencing, Headers
+		// CWR structures are cyan
+		if(in_array($DataElement->key, ['RecordType', 'TransactionType'])){
+			return COLOR::bg_cyan();
+		}
+		if(in_array($DataElement->key, ['GroupID'])){
+			return COLOR::red();
+		}
+		if(in_array($DataElement->key, ['TransactionSequenceNumber'])){
+			return COLOR::bold_cyan();
+		}
+		if(in_array($DataElement->key, ['RecordSequenceNumber'])){
+			return COLOR::cyan();
+		}
+
+		// Software details are gray
+		if(in_array($DataElement->key, ['SoftwarePackage', 'SoftwarePackageVersion'])){
+			return Color::gray();
+		}
+		if(in_array($DataElement->key, ['BatchRequest'])){
+			return COLOR::bold_gray();
+		}
+
+
+		// Transmission info
 		if(in_array($DataElement->key, ['Version', 'Revision'])){
 			return Color::bg_red();
 		}
 
-		if(in_array($DataElement->key, ['RecordType'])){
-			// Header
-			return COLOR::bg_blue();
-		}
-		if(in_array($DataElement->key, ['TransactionSequenceNumber', 'RecordSequenceNumber'])){
-			// Header
-			return COLOR::bg_cyan();
+
+		// Money, ownership
+		// Money is green. Work Percentages are highlighted
+		// Interested parties are BG green
+
+		if(in_array($DataElement->key, ['PROwnershipShare', 'MROwnershipShare', 'SROwnershipShare', 'PRCollectionShare', 'MRCollectionShare', 'SRCollectionShare'])){
+			return Color::bg_green(true);
 		}
 
-		if(in_array($DataElement->key, ['BatchRequest'])){
-			// Header
-			return COLOR::bold_green();
+		// Publishers, Societies, Entities are green
+		if(in_array($DataElement->key, ['InterestedPartyNumber', 'SenderID'])){
+			return Color::bold_green(true);
 		}
-
-
-		if(in_array($DataElement->key, ['SoftwarePackage', 'SoftwarePackageVersion'])){
-			// Header
-			return Color::gray();
+		if(in_array($DataElement->key, ['PublisherName', 'SenderName'])){
+			return Color::green();
 		}
-		if(in_array($DataElement->key, ['ISWC'])){
-			// Header
-			return Color::bg_magenta();
+		if(in_array($DataElement->key, ['SenderType'])){
+			return Color::white();
 		}
 
 
-		// Defaults per Format
+
+		// Works are magenta
+		if(in_array($DataElement->key, ['WorkTitle', 'ISWC', 'SubmitterWorkNumber', 'CatalogueNumber'])){
+			return Color::bold_magenta();
+		}
+		if(in_array($DataElement->key, ['CopyrightNumber'])){
+			return Color::bold_red(true);
+		}
+
+
+
+		// Other: Defaults per Format
 		switch ($DataElement->getFormat()) {
 			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
 				return Color::light_gray();
@@ -65,19 +99,19 @@ class DataElementColorFormatter
 				return Color::bold_yellow();
 				break;
 			case FormatData::FORMAT_TYPE_FLAG:
-				return Color::bold_red();
+				return Color::bg_red(true);
 				break;
 			case FormatData::FORMAT_TYPE_DATE:
-				return Color::light_green();
+				return Color::bg_magenta();
 				break;
 			case FormatData::FORMAT_TYPE_NUMERIC:
-				return Color::green();
+				return Color::bg_blue();
 				break;
 			case FormatData::FORMAT_TYPE_TIME:
-				return Color::light_blue();
+				return Color::bg_magenta();
 				break;
 			case FormatData::FORMAT_TYPE_LOOKUP:
-				return '';Color::bold_magenta();
+				return '';
 				break;
 		}
 	}

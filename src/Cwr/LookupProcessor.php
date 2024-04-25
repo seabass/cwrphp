@@ -27,4 +27,14 @@ class LookupProcessor extends Root
 	{
 		return $this->LookupTable->findValue($LookupKey);
 	}
+
+	public function customSearch($method_name, $query)
+	{
+		if(method_exists($this->LookupTable, $method_name))
+		{
+			return call_user_func([$this->LookupTable, $method_name], $query);
+		} else {
+			throw new Exception("Bad customSearch called on LookupProcessor, method [{$method_name}]");
+		}
+	}
 }

@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Cwr;
+namespace Cwr\Model\GenericDataStructure;
 
 use Cwr\Root;
 

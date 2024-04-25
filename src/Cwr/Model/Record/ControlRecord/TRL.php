@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\ControlRecord;
 
 use Cwr\Model;
-use Cwr\Model\Record;
 use Cwr\Data\DataElement;
 use \Cwr\Data\FormatData;
 
@@ -13,14 +12,13 @@ use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class TRL extends BaseRecord
+class TRL extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Transmission;
 
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('TRL');
-		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Transmission = $Transmission;
 
@@ -60,13 +58,6 @@ class TRL extends BaseRecord
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 		]);
 
-		$this->Exportables = [
-			'RecordType',
-			'GroupCount',
-			'TransactionCount',
-			'RecordCount',
-		];
-
 		return $this;
 	}
 
@@ -101,13 +92,13 @@ class TRL extends BaseRecord
 	 * ==============================================
 	 */
 	public function getGroupCount() {
-		return $this->_data['Content']['GroupCount']->getValue();
+		return $this->_data['Content']['GroupCount']->getRawValue();
 	}
 	public function getTransactionCount() {
-		return $this->_data['Content']['TransactionCount']->getValue();
+		return $this->_data['Content']['TransactionCount']->getRawValue();
 	}
 	public function getRecordCount() {
-		return $this->_data['Content']['RecordCount']->getValue();
+		return $this->_data['Content']['RecordCount']->getRawValue();
 	}
 
 

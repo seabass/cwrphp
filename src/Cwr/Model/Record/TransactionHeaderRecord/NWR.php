@@ -2,26 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\TransactionHeaderRecord;
 
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
-use \Cwr\Formatter\NumberFormatter;
+use \Cwr\Formatter\TextFormatter;
 use \Cwr\Formatter\IswcFormatter;
+use \Cwr\Data\FormatData;
 
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-
-class NWR extends BaseRecord
+class NWR extends \Cwr\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
 	private $TransactionGroup;
 
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('NWR');
-		$this->type = parent::RECORD_TYPE_TRANSACTION_HEADER;
 
 		$this->TransactionGroup = $TransactionGroup;
 		
@@ -31,8 +30,8 @@ class NWR extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "NWR = New Work Registration",
 			"Value"			=> "NWR",
 		]);
@@ -40,8 +39,8 @@ class NWR extends BaseRecord
 			"Name"			=> "Record Type",
 			"Start"			=> 4,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
 			//"Value"			=> "0",
 		]);
@@ -49,8 +48,8 @@ class NWR extends BaseRecord
 			"Name"			=> "Record Sequence #",
 			"Start"			=> 12,
 			"Size"			=> 8,
-			"Format"		=> "N",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "For transaction headers, always set to 00000000. For detail records, set this field to the Record Sequence # of the previous record written to the file incremented by 1.",
 			//"Value"			=> "0",
 		]);
@@ -60,17 +59,17 @@ class NWR extends BaseRecord
 			"Name"			=> "Record Prefix",
 			"Start"			=> 1,
 			"Size"			=> 19,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Set Record Type = NWR (New Work Registration) for new registrations, REV (Revised Registration) for revisions, or ISW (Notification of ISWC) or EXC (Existing Work in Conflict) for outgoing notifications.",
-			"DefaultValue"	=> "NWR",
+			//"DefaultValue"	=> "NWR",
 		]);
 		$this->_addContentDataElement('WorkTitle', [
 			"Name"			=> "Work Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Name/Title of the work.",
 		]);
 		$this->_addContentDataElement('LanguageCode', [
@@ -78,7 +77,7 @@ class NWR extends BaseRecord
 			"Start"			=> 80,
 			"Size"			=> 2,
 			"Format"		=> "L",
-			"Required"		=> "O",
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The code representing the language of this title. These values reside in the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);
@@ -86,32 +85,32 @@ class NWR extends BaseRecord
 			"Name"			=> "Submitter Work #",
 			"Start"			=> 82,
 			"Size"			=> 14,
-			"Format"		=> "A",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the work by the publisher submitting or receiving the file. This number must be unique for the publisher.",
 		]);
 		$this->_addContentDataElement('ISWC', [
 			"Name"			=> "ISWC",
 			"Start"			=> 96,
 			"Size"			=> 11,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The International Standard Work Code assigned to this work.",
 		]);
 		$this->_addContentDataElement('CopyrightDate', [
 			"Name"			=> "Copyright Date",
 			"Start"			=> 107,
 			"Size"			=> 8,
-			"Format"		=> "D",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright date of the work.",
 		]);
 		$this->_addContentDataElement('CopyrightNumber', [
 			"Name"			=> "Copyright Number",
 			"Start"			=> 115,
 			"Size"			=> 12,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright number of the work.",
 		]);
 		$this->_addContentDataElement('MusicalWorkDistribution', [
@@ -119,7 +118,7 @@ class NWR extends BaseRecord
 			"Start"			=> 127,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "M",
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Describes the type of music as it applies to special distribution rules. Values for this field reside in the Musical Work Distribution Category Table.",
 			"LookupTable"	=> "MusicWorkDistributionCategory",
 		]);
@@ -127,16 +126,16 @@ class NWR extends BaseRecord
 			"Name"			=> "Duration",
 			"Start"			=> 130,
 			"Size"			=> 6,
-			"Format"		=> "T",
-			"Required"		=> "C",
+			"Format"		=> FormatData::FORMAT_TYPE_TIME,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Duration of the work in hours, minutes, and seconds. This field must be greater than zero if Musical Work Distribution Category is equal to SER. Note that some societies may also require duration for works where the Musical Work Distribution Category is equal to JAZ (e.g. BMI).",
 		]);
 		$this->_addContentDataElement('RecordedIndicator', [
 			"Name"			=> "Recorded Indicator",
 			"Start"			=> 136,
 			"Size"			=> 1,
-			"Format"		=> "F",
-			"Required"		=> "M",
+			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates whether or not the work has ever been recorded.",
 		]);
 		$this->_addContentDataElement('TextMusicRelationship', [
@@ -144,7 +143,7 @@ class NWR extends BaseRecord
 			"Start"			=> 137,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "O",
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether this work contains music, text, and/or both. Values reside in the Text Music Relationship Table.",
 			"LookupTable"	=> "TextMusicRelationship",
 		]);
@@ -153,7 +152,7 @@ class NWR extends BaseRecord
 			"Start"			=> 140,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "O",
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If this is a composite work, this field will indicate the type of composite. Values reside in the Composite Type Table.",
 			"LookupTable"	=> "CompositeType",
 		]);
@@ -162,7 +161,7 @@ class NWR extends BaseRecord
 			"Start"			=> 143,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "M",
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates relationships between this work and other works. Note that this field is used to indicate whether or not this work is an arrangement. Values reside in the Version Type Table.",
 			"LookupTable"	=> "VersionType",
 		]);
@@ -171,7 +170,7 @@ class NWR extends BaseRecord
 			"Start"			=> 146,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "O",
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If this is an excerpt, this field will indicate the type of excerpt. Values reside in the Excerpt Type Table.",
 			"LookupTable"	=> "ExcerptType",
 		]);
@@ -180,7 +179,7 @@ class NWR extends BaseRecord
 			"Start"			=> 149,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "C",
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of music arrangement. Values reside in the Music Arrangement Table.",
 			"LookupTable"	=> "MusicArrangement",
 		]);
@@ -189,7 +188,7 @@ class NWR extends BaseRecord
 			"Start"			=> 152,
 			"Size"			=> 3,
 			"Format"		=> "L",
-			"Required"		=> "C",
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of lyric adaptation. Values reside in the Lyric Adaptation Table.",
 			"LookupTable"	=> "LyricAdaptation",
 		]);
@@ -197,8 +196,8 @@ class NWR extends BaseRecord
 			"Name"			=> "Contact Name",
 			"Start"			=> 155,
 			"Size"			=> 30,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The name of a business contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactName'),
 		]);
@@ -206,8 +205,8 @@ class NWR extends BaseRecord
 			"Name"			=> "Contact ID",
 			"Start"			=> 185,
 			"Size"			=> 10,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "An identifier associated with the contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactID'),
 		]);
@@ -216,7 +215,7 @@ class NWR extends BaseRecord
 			"Start"			=> 195,
 			"Size"			=> 2,
 			"Format"		=> "L",
-			"Required"		=> "O",
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "These values reside in the CWR Work Type table.",
 			"LookupTable"	=> "WorkType",
 		]);
@@ -224,56 +223,56 @@ class NWR extends BaseRecord
 			"Name"			=> "Grand Rights Ind",
 			"Start"			=> 197,
 			"Size"			=> 1,
-			"Format"		=> "B",
-			"Required"		=> "C",
+			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Indicates whether this work is originally intended for performance on stage. Note that this field is mandatory for registrations with the UK societies.",
 		]);
 		$this->_addContentDataElement('CompositeComponentCount', [
 			"Name"			=> "Composite Component Count",
 			"Start"			=> 198,
 			"Size"			=> 3,
-			"Format"		=> "N",
-			"Required"		=> "C",
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "If Composite Type is entered, this field represents the number of components contained in this composite. Note that this is required for composite works where ASCAP is represented on the work.",
 		]);
 		$this->_addContentDataElement('PrintedEditionDate', [
 			"Name"			=> "Date of publication of printed edition",
 			"Start"			=> 201,
 			"Size"			=> 8,
-			"Format"		=> "D",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "For registrations with GEMA: Indicates the date that the printed, new edition published by the submitting publisher appeared. This information is especially relevant for the notification of sub-published works by GEMA-sub-publishers.",
 		]);
 		$this->_addContentDataElement('ExceptionalClause', [
 			"Name"			=> "Exceptional Clause",
 			"Start"			=> 209,
 			"Size"			=> 1,
-			"Format"		=> "F",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "For registrations with GEMA: By entering Y (Yes), the submitting GEMA-sub-publisher declares that the exceptional clause of the GEMA distribution rules with regard to printed editions applies (GEMA-Verteilungsplan A Anhang III).",
 		]);
 		$this->_addContentDataElement('OpusNumber', [
 			"Name"			=> "Opus Number",
 			"Start"			=> 210,
 			"Size"			=> 25,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates the number assigned to this work, usually by the composer. Part numbers are to be added with an # e.g. 28#3 (meaning Opus 28 part 3).",
 		]);
 		$this->_addContentDataElement('CatalogueNumber', [
 			"Name"			=> "Catalogue Number",
 			"Start"			=> 235,
 			"Size"			=> 25,
-			"Format"		=> "A",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The work catalogue number. The abbreviated name of the catalogue is to be added (like BWV, KV), without dots. Part numbers are to be added with an # e.g. KV 297#1 (meaning Köchel Verzeichnis Nr.297 part 1).",
 		]);
 		$this->_addContentDataElement('PriorityFlag', [
 			"Name"			=> "Priority Flag",
 			"Start"			=> 260,
 			"Size"			=> 1,
-			"Format"		=> "F",
-			"Required"		=> "O",
+			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates that this work should be processed faster because it is on the charts, is by a well-known composer, etc.",
 		]);
 
@@ -484,82 +483,82 @@ class NWR extends BaseRecord
 	 */
 
 	public function getRecordPrefix() {
-		return $this->_data['Content']['RecordPrefix'];
+		return $this->_data['Content']['RecordPrefix']->getRawValue();
 	}
 	public function getWorkTitle() {
-		return $this->_data['Content']['WorkTitle'];
+		return $this->_data['Content']['WorkTitle']->getRawValue();
 	}
 	public function getLanguageCode() {
-		return $this->_data['Content']['LanguageCode'];
+		return $this->_data['Content']['LanguageCode']->getRawValue();
 	}
 	public function getSubmitterWorkNumber() {
-		return $this->_data['Content']['SubmitterWorkNumber'];
+		return $this->_data['Content']['SubmitterWorkNumber']->getRawValue();
 	}
 	public function getISWC() {
-		return $this->_data['Content']['ISWC'];
+		return $this->_data['Content']['ISWC']->getRawValue();
 	}
 	public function getCopyrightDate() {
-		return $this->_data['Content']['CopyrightDate'];
+		return $this->_data['Content']['CopyrightDate']->getRawValue();
 	}
 	public function getCopyrightNumber() {
-		return $this->_data['Content']['CopyrightNumber'];
+		return $this->_data['Content']['CopyrightNumber']->getRawValue();
 	}
 	public function getMusicalWorkDistribution() {
-		return $this->_data['Content']['MusicalWorkDistribution'];
+		return $this->_data['Content']['MusicalWorkDistribution']->getRawValue();
 	}
 	public function getDuration() {
-		return $this->_data['Content']['Duration'];
+		return $this->_data['Content']['Duration']->getRawValue();
 	}
 	public function getRecordedIndicator() {
-		return $this->_data['Content']['RecordedIndicator'];
+		return $this->_data['Content']['RecordedIndicator']->getRawValue();
 	}
 	public function getTextMusicRelationship() {
-		return $this->_data['Content']['TextMusicRelationship'];
+		return $this->_data['Content']['TextMusicRelationship']->getRawValue();
 	}
 	public function getCompositeType() {
-		return $this->_data['Content']['CompositeType'];
+		return $this->_data['Content']['CompositeType']->getRawValue();
 	}
 	public function getVersionType() {
-		return $this->_data['Content']['VersionType'];
+		return $this->_data['Content']['VersionType']->getRawValue();
 	}
 	public function getExcerptType() {
-		return $this->_data['Content']['ExcerptType'];
+		return $this->_data['Content']['ExcerptType']->getRawValue();
 	}
 	public function getMusicArrangement() {
-		return $this->_data['Content']['MusicArrangement'];
+		return $this->_data['Content']['MusicArrangement']->getRawValue();
 	}
 	public function getLyricAdaptation() {
-		return $this->_data['Content']['LyricAdaptation'];
+		return $this->_data['Content']['LyricAdaptation']->getRawValue();
 	}
 	public function getContactName() {
-		return $this->_data['Content']['ContactName'];
+		return $this->_data['Content']['ContactName']->getRawValue();
 	}
 	public function getContactID() {
-		return $this->_data['Content']['ContactID'];
+		return $this->_data['Content']['ContactID']->getRawValue();
 	}
 	public function getCWRWorkType() {
-		return $this->_data['Content']['CWRWorkType'];
+		return $this->_data['Content']['CWRWorkType']->getRawValue();
 	}
 	public function getGrandRightsIndicator() {
-		return $this->_data['Content']['GrandRightsIndicator'];
+		return $this->_data['Content']['GrandRightsIndicator']->getRawValue();
 	}
 	public function getCompositeComponentCount() {
-		return $this->_data['Content']['CompositeComponentCount'];
+		return $this->_data['Content']['CompositeComponentCount']->getRawValue();
 	}
 	public function getPrintedEditionDate() {
-		return $this->_data['Content']['PrintedEditionDate'];
+		return $this->_data['Content']['PrintedEditionDate']->getRawValue();
 	}
 	public function getExceptionalClause() {
-		return $this->_data['Content']['ExceptionalClause'];
+		return $this->_data['Content']['ExceptionalClause']->getRawValue();
 	}
 	public function getOpusNumber() {
-		return $this->_data['Content']['OpusNumber'];
+		return $this->_data['Content']['OpusNumber']->getRawValue();
 	}
 	public function getCatalogueNumber() {
-		return $this->_data['Content']['CatalogueNumber'];
+		return $this->_data['Content']['CatalogueNumber']->getRawValue();
 	}
 	public function getPriorityFlag() {
-		return $this->_data['Content']['PriorityFlag'];
+		return $this->_data['Content']['PriorityFlag']->getRawValue();
 	}
 	
 

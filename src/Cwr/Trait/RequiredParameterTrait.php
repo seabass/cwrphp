@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Cwr\Data;
+namespace Cwr\Trait;
 
 use \Cwr\Data\FormatData;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwr\Formatter;
 
-//use NumberFormatter;
+//use TextFormatter;
 
 class CwrFormatter
 {
@@ -13,7 +13,7 @@ class CwrFormatter
 	// v is float like 2.1
 	public function formatCWRVersionForGRH($v = "")
 	{
-		$NumberFormatter = new NumberFormatter();
+		$TextFormatter = new TextFormatter();
 
 		if(!$v) {
 			throw new Exception("CWR version missing");
@@ -25,9 +25,9 @@ class CwrFormatter
 		}
 
 		return ""
-			. $NumberFormatter->zerofill($chunks[0], 2, STR_PAD_LEFT)
+			. $TextFormatter->zerofill($chunks[0], 2, STR_PAD_LEFT)
 			. "."
-			. $NumberFormatter->zerofill($chunks[1], 2, STR_PAD_RIGHT)
+			. $TextFormatter->zerofill($chunks[1], 2, STR_PAD_RIGHT)
 			;
 
 

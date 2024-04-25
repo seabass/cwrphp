@@ -8,6 +8,7 @@ use Cwr\Model;
 use Cwr\Data\DataElement;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
+use \Cwr\LookupProcessor;
 
 
 class BaseEntity extends Model
@@ -63,27 +64,45 @@ class BaseEntity extends Model
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setEntityType($EntityType) {
-		$this->EntityType = strtoupper((string) $EntityType);
+	public function setEntityType($EntityType)
+	{
+
+		$LookupProcessor = new LookupProcessor('SenderType');
+
+		$EntityType = strtoupper((string) $EntityType);
+
+		$foundValue = $LookupProcessor->findValue($EntityType);
+		if($foundValue)
+		{
+			$this->EntityType = strtoupper((string) $EntityType);
+		} else
+		{
+			// throw stuff around
+		}
 	}
 
-	public function setEntityName($EntityName) {
+	public function setEntityName($EntityName)
+	{
 		$this->EntityName = strtoupper((string) $EntityName);
 	}
 
-	public function setEntityID($EntityID) {
+	public function setEntityID($EntityID)
+	{
 		$this->EntityID = (int) $EntityID;
 	}
 
-	public function setEntitySocietyCode($EntitySocietyCode) {
+	public function setEntitySocietyCode($EntitySocietyCode)
+	{
 		$this->EntitySocietyCode = strtoupper((string) $EntitySocietyCode);
 	}
 
-	public function setContactName($ContactName) {
+	public function setContactName($ContactName)
+	{
 		$this->ContactName = strtoupper((string) $ContactName);
 	}
 
-	public function setContactID($ContactID) {
+	public function setContactID($ContactID)
+	{
 		$this->ContactID = (int) $ContactID;
 	}
 

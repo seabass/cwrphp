@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\ControlRecord;
 
 use Cwr\Model;
-use Cwr\Model\Record;
 use Cwr\Data\DataElement;
 use \Cwr\Data\FormatData;
 
@@ -13,14 +12,13 @@ use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class GRT extends BaseRecord
+class GRT extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRT');
-		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Group = $Group;
 
@@ -77,15 +75,6 @@ class GRT extends BaseRecord
 			"Description"	=> "Total monetary value represented by the group.",
 		]);
 
-		$this->Exportables = [
-			'RecordType',
-			'GroupID',
-			'TransactionCount',
-			'RecordCount',
-			'CurrencyIndicator',
-			'TotalMonetaryValue',
-		];
-
 		return $this;
 	}
 
@@ -138,23 +127,23 @@ class GRT extends BaseRecord
 	 */
 	
 	public function getGroupCount() {
-		return $this->_data['Content']['GroupCount']->getValue();
+		return $this->_data['Content']['GroupCount']->getRawValue();
 	}
 	
 	public function getTransactionCount() {
-		return $this->_data['Content']['TransactionCount']->getValue();
+		return $this->_data['Content']['TransactionCount']->getRawValue();
 	}
 	
 	public function getRecordCount() {
-		return $this->_data['Content']['RecordCount']->getValue();
+		return $this->_data['Content']['RecordCount']->getRawValue();
 	}
 	
 	public function getCurrencyIndicator() {
-		return $this->_data['Content']['CurrencyIndicator']->getValue();
+		return $this->_data['Content']['CurrencyIndicator']->getRawValue();
 	}
 	
 	public function getTotalMonetaryValue() {
-		return $this->_data['Content']['TotalMonetaryValue']->getValue();
+		return $this->_data['Content']['TotalMonetaryValue']->getRawValue();
 	}
 
 

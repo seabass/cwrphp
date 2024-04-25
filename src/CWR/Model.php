@@ -22,7 +22,7 @@ abstract class Model extends Root
 	public $_data;
 	protected $_associated_objects;
 
-	public $Exportables;
+	protected $Exportables;
 
 	public function __construct()
 	{
@@ -76,6 +76,10 @@ abstract class Model extends Root
 
 	}
 
+	public function getExportables()
+	{
+		return $this->Exportables;
+	}
 
 	//getValidationRules()
 

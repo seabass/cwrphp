@@ -4,11 +4,13 @@ declare(strict_types=1);
 namespace Cwr\Model;
 
 use \Cwr\Model;
-use \Cwr\Collection;
+use \Cwr\Model\GenericDataStructure\Collection;
+
 use \Cwr\Model\Group;
 use \Cwr\Model\Entity;
 use \Cwr\System\Composer;
 
+//final class Transmission extends BaseStructureModel
 final class Transmission extends Model
 {
 
@@ -19,22 +21,28 @@ final class Transmission extends Model
 	/*
 	Data Hierarchy:
 
-	Transmission
-		HDR_TransmissionHeader
-		Groups[]
-			GroupHeader
-			TransactionGroups[]
-				Transaction
-					Record[]
-						RecordType
-						TransactionSequence
-						RecordSequenceNumber
-						inline ...DataElements[]
-				Transaction
-					Record[]
-						...DataElement
-			GroupTrailer
-		TRL_TransmissionTrailer
+	TransactionGroup is a wrapper for a single Transaction
+
+	Transmission (Model\GenericStructure)
+		HDR_TransmissionHeader (Model\Record\ControlRecord\HDR)
+		Groups[] (Model\GenericDataStructure\Collection)
+
+			Group (Model\GenericStructure)
+				GroupHeader (Model\Record\ControlRecord\GRT)
+				TransactionGroups[] (Model\GenericDataStructure\Collection)
+					Transaction (Model\Record\TransactionHeader\???)
+						DetailRecords[] (Model\GenericDataStructure\Collection)
+							DetailRecord (Model\Record\DetailRecord\???)
+
+					Transaction (Model\Record\TransactionHeader\???)
+						DetailRecords[] (Model\GenericDataStructure\Collection)
+							DetailRecord (Model\Record\DetailRecord\???)
+
+					...Transaction
+				GroupTrailer (Model\Record\ControlRecord\GRT)
+
+			...Group
+		TRL_TransmissionTrailer (Model\Record\ControlRecord\TRL)
 
 	*/
 
@@ -46,10 +54,10 @@ final class Transmission extends Model
 		$this->SendingEntity = new \Cwr\Model\Entity\SendingEntity($this);
 		$this->ReceivingEntity = new \Cwr\Model\Entity\ReceivingEntity($this);
 
-		$this->_data['Content']['HDR_TransmissionHeader'] = new Record\HDR($this);
-		$this->_data['Content']['TRL_TransmissionTrailer'] = new Record\TRL($this);
+		$this->_data['Content']['HDR_TransmissionHeader'] = new Record\ControlRecord\HDR($this);
+		$this->_data['Content']['TRL_TransmissionTrailer'] = new Record\ControlRecord\TRL($this);
 
-		$this->_data['Content']['Groups'] = new \Cwr\Collection();
+		$this->_data['Content']['Groups'] = new \Cwr\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
 			'HDR_TransmissionHeader',
@@ -86,6 +94,33 @@ final class Transmission extends Model
 		return $this;
 	}
 
+
+	// Set up Receiver
+	public function setReceiverName($value)
+	{
+		$this->ReceivingEntity->setEntityName($value);
+		//$this->_data['Content']['HDR_TransmissionHeader']->setReceiverName($this->ReceivingEntity->getEntityName());
+		return $this;
+	}
+	public function setReceiverType($value)
+	{
+		$this->ReceivingEntity->setEntityType($value);
+		//$this->_data['Content']['HDR_TransmissionHeader']->setReceiverType($this->ReceivingEntity->getEntityType());
+		return $this;
+	}
+
+	public function setReceiverID($value)
+	{
+		$this->ReceivingEntity->setEntityID($value);
+		//$this->_data['Content']['HDR_TransmissionHeader']->setReceiverID($this->ReceivingEntity->getEntityID());
+		return $this;
+	}
+
+	public function setReceiverSocietyCode($value)
+	{
+		$this->ReceivingEntity->setEntitySocietyCode($value);
+		return $this;
+	}
 
 
 	public function addGroup(Group $value)

@@ -21,6 +21,7 @@
         "php": "~7.4 || ^8.1",
         "brick/date-time": "^0.6.3",
         "brick/math": "^0.12.1",
+        "codedungeon/php-cli-colors": "~1.0",
         "league/iso3166": "^4.3",
         "respect/validation": "2.2.4"
     },

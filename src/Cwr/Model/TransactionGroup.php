@@ -26,9 +26,9 @@ final class TransactionGroup extends Model
 		$this->Group = $Group;
 
 
-		$fqcn = '\Cwr\Model\Record\\' . $this->Group->TransactionType;
+		$fqcn = '\Cwr\Model\Record\TransactionHeaderRecord\\' . $this->Group->TransactionType;
 		$this->_data['Content']['Transaction'] = new $fqcn($this);
-		$this->_data['Content']['DetailRecords'] = new \Cwr\Collection();
+		$this->_data['Content']['DetailRecords'] = new \Cwr\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
 			'Transaction',
@@ -40,7 +40,7 @@ final class TransactionGroup extends Model
 
 	public function createDetailRecord($DetailRecordType)
 	{
-		$fqcn = '\Cwr\Model\Record\\' . $DetailRecordType;
+		$fqcn = '\Cwr\Model\Record\DetailRecord\\' . $DetailRecordType;
 		$Record = new $fqcn($this);
 
 		// Iterate RecordSequenceNumber

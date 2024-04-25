@@ -11,7 +11,7 @@
 
 namespace Cwr\Data;
 
-use \Cwr\Data\RequiredParameterTrait;
+use \Cwr\Trait\RequiredParameterTrait;
 use \Cwr\Data\FormatData;
 use \Cwr\Formatter\Formatter;
 use \Cwr\LookupProcessor;
@@ -21,8 +21,12 @@ class DataElement
 	use RequiredParameterTrait; //Required
 	//use FormatTrait; //Format
 
+	public $key;
+
 	private $Value;
 	private $DefaultValue;
+	private $DynamicValue;
+
 
 	private $Name;
 	private $Start;
@@ -48,10 +52,12 @@ class DataElement
 
 		$this->Validation = [];
 
+		// non-data
+		$this->key = $DataElement['key'];
+		
 		// Parse data
-
 		// LookupTable must come before Value to ensure validation pass
-		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue',];
+		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue', 'DynamicValue'];
 
 		foreach($DataElement as $key => $value)
 		{
@@ -71,29 +77,6 @@ class DataElement
 	}
 
 
-	/**
-	 * ==============================================
-	 * GETTERS
-	 * ==============================================
-	 */
-	public function getValue() {
-		return (string) $this->Value;
-	}
-	public function getName() {
-		return (string) $this->Name;
-	}
-	public function getStart() {
-		return (int) $this->Start;
-	}
-	public function getSize() {
-		return (int) $this->Size;
-	}
-	public function getFormat() {
-		return $this->Format->getFormat();
-	}
-	public function getDescription() {
-		return (string) $this->Description;
-	}
 
 	/**
 	 * ==============================================
@@ -150,6 +133,11 @@ class DataElement
 
 		$this->Value = $this->parseValue((string) $value);
 	}
+	
+	public function setDynamicValue($DynamicValue)
+	{
+		$this->DynamicValue = $DynamicValue;
+	}
 
 	private function parseValue($value)
 	{
@@ -175,7 +163,7 @@ class DataElement
 				} elseif($value == "U") {
 					$response = "U"; // Unknown
 				} else {
-					$response = FormatData::FORMAT_TYPE_NUMERIC; // No
+					$response = "N"; // No
 				}
 				break;
 			
@@ -241,14 +229,38 @@ class DataElement
 	 * GETTERS
 	 * ==============================================
 	 */
+
+	public function getName() {
+		return (string) $this->Name;
+	}
+	public function getStart() {
+		return (int) $this->Start;
+	}
+	public function getSize() {
+		return (int) $this->Size;
+	}
+	public function getFormat() {
+		return $this->Format->getFormat();
+	}
+	public function getDescription() {
+		return (string) $this->Description;
+	}
+
 	public function getRawValue()
 	{
-		return $this->Value;
+		if($this->DynamicValue && is_callable($this->DynamicValue))
+		{
+			$fn = $this->DynamicValue;
+			return $fn();
+		} else {
+			return $this->Value;
+		}
 	}
 
 	public function getFormattedValue()
 	{
-		$value = $this->Value;
+		// Get the raw value first
+		$value = $this->getRawValue();
 
 
 		// parses value based on current Format

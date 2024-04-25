@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\ControlRecord;
 
 use Cwr\Model;
-use Cwr\Model\Record;
 use Cwr\Data\DataElement;
 use \Cwr\Data\FormatData;
 
@@ -13,7 +12,7 @@ use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class HDR extends BaseRecord
+class HDR extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 {
 
 	private $Transmission;
@@ -21,7 +20,6 @@ class HDR extends BaseRecord
 	public function __construct(\Cwr\Model\Transmission $Transmission)
 	{
 		parent::__construct('HDR');
-		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Transmission = $Transmission;
 
@@ -140,23 +138,6 @@ class HDR extends BaseRecord
 			"DefaultValue"	=> self::APPLICATION_VERSION,
 		]);
 
-
-		$this->Exportables = [
-			'RecordType',
-			'SenderType',
-			'SenderID',
-			'SenderName',
-			'EDIStandardVersionNumber',
-			'CreationDate',
-			'CreationTime',
-			'TransmissionDate',
-			'CharacterSet',
-			'Version',
-			'Revision',
-			'SoftwarePackage',
-			'SoftwarePackageVersion',
-		];
-
 		return $this;
 	}
 
@@ -255,40 +236,40 @@ class HDR extends BaseRecord
 	 */
 
 	public function getSenderType() {
-		return $this->_data['Content']['SenderType']->getValue();
+		return $this->_data['Content']['SenderType']->getRawValue();
 	}
 	public function getSenderID() {
-		return $this->_data['Content']['SenderID']->getValue();
+		return $this->_data['Content']['SenderID']->getRawValue();
 	}
 	public function getSenderName() {
-		return $this->_data['Content']['SenderName']->getValue();
+		return $this->_data['Content']['SenderName']->getRawValue();
 	}
 	public function getEDIStandardVersionNumber() {
-		return $this->_data['Content']['EDIStandardVersionNumber']->getValue();
+		return $this->_data['Content']['EDIStandardVersionNumber']->getRawValue();
 	}
 	public function getCreationDate() {
-		return $this->_data['Content']['CreationDate']->getValue();
+		return $this->_data['Content']['CreationDate']->getRawValue();
 	}
 	public function getCreationTime() {
-		return $this->_data['Content']['CreationTime']->getValue();
+		return $this->_data['Content']['CreationTime']->getRawValue();
 	}
 	public function getTransmissionDate() {
-		return $this->_data['Content']['TransmissionDate']->getValue();
+		return $this->_data['Content']['TransmissionDate']->getRawValue();
 	}
 	public function getCharacterSet() {
-		return $this->_data['Content']['CharacterSet']->getValue();
+		return $this->_data['Content']['CharacterSet']->getRawValue();
 	}
 	public function getVersion() {
-		return $this->_data['Content']['Version']->getValue();
+		return $this->_data['Content']['Version']->getRawValue();
 	}
 	public function getRevision() {
-		return $this->_data['Content']['Revision']->getValue();
+		return $this->_data['Content']['Revision']->getRawValue();
 	}
 	public function getSoftwarePackage() {
-		return $this->_data['Content']['SoftwarePackage']->getValue();
+		return $this->_data['Content']['SoftwarePackage']->getRawValue();
 	}
 	public function getSoftwarePackageVersion() {
-		return $this->_data['Content']['SoftwarePackageVersion']->getValue();
+		return $this->_data['Content']['SoftwarePackageVersion']->getRawValue();
 	}
 	
 

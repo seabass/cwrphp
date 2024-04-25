@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\ControlRecord;
 
 use Cwr\Model;
-use Cwr\Model\Record;
 use Cwr\Data\DataElement;
 use Cwr\Formatter\CwrFormatter;
 use \Cwr\Data\FormatData;
@@ -14,14 +13,13 @@ use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class GRH extends BaseRecord
+class GRH extends \Cwr\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 
 	public function __construct(\Cwr\Model\Group $Group)
 	{
 		parent::__construct('GRH');
-		$this->type = parent::RECORD_TYPE_CONTROL_RECORD;
 
 		$this->Group = $Group;
 
@@ -46,6 +44,9 @@ class GRH extends BaseRecord
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
 			"DefaultValue"	=> $this->Group->TransactionType,
 			"LookupTable"	=> 'TransactionType',
+			"DynamicValue"	=> function() {
+				return $this->Group->TransactionType;
+			},
 		]);
 		$this->_addContentDataElement('GroupID', [
 			"Name"			=> "Group ID",
@@ -82,15 +83,6 @@ class GRH extends BaseRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Set to blank - Not used for Cwr",
 		]);
-
-		$this->Exportables = [
-			'RecordType',
-			'TransactionType',
-			'GroupID',
-			'VersionNumber',
-			'BatchRequest',
-			'SubmissionType',
-		];
 
 		return $this;
 	}
@@ -157,19 +149,19 @@ class GRH extends BaseRecord
 	 * ==============================================
 	 */
 	public function getTransactionType() {
-		return $this->_data['Content']['TransactionType']->getValue();
+		return $this->_data['Content']['TransactionType']->getRawValue();
 	}
 	public function getGroupID() {
-		return $this->_data['Content']['GroupID']->getValue();
+		return $this->_data['Content']['GroupID']->getRawValue();
 	}
 	public function getTransactionVersionNumber() {
-		return $this->_data['Content']['TransactionVersionNumber']->getValue();
+		return $this->_data['Content']['TransactionVersionNumber']->getRawValue();
 	}
 	public function getBatchRequest() {
-		return $this->_data['Content']['BatchRequest']->getValue();
+		return $this->_data['Content']['BatchRequest']->getRawValue();
 	}
 	public function getSubmissionType() {
-		return $this->_data['Content']['SubmissionType']->getValue();
+		return $this->_data['Content']['SubmissionType']->getRawValue();
 	}
 
 

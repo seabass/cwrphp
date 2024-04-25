@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Cwr\Model;
 
 use \Cwr\Model;
-use \Cwr\Collection;
+use \Cwr\Model\GenericDataStructure\Collection;
 
 class Group extends Model
 {
@@ -20,10 +20,10 @@ class Group extends Model
 		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
 
-		$this->_data['Content']['GRH_GroupHeader'] = new Record\GRH($this);
-		$this->_data['Content']['GRT_GroupTrailer'] = new Record\GRT($this);
+		$this->_data['Content']['GRH_GroupHeader'] = new Record\ControlRecord\GRH($this);
+		$this->_data['Content']['GRT_GroupTrailer'] = new Record\ControlRecord\GRT($this);
 
-		$this->_data['Content']['TransactionGroups'] = new \Cwr\Collection();
+		$this->_data['Content']['TransactionGroups'] = new \Cwr\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
 			'GRH_GroupHeader',

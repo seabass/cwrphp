@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwr\Formatter;
 
-//use NumberFormatter;
+use \Cwr\Formatter\TextFormatter;
 
 // This is a formatter for line output for CWR text. Rename for specificity
 class Formatter
@@ -12,7 +12,7 @@ class Formatter
 	private $value = null;
 
 	private const PERMITTED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<>#`~•— ";
-	private const ENFORCED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<>";
+	private const ENFORCED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<> ";
 
 	private const DATE_FORMAT = "Ymd"; //YYYYMMDD.
 	private const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
@@ -163,25 +163,31 @@ class Formatter
 
 
 	// Field size handling
-	public function padWhitespace($length = null)
+	public function padWhitespace(int $length = null)
 	{
-		$this->value = (string) str_pad((string) $this->value, $length, " ", STR_PAD_RIGHT);
-
-		return $this;
-	}
-
-	public function padZero($length = null)
-	{
-		if($length) {
-			$this->value = (string) str_pad((string) $this->value, $length, "0", STR_PAD_LEFT);
+		if($length && $this->value) {
+			$TextFormatter = new TextFormatter;
+			$this->value = $TextFormatter->padWhitespace((string) $this->value, $length);
 		}
 
 		return $this;
 	}
 
-	public function truncate($length = null)
+	public function padZero(int $length = null)
 	{
-		$this->value = substr((string) $this->value, 0, $length);
+		if($length) {
+			$TextFormatter = new TextFormatter;
+			$this->value = $TextFormatter->zerofill((string) $this->value, $length, STR_PAD_LEFT);
+		}
+		return $this;
+	}
+
+	public function truncate(int $length = null)
+	{	if($this->value)
+		{
+			$TextFormatter = new TextFormatter;
+			$this->value = $TextFormatter->truncate($this->value, $length);
+		}
 		return $this;
 	}
 }

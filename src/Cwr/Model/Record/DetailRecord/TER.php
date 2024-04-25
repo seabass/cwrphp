@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwr\Model\Record;
+namespace Cwr\Model\Record\DetailRecord;
 
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
-use \Cwr\Formatter\NumberFormatter;
+use \Cwr\Formatter\TextFormatter;
 use \Cwr\Formatter\IswcFormatter;
 use \Cwr\Data\FormatData;
 
@@ -15,14 +15,13 @@ use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class TER extends BaseRecord
+class TER extends \Cwr\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
 
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('TER');
-		$this->type = parent::RECORD_TYPE_TRANSACTION_HEADER;
 
 		$this->TransactionGroup = $TransactionGroup;
 		
@@ -122,11 +121,11 @@ class TER extends BaseRecord
 	 */
 
 	public function getInclusionExclusionIndicator() {
-		return $this->_data['Content']['InclusionExclusionIndicator'];
+		return $this->_data['Content']['InclusionExclusionIndicator']->getRawValue();
 	}
 
 	public function getTISNumericCode() {
-		return $this->_data['Content']['TISNumericCode'];
+		return $this->_data['Content']['TISNumericCode']->getRawValue();
 	}
 
 

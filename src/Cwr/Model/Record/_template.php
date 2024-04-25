@@ -7,21 +7,20 @@ namespace Cwr\Model\Record;
 use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement;
-use \Cwr\Formatter\NumberFormatter;
+use \Cwr\Formatter\TextFormatter;
 use \Cwr\Formatter\IswcFormatter;
 
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class NWR extends BaseRecord
+class NWR extends ControlRecord
 {
 	private $TransactionGroup;
 
 	public function __construct(\Cwr\Model\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('NWR');
-		$this->type = parent::RECORD_TYPE_TRANSACTION_HEADER;
 
 		$this->TransactionGroup = $TransactionGroup;
 		

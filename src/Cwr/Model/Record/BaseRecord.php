@@ -8,7 +8,15 @@ use Cwr\Model;
 use Cwr\Model\Record;
 use Cwr\Data\DataElement as DataElement;
 
+use \Cwr\Formatter\TextFormatter;
+use \Cwr\Formatter\IswcFormatter;
+use \Cwr\Data\FormatData;
+
 use \Cwr\System\Textadapter;
+
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
 
 
 abstract class BaseRecord extends Model
@@ -18,11 +26,12 @@ abstract class BaseRecord extends Model
 	public $name;
 	public $type;
 
+
 	public const RECORD_TYPE_CONTROL_RECORD = "ControlRecord"; //HDR, GRH, GRT, TRL
-	public const RECORD_TYPE_TRANSACTION_HEADER = "TransactionHeader";
+	public const RECORD_TYPE_TRANSACTION_HEADER_RECORD = "TransactionHeaderRecord";
 	public const RECORD_TYPE_DETAIL_RECORD = "DetailRecord";
 
-	public function __construct($RecordType_value)
+	public function __construct($RecordName)
 	{
 		parent::__construct();
 
@@ -30,20 +39,24 @@ abstract class BaseRecord extends Model
 			'Content' => [],
 		];
 
-		$this->name = $RecordType_value;
+		$this->name = $RecordName;
 
 
 		return $this;
 	}
 
-	protected function _addContentDataElement(string $name, array $data = [])
+	protected function _addContentDataElement(string $DataElement_key, array $data = [])
 	{
-		$this->_data['Content'][$name] = new DataElement($data);
+		$data['key'] = $DataElement_key;
+		$this->_data['Content'][$DataElement_key] = new DataElement($data);
+		$this->Exportables['Content'] = $DataElement_key;
 	}
 
-	protected function _addPrefixDataElement(string $name, array $data = [])
+	protected function _addPrefixDataElement(string $DataElement_key, array $data = [])
 	{
-		$this->_data['Prefix'][$name] = new DataElement($data);
+		$data['key'] = $DataElement_key;
+		$this->_data['Prefix'][$DataElement_key] = new DataElement($data);
+		$this->Exportables['Prefix'] = $DataElement_key;
 	}
 
 
@@ -61,7 +74,7 @@ abstract class BaseRecord extends Model
 		{
 			return $this->_data['Content']['RecordType'];
 		} elseif(
-			$this->type == self::RECORD_TYPE_TRANSACTION_HEADER
+			$this->type == self::RECORD_TYPE_TRANSACTION_HEADER_RECORD
 			||
 			$this->type == self::RECORD_TYPE_DETAIL_RECORD
 		) {
@@ -120,13 +133,25 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 */ 
 
+
+	// cli
+	public function toColorString()
+	{
+		$Textadapter = new Textadapter;
+		$Textadapter->collectDataFomRecord($this);
+		return $Textadapter->toColorString();
+
+	}
+
+	// OutputConstructor, ValuePrinter?
 	public function toString()
 	{
 
 		$Textadapter = new Textadapter;
-		return $Textadapter->collectDataFomRecord($this);
-		
+		$Textadapter->collectDataFomRecord($this);
+		return $Textadapter->toText();
 	}
+
 	public function getValues()
 	{
 		$flattened_data = [];

@@ -12,11 +12,6 @@
 require(dirname(dirname(__FILE__)) . '/bootstrap.php');
 Cwr\Bootstrap::init();
 
-
-
-
-
-
 /**
  * All of this goes into the second layer
  * 
@@ -51,6 +46,13 @@ $app->Transmission
 	->setSenderSocietyCode('MTC')
 	;
 
+$app->Transmission
+	->setReceiverType('PB')
+	->setReceiverName('MATERIA COLLECTIONS')
+	->setReceiverID(817344242)
+	->setReceiverSocietyCode('MTC')
+	;
+
 
 
 /**
@@ -61,7 +63,7 @@ $Group = $app->Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
 
 
-$NWR = $TransactionGroup->createRecord();
+$NWR = $TransactionGroup->getTransaction();
 $NWR
 	->setWorkTitle("Megalovania")
 	->setLanguageCode("en")
@@ -83,7 +85,7 @@ $NWR
 	->setTextMusicRelationship("MUS")
 	->setVersionType("ORI")
 	->setMusicArrangement("ORI")
-	->setLyricAdaptation("NON")
+	->setLyricAdaptation("ORI")
 
 	/* Contact override
 	->setContactName("aaaaaaaaaaaaaa")
@@ -105,18 +107,110 @@ $NWR
 	*/
 
 	// Classical
+	/*
 	->setOpusNumber()
 	->setCatalogueNumber()
+	*/
 	->setPriorityFlag(true)
 
 
+	;
+	var_dump($NWR->getPriorityFlag());
+
+
+$SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
+
+$SPU_1 = $TransactionGroup->createDetailRecord('SPU');
+$SPU_1
+	->setPublisherSequenceNumber("00")
+	->setInterestedPartyNumber(817344242)
+	->setPublisherName("Materia Collections")
+	->setPublisherUnknownIndicator("N")
+	->setPublisherType("E")
+
+	/*
+	->setTaxIDNumber("AAAAAAAAAAAAA")
+	->setPublisherIPINameNumber("AAAAAAAAAAAAA")
+	->setSubmitterAgreementNumber("AAAAAAAAAAAAA")
+	*/
+	// Performance
+	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
+	->setPROwnershipShare("100")
+
+	// Mechanical
+	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
+	->setMROwnershipShare("100")
+
+	// Sync
+	->setSRSociety()
+	->setSROwnershipShare()
+
+	/*
+	->setSpecialAgreementsIndicator()
+	->setFirstRecordingRefusalIndicator()
+	*/
+
+	->setPublisherIPIBaseNumber()
+	/*
+	->setInternationalStandardAgreementCode()
+	->setSocietyassignedAgreementNumber()
+	->setAgreementType()
+	->setUSALicenseIndicator()
+	*/
+	;
+
+echo ''
+	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toString()
+	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toString()
+	. $NWR->toString()
+	. $SPU_1->toString()
+	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
+	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
+	;
+
+echo PHP_EOL;
+
+
+echo ''
+	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toColorString()
+	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
+	. $NWR->toColorString()
+	. $SPU_1->toColorString()
+	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
+	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
+	;
+exit;
+
+
+
+
+
+$TER_1 = $TransactionGroup->createDetailRecord('TER');
+$TER_1
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(840)
 	;
 
 var_dump($NWR->getValues());
 echo $NWR->toString();
 exit;
 
-$NWR->
+/*
+$IPA_1 = $TransactionGroup->createDetailRecord();
+$IPA_1->
+	setAasfd('')
+	;
+
+*/
+
+$LookupTable = new LookupProcessor('Tis');
+var_dump($LookupTable->findValue('840'));
+exit;
+
+
+var_dump($NWR->getValues());
+echo $NWR->toString();
+exit;
 
 
 echo $app->Transmission->toString();

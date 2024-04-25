@@ -5,6 +5,7 @@
     "keywords": [
         "cwr",
         "cwrphp",
+        "Cwrphp",
         "Common Works Registration"
     ],
     "homepage": "https://github.com/seabass/cwrphp",
@@ -37,7 +38,7 @@
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
-            "CWR\\": "src/CWR/"
+            "Cwrphp\\": "src/Cwrphp/"
         }
     },
     "autoload-dev": {

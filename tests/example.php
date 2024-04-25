@@ -10,16 +10,16 @@
  */
 
 require(dirname(dirname(__FILE__)) . '/bootstrap.php');
-Cwr\Bootstrap::init();
+Cwrphp\Bootstrap::init();
 
 /**
  * All of this goes into the second layer
  * 
  */ 
-use Cwr\TransmissionApp;
-use Cwr\Model\TransmissionGroup;
-use Cwr\Model\Record;
-use \Cwr\LookupProcessor;
+use Cwrphp\TransmissionApp;
+use Cwrphp\Model\TransmissionGroup;
+use Cwrphp\Model\Record;
+use \Cwrphp\LookupProcessor;
 
 
 $app = new TransmissionApp();
@@ -31,10 +31,10 @@ $a = $app->setConfig([
 
 
 /*
-$Contact = new Cwr\Contact;
+$Contact = new Cwrphp\Contact;
 $app->setDefaultContact($Contact); ?
-$Sender = new Cwr\Sender; // Sender is an abstraction of an interested party
-$Recipient = new Cwr\Recipient; // Recipient is an abstraction of an interested party
+$Sender = new Cwrphp\Sender; // Sender is an abstraction of an interested party
+$Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interested party
 */
 
 // Create the Transmission
@@ -331,7 +331,7 @@ exit;
  * 
  */ 
 /*
-$WorkRegistration = new Cwr\Common\WriteCWRInterface;
+$WorkRegistration = new Cwrphp\Common\WriteCWRInterface;
 
 $WorkRegistration->setConfig([
 	'defaultContactName' => "SEBASTIAN WOLFF",

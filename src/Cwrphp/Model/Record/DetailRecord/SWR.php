@@ -18,14 +18,21 @@ use Respect\Validation\Exceptions\NestedValidationException;
 class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
+	private $NWR;
+	
+	private $NWNRecord;
 	private $SWTRecords;
 	private $OWTRecords;
 
-	public function __construct(\Cwrphp\Model\TransactionGroup $TransactionGroup)
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
 	{
 		parent::__construct('SWR');
 
 		$this->TransactionGroup = $TransactionGroup;
+		$this->NWR = $NWR;
 
 
 		// Sub Records

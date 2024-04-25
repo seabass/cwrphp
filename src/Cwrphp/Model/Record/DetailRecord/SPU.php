@@ -18,9 +18,9 @@ use Respect\Validation\Exceptions\NestedValidationException;
 class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
-
 	private $NWR;
 
+	private $NPNRecord;
 	private $SPTRecords;
 	private $OPTRecords;
 
@@ -32,6 +32,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		parent::__construct('SPU');
 
 		$this->TransactionGroup = $TransactionGroup;
+		$this->NWR = $NWR;
 
 
 		// Sub Records

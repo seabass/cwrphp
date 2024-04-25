@@ -21,7 +21,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	private $SPURecords;
 	private $SWRRecords;
 	private $ALTRecords;
-	private $NATRecords;
+	private $NATRecord;
 	private $EWTRecords;
 	private $NPRRecords;
 	private $INSRecords;
@@ -36,7 +36,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->SPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();
 		$this->SWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
 		$this->ALTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->NATRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->NATRecords = null;
 		$this->EWTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
 		$this->NPRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
 		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
@@ -508,16 +508,12 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	}
 
 
-	public function countNATRecords()
-	{
-		return sizeof($this->NATRecords);
-	}
 	public function createNATRecord()
 	{
 		$NAT = $this->TransactionGroup->createDetailRecord('NAT', $this);
-		$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
+		//$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
 
-		$this->NATRecords[] = $NAT;
+		$this->NATRecord = $NAT;
 		return $NAT;
 	}
 

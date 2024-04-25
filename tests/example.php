@@ -251,6 +251,32 @@ $SWT_1
 	;
 
 
+
+$ALT_1 = $NWR->createALTRecord();
+$ALT_1
+	->setAlternateTitle('MEGALOVANIA (FR UNDERTALE)')
+	->setTitleType('AT')
+	//->setLanguageCode()
+	;
+$ALT_2 = $NWR->createALTRecord();
+$ALT_2
+	->setAlternateTitle('UNDERTALE')
+	->setTitleType('ET')
+	//->setLanguageCode()
+	;
+$ALT_3 = $NWR->createALTRecord();
+$ALT_3
+	->setAlternateTitle('DAS MEGALOVANIA')
+	->setTitleType('OL')
+	->setLanguageCode("DE")
+	;
+$NAT = $NWR->createNATRecord();
+$NAT
+	->setTitle('Megarobania')
+	->setTitleType('OL')
+	->setLanguageCode("JA")
+	;
+
 echo ''
 	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toString()
@@ -263,6 +289,10 @@ echo ''
 		. $SWR_1->toString()
 			. $NWN_1->toString()
 				. $SWT_1->toString()
+		. $ALT_1->toString()
+		. $ALT_2->toString()
+		. $ALT_3->toString()
+		. $NAT->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
 	;
@@ -282,6 +312,10 @@ echo ''
 		. $SWR_1->toColorString()
 			. $NWN_1->toColorString()
 				. $SWT_1->toColorString()
+		. $ALT_1->toColorString()
+		. $ALT_2->toColorString()
+		. $ALT_3->toColorString()
+		. $NAT->toColorString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;

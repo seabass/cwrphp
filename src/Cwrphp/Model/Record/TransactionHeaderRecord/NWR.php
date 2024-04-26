@@ -31,7 +31,6 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	private $RECRecord;		// REC_Recording_Information
 	private $ORNRecord;		// ORN_Work_Origin
 	private $INSRecords;	// Instrumentation_Information[]
-	private $INDRecords;	// Instrumentation_Information[]
 	private $COMRecords;	// Information_for_Components []
 	private $ARIRecords;	// ARI_Additional_Related_Information[]
 	private $XRFRecords;	// XRF_Work ID Cross Reference []
@@ -56,7 +55,6 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->RECRecord = null;		// REC_Recording_Information
 		$this->ORNRecord = null;		// ORN_Work_Origin
 		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
-		$this->INDRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
 		$this->COMRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Information_for_Components []
 		$this->ARIRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// ARI_Additional_Related_Information[]
 		$this->XRFRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// XRF_Work ID Cross Reference []
@@ -484,20 +482,6 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 		$this->INSRecords[] = $INS;
 		return $INS;
-	}
-
-
-	public function countINDRecords()
-	{
-		return sizeof($this->INDRecords);
-	}
-	public function createINDRecord()
-	{
-		$IND = $this->TransactionGroup->createDetailRecord('IND', $this);
-		$IND->setTransactionSequenceNumber($this->countINDRecords() + 1);
-
-		$this->INDRecords[] = $IND;
-		return $IND;
 	}
 
 

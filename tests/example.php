@@ -354,8 +354,16 @@ $ORN
 // INS
 $INS_1 = $NWR->createINSRecord();
 $INS_1
+	->setStandardInstrumentationType('Com')
+	->setInstrumentationDescription('puter')
+	;
 
 // IND
+$IND_1 = $INS_1->createINDRecord();
+$IND_1
+	->setInstrumentCode('Com')
+	->setNumberOfPlayers('1')
+	;
 
 // COM
 
@@ -378,6 +386,10 @@ echo ''
 		. $ALT_2->toString()
 		. $ALT_3->toString()
 		. $NAT->toString()
+		. $EWT->toString()
+		. $ORN->toString()
+		. $INS_1->toString()
+		. $IND_1->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
 	;
@@ -401,6 +413,10 @@ echo ''
 		. $ALT_2->toColorString()
 		. $ALT_3->toColorString()
 		. $NAT->toColorString()
+		. $EWT->toColorString()
+		. $ORN->toColorString()
+		. $INS_1->toColorString()
+		. $IND_1->toColorString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;

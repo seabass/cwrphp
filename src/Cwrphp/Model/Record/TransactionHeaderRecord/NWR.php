@@ -28,7 +28,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	private $VERRecord;		// Information_for_Versions
 	private $PERRecords;	// PER_Performing_Artist[]
 	private $NPRRecords;	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
-	private $RECRecord;		// REC_Recording_Information
+	private $RECRecords;	// REC_Recording_Information
 	private $ORNRecord;		// ORN_Work_Origin
 	private $INSRecords;	// Instrumentation_Information[]
 	private $COMRecords;	// Information_for_Components []
@@ -52,7 +52,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->VERRecord = null;		// Information_for_Versions
 		$this->PERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// PER_Performing_Artist[]
 		$this->NPRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
-		$this->RECRecord = null;		// REC_Recording_Information
+		$this->RECRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// REC_Recording_Information
 		$this->ORNRecord = null;		// ORN_Work_Origin
 		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
 		$this->COMRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Information_for_Components []
@@ -449,14 +449,18 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->NPRRecords[] = $NPR;
 		return $NPR;
 	}
+	
 
-
+	public function countRECRecords()
+	{
+		return sizeof($this->RECRecords);
+	}
 	public function createRECRecord()
 	{
 		$REC = $this->TransactionGroup->createDetailRecord('REC', $this);
-		//$REC->setTransactionSequenceNumber($this->countRECRecords() + 1);
+		$REC->setTransactionSequenceNumber($this->countRECRecords() + 1);
 
-		$this->RECRecord = $REC;
+		$this->RECRecords[] = $REC;
 		return $REC;
 	}
 

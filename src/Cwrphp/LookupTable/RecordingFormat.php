@@ -14,8 +14,8 @@ class RecordingFormat extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'A',
-			'V',
+			'A' => "Audio",
+			'V' => "Video",
 		]);
 	}
 }

@@ -14,9 +14,9 @@ class RecordingTechnique extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'A',
-			'D',
-			'U',
+			"A" => "Analogue",
+			"D" => "Digital",
+			"U" => "Unknown",
 		]);
 	}
 }

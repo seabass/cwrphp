@@ -300,15 +300,6 @@ $EWT_1
 // EWT>NET
 // EWT>NOW
 
-// VER
-
-// PER
-
-// REC
-
-
-// ORN
-
 $EWT = $NWR->createEWTRecord();
 $EWT
 	->setWorkTitle("MEGALOVANIA")
@@ -327,6 +318,62 @@ $EWT
 	*/
 	->setSubmitterWorkNumber(3)	;
 
+// VER
+
+// PER
+$PER_1 = $NWR->createPERRecord();
+$PER_1
+	->setPerformingArtistLastName('Fox')
+	->setPerformingArtistFirstName('Toby')
+	->setPerformingArtistIPI()
+	->setPerformingArtistIPIBaseNumber()
+	;
+
+
+// REC
+$REC_1 = $NWR->createRECRecord();
+$REC_1
+	->setReleaseDate('2008-11-01')
+	->setReleaseDuration(119)
+	->setAlbumTitle("Megalovania")
+	->setAlbumLabel("Toby Fox")
+	->setReleaseCatalogNumber()
+	->setEAN()
+	->setISRC()
+	->setRecordingFormat('A')
+	->setRecordingTechnique('D')
+	->setMediaType('DW')
+	->setRecordingTitle('Megalovania')
+	->setVersionTitle()
+	->setDisplayArtist('Toby Fox')
+	->setRecordLabel('Toby Fox')
+	->setISRCValidity('')
+	//->setSubmitterRecordingIdentifier('R1000000000100')
+	;
+
+$REC_2 = $NWR->createRECRecord();
+$REC_2
+	->setReleaseDate('2015-09-15')
+	->setReleaseDuration(216)
+	->setAlbumTitle("undertale soundtrack")
+	->setAlbumLabel("Materia collective")
+	->setReleaseCatalogNumber("MCOL-0004")
+	->setEAN("0-08-41787-18153-3")
+	->setISRC("US-E83-15-69698")
+	->setRecordingFormat('A')
+	->setRecordingTechnique('D')
+	->setMediaType('DW')
+	->setRecordingTitle('Megalovania')
+	->setVersionTitle()
+	->setDisplayArtist('Toby Fox')
+	->setRecordLabel('Materia Collective')
+	->setISRCValidity('Y')
+	->setSubmitterRecordingIdentifier('R1000000000100')
+	;
+
+
+
+// ORN
 $ORN = $NWR->createORNRecord();
 $ORN
 	->setRecordPrefix()
@@ -387,9 +434,12 @@ echo ''
 		. $ALT_3->toString()
 		. $NAT->toString()
 		. $EWT->toString()
+		. $PER_1->toString()
+		. $REC_1->toString()
+		. $REC_2->toString()
 		. $ORN->toString()
 		. $INS_1->toString()
-		. $IND_1->toString()
+			. $IND_1->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
 	;
@@ -414,9 +464,12 @@ echo ''
 		. $ALT_3->toColorString()
 		. $NAT->toColorString()
 		. $EWT->toColorString()
+		. $PER_1->toColorString()
+		. $REC_1->toColorString()
+		. $REC_2->toColorString()
 		. $ORN->toColorString()
 		. $INS_1->toColorString()
-		. $IND_1->toColorString()
+			. $IND_1->toColorString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;

@@ -9,7 +9,7 @@ class IsrcFormatter
 
 	public function __construct() {}
 	
-	public function formatIsrc($isrc)
+	public static function formatIsrc($isrc)
 	{
 		if(!$isrc) {
 			return null;

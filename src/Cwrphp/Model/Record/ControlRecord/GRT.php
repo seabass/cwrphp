@@ -40,6 +40,10 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
+			"DynamicValue"	=> function() {
+				return $this->Group->getGroupID();
+			},
+			
 		]);
 		$this->_addContentDataElement('TransactionCount', [
 			"Name"			=> "Transaction Count",

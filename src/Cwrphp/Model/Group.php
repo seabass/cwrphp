@@ -11,7 +11,8 @@ class Group extends Model
 {
 	private $Transmission;
 
-	public $TransactionType;
+	private $GroupID;
+	private $TransactionType;
 	public $TransactionSequenceNumber; // This is unique per GROUP
 
 	public function __construct(\Cwrphp\Model\Transmission $Transmission, $TransactionType)
@@ -34,6 +35,25 @@ class Group extends Model
 
 		return $this;
 	}
+
+	public function setTransactionType(int $TransactionType)
+	{
+		$this->TransactionType = $TransactionType;
+	}
+	public function getTransactionType()
+	{
+		return $this->TransactionType;
+	}
+
+	public function setGroupID(int $GroupID)
+	{
+		$this->GroupID = $GroupID;
+	}
+	public function getGroupID()
+	{
+		return $this->GroupID;
+	}
+
 
 	public function createTransactionGroup()
 	{

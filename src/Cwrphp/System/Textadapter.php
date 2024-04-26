@@ -85,9 +85,8 @@ class RecordLine
 		// TODO: detect unallocated space betwee Start/Size
 		/*
 		*/
-		$Textformatter = new TextFormatter;
 		$Text = "";
-		//$Text = $Textformatter->whitespacefill($this->length);
+		//$Text = Textformatter::whitespacefill($this->length);
 
 		$text_position_offset = 0;
 
@@ -117,7 +116,7 @@ class RecordLine
 			// substr_replace fails if start position is larger than string. Backfill whitespace to prevent
 			if($new_length > strlen($Text)) {
 				$delta = $new_length - strlen($Text);
-				$Text .= $Textformatter->whitespacefill($delta);
+				$Text .= Textformatter::whitespacefill($delta);
 			}
 
 
@@ -277,9 +276,6 @@ class Textadapter extends \Cwrphp\Root
 			// If there are this->DataElements on the list, loop through and parse data and values
 			if($this->DataElements)
 			{
-				$Textformatter = new TextFormatter;
-
-
 				// If the Model has prefixes (it's a record/transaction header), we splice in extra data
 				$TransactionSequenceNumber = null;
 				$RecordSequenceNumber = null;
@@ -371,10 +367,6 @@ class Textadapter extends \Cwrphp\Root
 		if(!$Record->_data) {
 			throw new Exception("Data missing for data collection in model " . $Record_class);
 		}
-
-
-		$Textformatter = new TextFormatter;
-
 
 		// RecordLine is a temp object
 		$current_RecordLine = new RecordLine();

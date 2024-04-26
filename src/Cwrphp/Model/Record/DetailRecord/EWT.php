@@ -197,8 +197,7 @@ class EWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	}
 	public function setISWC($value = null)
 	{
-		$IswcFormatter = new IswcFormatter;
-		$this->_data['Content']['ISWC']->setValue($IswcFormatter->formatIswc($value));
+		$this->_data['Content']['ISWC']->setValue(IswcFormatter::formatIswc($value));
 		return $this;
 	}
 	public function setLanguageCode($value = null)

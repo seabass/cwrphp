@@ -9,7 +9,7 @@ class EanFormatter
 
 	public function __construct() {}
 	
-	public function formatEan($Ean)
+	public static function formatEan($Ean)
 	{
 		if(!$Ean) {
 			return null;

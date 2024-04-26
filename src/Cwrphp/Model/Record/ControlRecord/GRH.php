@@ -23,7 +23,6 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 		$this->Group = $Group;
 
-
 		// Create DataElements
 		$this->_addContentDataElement('RecordType', [
 			"Name"			=> "Record Type",
@@ -42,10 +41,9 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
-			"DefaultValue"	=> $this->Group->TransactionType,
 			"LookupTable"	=> 'TransactionType',
 			"DynamicValue"	=> function() {
-				return $this->Group->TransactionType;
+				return $this->Group->getTransactionType();
 			},
 		]);
 		$this->_addContentDataElement('GroupID', [
@@ -55,6 +53,9 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
+			"DynamicValue"	=> function() {
+				return $this->Group->getGroupID();
+			},
 		]);
 
 		$this->_addContentDataElement('VersionNumber', [
@@ -108,15 +109,6 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		return $this;
 	}
 
-	public function setGroupID($value)
-	{
-		$value = strtoupper(trim((string) $value));
-		if($value) {
-			$this->_data['Content']['GroupID']->setValue($value);
-		}
-		return $this;
-	}
-
 	public function setTransactionVersionNumber($value)
 	{
 		$value = strtoupper(trim((string) $value));
@@ -152,9 +144,6 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 	public function getTransactionType() {
 		return $this->_data['Content']['TransactionType']->getRawValue();
-	}
-	public function getGroupID() {
-		return $this->_data['Content']['GroupID']->getRawValue();
 	}
 	public function getTransactionVersionNumber() {
 		return $this->_data['Content']['TransactionVersionNumber']->getRawValue();

@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Cwrphp\Formatter;
 
-//use TextFormatter;
+use \Cwrphp\Formatter\TextFormatter;
 
 class CwrFormatter
 {
 	public function __construct() {}
 
 	// v is float like 2.1
-	public function formatCWRVersionForGRH($v = "")
+	public static function formatCWRVersionForGRH($v = "")
 	{
-		$TextFormatter = new TextFormatter();
-
 		if(!$v) {
 			throw new Exception("CWR version missing");
 		}
@@ -25,9 +23,9 @@ class CwrFormatter
 		}
 
 		return ""
-			. $TextFormatter->zerofill($chunks[0], 2, STR_PAD_LEFT)
+			. TextFormatter::zerofill($chunks[0], 2, STR_PAD_LEFT)
 			. "."
-			. $TextFormatter->zerofill($chunks[1], 2, STR_PAD_RIGHT)
+			. TextFormatter::zerofill($chunks[1], 2, STR_PAD_RIGHT)
 			;
 
 

@@ -14,6 +14,8 @@ use \Cwrphp\System\Composer;
 final class Transmission extends Model
 {
 
+	private $currentGroupID;
+
 	public $SendingEntity;
 	public $ReceivingEntity;
 
@@ -50,6 +52,8 @@ final class Transmission extends Model
 	public function __construct($application)
 	{
 		parent::__construct($application);
+
+		$this->currentGroupID = 0;
 
 		$this->SendingEntity = new \Cwrphp\Model\Entity\SendingEntity($this);
 		$this->ReceivingEntity = new \Cwrphp\Model\Entity\ReceivingEntity($this);
@@ -123,13 +127,6 @@ final class Transmission extends Model
 	}
 
 
-	public function addGroup(Group $value)
-	{
-		$this->_data['Content']['Groups'][] = $value;
-
-		return $this;
-	}
-
 	public function createGroup($TransactionType)
 	{
 		// TODO: verify $TransactionType, should be AGR | NWR | REV | | ISW | ACK
@@ -137,13 +134,23 @@ final class Transmission extends Model
 		$Group = new Group($this, $TransactionType);
 		$this->_data['Content']['Groups'][] = $Group;
 
+		$GroupID = $this->iterateGroupID();
+		$Group->setGroupID($GroupID);
+
 		return $Group;
+	}
+
+
+	private function iterateGroupID() {
+		return $this->currentGroupID++;
 	}
 
 
 	public function countGroups() {
 		return sizeof($this->_data['Content']['Groups']);
 	}
+
+
 
 
 	// Deep count: we return the total number of TransactionGroups in all Groups

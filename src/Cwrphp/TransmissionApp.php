@@ -27,14 +27,8 @@ class TransmissionApp extends Root
 	public function __construct()
 	{
 		parent::__construct();
-		$this->createTransmission();
-	}
-
-	public function createTransmission()
-	{
+		
 		$this->Transmission = new Transmission($this);
-
-		return $this->Transmission;
 	}
 
 }

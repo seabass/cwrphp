@@ -38,30 +38,21 @@ $Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interest
 */
 
 // Create the Transmission
+$Transmission = $app->Transmission;
 
-$app->Transmission
+$Transmission
 	->setSenderType('PB')
 	->setSenderName('MATERIA COLLECTIONS')
 	->setSenderID(817344242)
 	->setSenderSocietyCode('MTC')
 	;
 
-$app->Transmission
-	->setReceiverType('PB')
-	->setReceiverName('MATERIA COLLECTIONS')
-	->setReceiverID(817344242)
-	->setReceiverSocietyCode('MTC')
-	;
-
-
 
 /**
  * Create a new TransmissionGroup
  */
-
-$Group = $app->Transmission->createGroup("NWR");
+$Group = $Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
-
 
 $NWR = $TransactionGroup->getTransaction();
 $NWR
@@ -112,10 +103,7 @@ $NWR
 	->setCatalogueNumber()
 	*/
 	->setPriorityFlag(true)
-
-
 	;
-	var_dump($NWR->getPriorityFlag());
 
 
 $SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
@@ -416,40 +404,14 @@ $IND_1
 
 
 
+/* plain text
+echo ''	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toString(); // ...
+*/
 
+// cli export
 echo ''
-	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toString()
-	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toString()
-	. $NWR->toString()
-		. $SPU_1->toString()
-			. $NPN_1->toString()
-				. $SPT_1->toString()
-				. $SPT_2->toString()
-		. $OPT_1->toString()
-		. $SWR_1->toString()
-			. $NWN_1->toString()
-				. $SWT_1->toString()
-		. $ALT_1->toString()
-		. $ALT_2->toString()
-		. $ALT_3->toString()
-		. $NAT->toString()
-		. $EWT->toString()
-		. $PER_1->toString()
-		. $REC_1->toString()
-		. $REC_2->toString()
-		. $ORN->toString()
-		. $INS_1->toString()
-			. $IND_1->toString()
-	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toString()
-	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toString()
-	;
-
-echo PHP_EOL;
-
-
-echo ''
-	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toColorString()
-	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
+	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toColorString()
+	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
 	. $NWR->toColorString()
 		. $SPU_1->toColorString()
 			. $NPN_1->toColorString()
@@ -470,8 +432,8 @@ echo ''
 		. $ORN->toColorString()
 		. $INS_1->toColorString()
 			. $IND_1->toColorString()
-	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
-	. $app->Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
+	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
+	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;
 exit;
 
@@ -507,7 +469,7 @@ echo $NWR->toString();
 exit;
 
 
-echo $app->Transmission->toString();
+echo $Transmission->toString();
 
 // File handling
 

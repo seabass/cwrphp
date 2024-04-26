@@ -166,8 +166,7 @@ class Formatter
 	public function padWhitespace(int $length = null)
 	{
 		if($length && $this->value) {
-			$TextFormatter = new TextFormatter;
-			$this->value = $TextFormatter->padWhitespace((string) $this->value, $length);
+			$this->value = TextFormatter::padWhitespace((string) $this->value, $length);
 		}
 
 		return $this;
@@ -176,8 +175,7 @@ class Formatter
 	public function padZero(int $length = null)
 	{
 		if($length) {
-			$TextFormatter = new TextFormatter;
-			$this->value = $TextFormatter->zerofill((string) $this->value, $length, STR_PAD_LEFT);
+			$this->value = TextFormatter::zerofill((string) $this->value, $length, STR_PAD_LEFT);
 		}
 		return $this;
 	}
@@ -185,8 +183,7 @@ class Formatter
 	public function truncate(int $length = null)
 	{	if($this->value)
 		{
-			$TextFormatter = new TextFormatter;
-			$this->value = $TextFormatter->truncate($this->value, $length);
+			$this->value = TextFormatter::truncate($this->value, $length);
 		}
 		return $this;
 	}

@@ -283,14 +283,12 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	}
 	public function setEAN($value = null)
 	{
-		$EanFormatter = new EanFormatter;
-		$this->_data['Content']['EAN']->setValue($EanFormatter->formatEan($value));
+		$this->_data['Content']['EAN']->setValue(EanFormatter::formatEan($value));
 		return $this;
 	}
 	public function setISRC($value = null)
 	{
-		$IsrcFormatter = new IsrcFormatter;
-		$this->_data['Content']['ISRC']->setValue($IsrcFormatter->formatIsrc($value));
+		$this->_data['Content']['ISRC']->setValue(IsrcFormatter::formatIsrc($value));
 		return $this;
 	}
 	public function setRecordingFormat($value = null)

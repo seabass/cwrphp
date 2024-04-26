@@ -44,9 +44,11 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Name"			=> "Society #",
 			"Start"			=> 20,
 			"Size"			=> 3,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the Society to which the Note is addressed. These values reside Society Code Table. If the note is addressed to all societies that use the ARI record, use “000”.",
+			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 		$this->_addContentDataElement('WorkNumber', [
 			"Name"			=> "Work #",

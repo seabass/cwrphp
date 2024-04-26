@@ -139,6 +139,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 
 		$this->_addContentDataElement('MROwnershipShare', [
@@ -158,6 +159,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 
 		$this->_addContentDataElement('SROwnershipShare', [

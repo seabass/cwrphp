@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\Record\DetailRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\TextFormatter;
+use \Cwrphp\Formatter\IswcFormatter;
+use \Cwrphp\Data\FormatData;
+
+use \Cwrphp\Trait\PrefixHeader;
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+class NVT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+{
+	use PrefixHeader;
+	private $TransactionGroup;
+	private $VER;
+
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Record\DetailRecord\VER $VER,
+	)
+	{
+		parent::__construct('NVT');
+
+		$this->TransactionGroup = $TransactionGroup;
+		$this->VER = $VER;
+		
+
+		// Create DataElements
+		$this->addPrefixData();
+		
+		$this->_addContentDataElement('Title', [
+			"Name"			=> "Title",
+			"Start"			=> 20,
+			"Size"			=> 640,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The title in non-Roman alphabet.",
+		]);
+		$this->_addContentDataElement('LanguageCode', [
+			"Name"			=> "Language Code",
+			"Start"			=> 660,
+			"Size"			=> 2,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The Language code of the title – must be a valid code from the Language Code Table.",
+			"LookupTable"	=> "Language",
+		]);
+
+		return $this;
+	}
+
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+	public function setTitle($value  = null)
+	{
+		$this->_data['Content']['Title']->setValue($value);
+		return $this;
+	}
+	public function setLanguageCode($value  = null)
+	{
+		$this->_data['Content']['LanguageCode']->setValue($value);
+		return $this;
+	}
+
+
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+	public function getTitle()
+	{
+		return $this->_data['Content']['Title']->getRawValue();
+	}
+	public function getLanguageCode()
+	{
+		return $this->_data['Content']['LanguageCode']->getRawValue();
+	}
+	
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+	protected function getValidationRules() {
+		$ValidationRules_list = [];
+
+		// TODO: Validation suppression
+
+		/**
+		 * 1. Title must be entered. (RR)
+		 */
+
+
+		/**
+		 * 2. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
+		 */
+
+
+
+
+		return $ValidationRules_list;
+
+	}
+
+
+	/**
+	 * ==============================================
+	 * HELPERS
+	 * ==============================================
+	 */
+	
+}

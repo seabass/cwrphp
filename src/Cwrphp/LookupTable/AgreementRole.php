@@ -14,8 +14,16 @@ class AgreementRole extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'AC',
-			'AS',
+			"AS" = [
+				"name" => "Assignor",
+				"The entitled party who is assigning the rights to a musical work within an agreement.",
+			],
+
+			"AC" = [
+				"name" => "Acquirer",
+				"The entitled party who is acquiring the rights to a musical work within an agreement.",
+			],
+
 		]);
 	}
 }

@@ -14,10 +14,27 @@ class AgreementType extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'OG',
-			'OS',
-			'PG',
-			'PS',
+
+			"OS" => [
+				"name" => "Original Specific",
+				"description" => "Agreement between the songwriter and original publisher covering a list of specific work(s)",
+			],
+
+			"PS" => [
+				"name" => "Subpublishing Specific",
+				"description" => "Agreement between two publishers covering a list of specific work(s)",
+			],
+
+			"PG" => [
+				"name" => "Subpublishing General",
+				"description" => "Agreement between two publishers covering all works in a catalogue",
+			],
+
+			"OG" => [
+				"name" => "Original General",
+				"description" => "Agreement between the songwriter and original publisher covering all works in a catalogue",
+			],
+
 		]);
 	}
 }

@@ -21,6 +21,9 @@ class EWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
+	private $NETRecord;		// NET_Non-Roman_Alphabet_Title_for_Excerpts
+	private $NOWRecords;	// NOW_Non-Roman_Alphabet_Other_Writer_Name
+
 	public function __construct(
 		\Cwrphp\Model\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
@@ -29,6 +32,9 @@ class EWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->NWR = $NWR;
+
+		$this->NETRecord = null;		// NET_Non-Roman_Alphabet_Title_for_Excerpts
+		$this->NOWRecords = new \Cwrphp\Model\GenericDataStructure\Collection();		// NET_Non-Roman_Alphabet_Title_for_Excerpts
 		
 
 		// Create DataElements
@@ -61,7 +67,7 @@ class EWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 		$this->_addContentDataElement('Writer1LastName', [
 			"Name"			=> "Writer 1 Last Name",
-			"Start"			=> 91,
+			"Start"			=> 93,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
@@ -145,6 +151,35 @@ class EWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		return $this;
+	}
+	
+
+	/**
+	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function createNETRecord()
+	{
+		$NET = $this->TransactionGroup->createDetailRecord('NET', $this);
+		//$NET->setTransactionSequenceNumber($this->countNETRecords() + 1);
+
+		$this->NETRecord = $NET;
+		return $NET;
+	}
+
+
+	public function countNOWRecords()
+	{
+		return sizeof($this->NOWRecords);
+	}
+	public function createNOWRecord()
+	{
+		$NOW = $this->TransactionGroup->createDetailRecord('NOW', $this);
+		$NOW->setTransactionSequenceNumber($this->countNOWRecords() + 1);
+
+		$this->NOWRecords[] = $NOW;
+		return $NOW;
 	}
 
 

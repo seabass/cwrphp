@@ -20,13 +20,20 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;
+	private $AGR;
 
-	public function __construct(\Cwrphp\Model\TransactionGroup $TransactionGroup)
-	{
+	private $IPARecords;
+
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Record\DetailRecord\AGR $AGR,
+	) {
 		parent::__construct('TER');
 
 		$this->TransactionGroup = $TransactionGroup;
-		
+		$this->AGR = $AGR;
+
+		$this->IPARecords =  = new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -55,6 +62,24 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		return $this;
+	}
+
+	/**
+	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function countIPARecords()
+	{
+		return sizeof($this->IPARecords);
+	}
+	public function createIPARecord()
+	{
+		$IPA = $this->TransactionGroup->createDetailRecord('IPA', $this);
+		$IPA->setTransactionSequenceNumber($this->countIPARecords() + 1);
+
+		$this->IPARecords[] = $IPA;
+		return $IPA;
 	}
 
 

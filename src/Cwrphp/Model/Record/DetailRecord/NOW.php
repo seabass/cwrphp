@@ -1,0 +1,175 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\Record\DetailRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\TextFormatter;
+use \Cwrphp\Formatter\IswcFormatter;
+use \Cwrphp\Data\FormatData;
+
+use \Cwrphp\Trait\PrefixHeader;
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+{
+	use PrefixHeader;
+	private $TransactionGroup;
+	private $SOURCE_RECORD;
+
+	private $NWNRecord;
+	private $SWTRecords;
+	private $OWTRecords;
+
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
+	)
+	{
+		parent::__construct('NOW');
+
+		$this->TransactionGroup = $TransactionGroup;
+		$this->SOURCE_RECORD = $SOURCE_RECORD;
+
+
+		// Create DataElements
+		$this->addPrefixData();
+
+		$this->_addContentDataElement('WriterLastName', [
+			"Name"			=> "Writer Last Name",
+			"Start"			=> 29,
+			"Size"			=> 160,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Description"	=> "The last or single name of this writer.",
+		]);
+		$this->_addContentDataElement('WriterFirstName', [
+			"Name"			=> "Writer First Name",
+			"Start"			=> 180,
+			"Size"			=> 160,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The first name of this writer.",
+		]);
+		$this->_addContentDataElement('LanguageCode', [
+			"Name"			=> "Language Code",
+			"Start"			=> 340,
+			"Size"			=> 2,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The Language code of the name – must be a valid code from the Language Code Table.",
+			"LookupTable"	=> "Language",
+		]);
+		$this->_addContentDataElement('WriterPosition', [
+			"Name"			=> "Writer Position",
+			"Start"			=> 342,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The position of the writer in the corresponding EWT, VER, or COM record",
+			"LookupTable"	=> "Language",
+		]);
+
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+	public function setWriterLastName($value = null)
+	{
+		$this->_data['Content']['WriterLastName']->setValue($value);
+		return $this;
+	}
+	public function setWriterFirstName($value = null)
+	{
+		$this->_data['Content']['WriterFirstName']->setValue($value);
+		return $this;
+	}
+	public function setLanguageCode($value = null)
+	{
+		$this->_data['Content']['LanguageCode']->setValue($value);
+		return $this;
+	}
+	public function setWriterPosition($value = null)
+	{
+		$this->_data['Content']['WriterPosition']->setValue($value);
+		return $this;
+	}
+
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+	public function getWriterLastName($value = null)
+	{
+		return $this->_data['Content']['WriterLastName']->getRawValue();
+	}
+	public function getWriterFirstName($value = null)
+	{
+		return $this->_data['Content']['WriterFirstName']->getRawValue();
+	}
+	public function getLanguageCode($value = null)
+	{
+		return $this->_data['Content']['LanguageCode']->getRawValue();
+	}
+	public function getWriterPosition($value = null)
+	{
+		return $this->_data['Content']['WriterPosition']->getRawValue();
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+	protected function getValidationRules() {
+		$ValidationRules_list = [];
+
+		// TODO: Validation suppression
+
+		/**
+		 * Field Level Validation
+		 */
+
+
+		/**
+		 * 1. Writer Name must be entered. (RR)
+		 */
+
+
+		/**
+		 * 2. Language code, if entered, must be a valid code from the Language Code Table. (FR)
+		 */
+
+
+		/**
+		 * 3. Writer Position, if entered, must be either “1” or “2”. (FR – default to “1”)
+		 */
+
+
+
+
+		return $ValidationRules_list;
+
+	}
+
+
+	/**
+	 * ==============================================
+	 * HELPERS
+	 * ==============================================
+	 */
+	
+}

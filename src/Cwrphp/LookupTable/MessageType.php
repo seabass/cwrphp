@@ -14,11 +14,11 @@ class MessageType extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'E',
-			'F',
-			'G',
-			'R',
-			'T',
+			'E' => "Entire File Rejected",
+			'F' => "Field Rejected",
+			'G' => "Group Rejected",
+			'R' => "Record Rejected",
+			'T' => "Transaction Rejected",
 		]);
 	}
 }

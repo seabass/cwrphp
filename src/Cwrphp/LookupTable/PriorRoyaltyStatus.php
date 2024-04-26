@@ -14,9 +14,9 @@ class PriorRoyaltyStatus extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'A',
-			'D',
-			'N',
+			'A' => "All",
+			'D' => "Date",
+			'N' => "None",
 		]);
 	}
 }

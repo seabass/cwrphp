@@ -128,6 +128,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Performing Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 
 		$this->_addContentDataElement('PROwnershipShare', [
@@ -147,6 +148,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 
 		$this->_addContentDataElement('MROwnershipShare', [
@@ -166,6 +168,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Society with which the publisher is affiliated for administration of synchronization rights. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 
 		$this->_addContentDataElement('SROwnershipShare', [

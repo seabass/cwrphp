@@ -14,11 +14,11 @@ class MessageLevel extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'E',
-			'F',
-			'G',
-			'R',
-			'T',
-		]);
+			'E' => "Entire File",
+			'F' => "Field",
+			'G' => "Group",
+			'R' => "Record",
+			'T' => "Transaction",
+		]); => ""
 	}
 }

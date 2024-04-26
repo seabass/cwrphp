@@ -24,8 +24,8 @@ class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\SWR $SWR)
-	{
+		\Cwrphp\Model\Record\DetailRecord\SWR $SWR,
+	) {
 		parent::__construct('SWT');
 
 		$this->TransactionGroup = $TransactionGroup;

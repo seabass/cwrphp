@@ -140,6 +140,7 @@ class ORN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The Society code of the society whose audio visual work detail entry is referenced in the AV Index. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"DefaultValue"	=> 0,
 		]);
 		$this->_addContentDataElement('AudioVisualNumber', [
 			"Name"			=> "Audio-Visual Number",

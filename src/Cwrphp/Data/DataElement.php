@@ -39,7 +39,7 @@ class DataElement
 	private $Validation;
 
 	public function __construct(
-		mixed $DataElement = [],
+		array $data = [],
 	)
 	{
 		// Defaults
@@ -53,13 +53,14 @@ class DataElement
 		$this->Validation = [];
 
 		// non-data
-		$this->key = $DataElement['key'];
+		$this->key = $data['key'];
 		
 		// Parse data
 		// LookupTable must come before Value to ensure validation pass
-		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DefaultValue', 'DynamicValue'];
+		// We populate everything except DefaultValue
+		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
-		foreach($DataElement as $key => $value)
+		foreach($data as $key => $value)
 		{
 			if(in_array($key, $fields))
 			{
@@ -68,6 +69,18 @@ class DataElement
 					call_user_func([$this, $func], $value);
 				}
 			}
+		}
+
+
+		// DefaultValue is populated and propagated to Value ONLY if this is a required field
+		// TODO test
+		if(
+			array_key_exists('DefaultValue', $data)
+			&& array_key_exists('Required', $data)
+			&& $data['DefaultValue']
+			&& $data['Required'] == FormatData::REQUIRED_TYPE_MANDATORY
+		) {
+			$this->setDefaultValue($data['DefaultValue']);
 		}
 
 		// Ensure DefaultValue is populated

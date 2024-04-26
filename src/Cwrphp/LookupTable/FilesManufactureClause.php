@@ -14,8 +14,15 @@ class FilesManufactureClause extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'M',
-			'S',
+			'M' => [
+				'text' => "Manufacture Clause",
+				'description' => "A stipulation which lays down that the acquiring party has acquired rights for products manufactured in the territories in agreement irrespective of the country of sale. This field is mandatory for specific agreements i.e. if Agreement Type = OS or PS.",
+			],
+
+			'S' => [
+				'text' => "Sales Clause",
+				'description' => "A stipulation which lays down that the acquiring party has acquired rights for products sold in the territories in agreement irrespective of the country of manufacture.",
+			],
 		]);
 	}
 }

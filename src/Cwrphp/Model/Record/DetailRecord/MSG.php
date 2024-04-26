@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\Record\DetailRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\TextFormatter;
+use \Cwrphp\Formatter\IswcFormatter;
+use \Cwrphp\Data\FormatData;
+
+use \Cwrphp\Trait\PrefixHeader;
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+
+class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+{
+	use PrefixHeader;
+	private $TransactionGroup;
+	private $ACK;
+
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Record\DetailRecord\ACK $ACK,
+	) {
+		parent::__construct('MSG');
+
+		$this->TransactionGroup = $TransactionGroup;
+		$this->ACK = $ACK;
+		
+
+		// Create DataElements
+		$this->addPrefixData();
+
+		$this->_addContentDataElement('RecordPrefix', [
+			"Name"			=> "Record Prefix"
+			"Start"			=> 1,
+			"Size"			=> 19,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Set Record Type = MSG (Message)",
+		]);
+
+		$this->_addContentDataElement('MessageType', [
+			"Name"			=> "Message Type"
+			"Start"			=> 20,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Indicates whether this information is a warning, error, or for information only. Values are F = Field Rejected, R = Record Rejected, T = Transaction Rejected, G = Group Rejected, E = Entire File Rejected",
+			"LookupTable"	=> "MessageType",
+		]);
+
+		$this->_addContentDataElement('SequenceNumber', [
+			"Name"			=> "Original Record Sequence #"
+			"Start"			=> 21,
+			"Size"			=> 8,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The Record Sequence Number within the transaction associated with this acknowledgment that caused the generation of this message.",
+		]);
+
+		$this->_addContentDataElement('RecordType', [
+			"Name"			=> "Record Type"
+			"Start"			=> 29,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The record type within the original transaction that caused generation of this message.",
+		]);
+
+		$this->_addContentDataElement('MessageLevel', [
+			"Name"			=> "Message Level"
+			"Start"			=> 31,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The level of editing that was responsible for generation of this message. Values are E = Entire File, G = Group, T = Transaction, R = Record, F = Field.",
+			"LookupTable"	=> "MessageLevel",
+		]);
+
+		$this->_addContentDataElement('ValidationNumber', [
+			"Name"			=> "Validation Number"
+			"Start"			=> 33,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Identifies the specific edit condition that generated this message. Note that the combination of Record Type, Message Level, and Validation Number points back to a condition within this document.",
+		]);
+
+		$this->_addContentDataElement('MessageText', [
+			"Name"			=> "Message Text"
+			"Start"			=> 36,
+			"Size"			=> 150,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The text associated with this message.",
+		]);
+
+
+
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+
+	public function setRecordPrefix($value = null)
+	{
+		$this->_data['Content']['RecordPrefix']->setValue($value);
+		return $this;
+	}
+	public function setMessageType($value = null)
+	{
+		$this->_data['Content']['MessageType']->setValue($value);
+		return $this;
+	}
+	public function setSequenceNumber($value = null)
+	{
+		$this->_data['Content']['SequenceNumber']->setValue($value);
+		return $this;
+	}
+	public function setRecordType($value = null)
+	{
+		$this->_data['Content']['RecordType']->setValue($value);
+		return $this;
+	}
+	public function setMessageLevel($value = null)
+	{
+		$this->_data['Content']['MessageLevel']->setValue($value);
+		return $this;
+	}
+	public function setValidationNumber($value = null)
+	{
+		$this->_data['Content']['ValidationNumber']->setValue($value);
+		return $this;
+	}
+	public function setMessageText($value = null)
+	{
+		$this->_data['Content']['MessageText']->setValue($value);
+		return $this;
+	}
+
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+
+	public function getRecordPrefix()
+	{
+		return $this->_data['Content']['RecordPrefix']->getRawValue();
+	}
+	public function getMessageType()
+	{
+		return $this->_data['Content']['MessageType']->getRawValue();
+	}
+	public function getSequenceNumber()
+	{
+		return $this->_data['Content']['SequenceNumber']->getRawValue();
+	}
+	public function getRecordType()
+	{
+		return $this->_data['Content']['RecordType']->getRawValue();
+	}
+	public function getMessageLevel()
+	{
+		return $this->_data['Content']['MessageLevel']->getRawValue();
+	}
+	public function getValidationNumber()
+	{
+		return $this->_data['Content']['ValidationNumber']->getRawValue();
+	}
+	public function getMessageText()
+	{
+		return $this->_data['Content']['MessageText']->getRawValue();
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+	protected function getValidationRules() {
+		$ValidationRules_list = [];
+		/**
+		 * 1. Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
+		 */
+
+
+		/**
+		 * 2. Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message. (TR)
+		 */
+
+
+		/**
+		 * 3. Message Level must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
+		 */
+
+
+		/**
+		 * 4. Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document. (TR)
+		 */
+
+
+		/**
+		 * Version 2.0 Edits
+		 */
+
+
+		/**
+		 * 5. Record Type must be entered, and must correspond to the record being validated. (TR)
+		 */
+
+
+		/**
+		 * 6. Validation Number must be entered and must refer to a validation in this document. (TR)
+		 */
+
+
+		/**
+		 * Note that the size of the Original Sequence Number has increased in version 2.0.
+		 */
+
+
+
+		return $ValidationRules_list;
+
+	}
+
+	/**
+	 * ==============================================
+	 * HELPERS
+	 * ==============================================
+	 */
+
+}

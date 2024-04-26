@@ -14,9 +14,9 @@ class PostTermCollectionStatus extends BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'D',
-			'N',
-			'O',
+			'D' => "Date",
+			'N' => "None",
+			'O' => "Open-ended",
 		]);
 	}
 }

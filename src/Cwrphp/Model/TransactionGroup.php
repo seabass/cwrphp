@@ -6,6 +6,7 @@ namespace Cwrphp\Model;
 use Cwrphp\Model;
 use Cwrphp\Model\Record;
 use Cwrphp\Data\DataElement;
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 

@@ -13,6 +13,7 @@ use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 

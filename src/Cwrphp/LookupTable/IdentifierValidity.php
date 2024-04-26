@@ -7,7 +7,7 @@ namespace Cwrphp\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class ISRCValidity extends BaseLookupTable
+class IdentifierValidity extends BaseLookupTable
 {
 	public function __construct()
 	{
@@ -15,9 +15,9 @@ class ISRCValidity extends BaseLookupTable
 
 		$this->setData([
 
-			"Y",	// ISRC is valid
-			"U",	// invalid link
-			"N",	// invalid ISRC
+			"Y",	// Valid Identifier
+			"U",	// Invalid link
+			"N",	// Invalid Identifier
 
 		]);
 	}

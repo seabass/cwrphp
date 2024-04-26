@@ -7,16 +7,39 @@ namespace Cwrphp\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class TextMusicRelationship extends BaseLookupTable
+class SubjectCode extends BaseLookupTable
 {
 	public function __construct()
 	{
 		parent::__construct();
 
 		$this->setData([
-			'MUS',
-			'MTX',
-			'TXT',
+			'DL' => [
+				"name" => "Direct Licensing",
+				"description" => "Instructions for Direct Licensing",
+			],
+
+			'SC' => [
+				"name" => "Share Change",
+				"description" => "Writer added/deleted, share increase or decreased",
+			],
+
+			'DW' => [
+				"name" => "Different Work",
+				"description" => "This is not the same work as XXX",
+			],
+
+			'IQ' => [
+				"name" => "Inquiry List",
+				"description" => "Work contained in Inquiry List of society ",
+			],
+
+			'RQ' => [
+				"name" => "Requested Work",
+				"description" => "Work for which a notification was requested by society",
+			],
+
+
 		]);
 	}
 }

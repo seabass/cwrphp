@@ -11,11 +11,13 @@ use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
+	use PrefixHeader;
 	private $TransactionGroup;
 
 	private $SPURecords;	// Controlled_Publisher_Info[]
@@ -61,15 +63,8 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		
 
 		// Create DataElements
-		$this->_addPrefixDataElement('RecordType', [
-			"Name"			=> "Record Type",
-			"Start"			=> 1,
-			"Size"			=> 3,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "NWR = New Work Registration",
-			"Value"			=> "NWR",
-		]);
+		$this->addPrefixData();
+
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [
 			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
@@ -93,15 +88,6 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		]);
 
 
-		$this->_addContentDataElement('RecordPrefix', [
-			"Name"			=> "Record Prefix",
-			"Start"			=> 1,
-			"Size"			=> 19,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Set Record Type = NWR (New Work Registration) for new registrations, REV (Revised Registration) for revisions, or ISW (Notification of ISWC) or EXC (Existing Work in Conflict) for outgoing notifications.",
-			//"DefaultValue"	=> "NWR",
-		]);
 		$this->_addContentDataElement('WorkTitle', [
 			"Name"			=> "Work Title",
 			"Start"			=> 20,

@@ -19,6 +19,7 @@ Cwrphp\Bootstrap::init();
 use Cwrphp\TransmissionApp;
 use Cwrphp\Model\TransmissionGroup;
 use Cwrphp\Model\Record;
+use Cwrphp\Trait\RecordTypeTrait;
 use \Cwrphp\LookupProcessor;
 
 
@@ -364,7 +365,6 @@ $REC_2
 // ORN
 $ORN = $NWR->createORNRecord();
 $ORN
-	->setRecordPrefix()
 	->setIntendedPurpose('MUL')
 	->setProductionTitle('UNDERTALE')
 	->setCDIdentifier()
@@ -403,6 +403,34 @@ $IND_1
 // COM
 
 
+// ARI
+$ARI_1 = $NWR->createARIRecord();
+$ARI_1
+	->setSocietyNumber("000")
+	->setWorkNumber("")
+	->setTypeOfRight("ALL")
+	->setSubjectCode("DL")
+	->setNote("You're gonna have a bad time at infO@materiamusicpub.com")
+;
+$ARI_2 = $NWR->createARIRecord();
+$ARI_2
+	->setSocietyNumber("000")
+	->setWorkNumber("")
+	->setTypeOfRight("ALL")
+	->setSubjectCode("DW")
+	->setNote("Disambiguation notice")
+;
+
+
+$XRF_1 = $NWR->createXRFRecord();
+$XRF_1
+	->setOrganisationCode("000")
+	->setIdentifier("")
+	->setIdentifierType("W")
+	->setValidity("Y")
+;
+
+
 
 /* plain text
 echo ''	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toString(); // ...
@@ -432,6 +460,9 @@ echo ''
 		. $ORN->toColorString()
 		. $INS_1->toColorString()
 			. $IND_1->toColorString()
+		. $ARI_1->toColorString()
+		. $ARI_2->toColorString()
+		. $XRF_1->toColorString()
 	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;

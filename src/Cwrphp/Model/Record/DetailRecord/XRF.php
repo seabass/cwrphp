@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\Record\DetailRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\TextFormatter;
+use \Cwrphp\Formatter\IswcFormatter;
+use \Cwrphp\Data\FormatData;
+
+use \Cwrphp\Trait\PrefixHeader;
+use Respect\Validation\Rules;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+{
+	use PrefixHeader;
+	private $TransactionGroup;
+	private $NWR;
+
+	private $NWNRecord;
+	private $SWTRecords;
+	private $OWTRecords;
+
+	public function __construct(
+		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
+	{
+		parent::__construct('XRF');
+
+		$this->TransactionGroup = $TransactionGroup;
+		$this->NWR = $NWR;
+
+
+		// Create DataElements
+		$this->addPrefixData();
+
+		$this->_addContentDataElement('OrganisationCode', [
+			"Name"			=> "OrganisationCode",
+			"Start"			=> 20,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Number assigned to the Organisation (e.g. Society, publisher, DSP etc...) which generated the Work Code. These values reside in the Transmitter Code Table, or can be “ISW” for ISWC or “ISR” for ISRC. Note: Do not use “000”or “099”.",
+		]);
+		$this->_addContentDataElement('Identifier', [
+			"Name"			=> "Identifier",
+			"Start"			=> 23,
+			"Size"			=> 14,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The Society work # that relates to this registration. It may have been found on an unidentified list, or a website etc.",
+			"LookupTable"	=> "IdentifierType",
+		]);
+
+		$this->_addContentDataElement('IdentifierType', [
+			"Name"			=> "Identifier Type",
+			"Start"			=> 37,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Indicates that this information relates to performing rights, mechanical rights, sync. rights or all rights (ALL)",
+			"LookupTable"	=> "IdentifierType",
+		]);
+
+		$this->_addContentDataElement('Validity', [
+			"Name"			=> "Validity",
+			"Start"			=> 38,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
+			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Indicates whether the Identifier is valid or not:“Y” is valid, “U” the link is invalid, “N” the identifier is invalid",
+			"LookupTable"	=> "IdentifierValidity",
+		]);
+
+
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+	public function setOrganisationCode($value = null)
+	{
+		$this->_data['Content']['OrganisationCode']->setValue($value);
+		return $this;
+	}
+	public function setIdentifier($value = null)
+	{
+		$this->_data['Content']['Identifier']->setValue($value);
+		return $this;
+	}
+	public function setIdentifierType($value = null)
+	{
+		$this->_data['Content']['IdentifierType']->setValue($value);
+		return $this;
+	}
+	public function setValidity($value = null)
+	{
+		$this->_data['Content']['Validity']->setValue($value);
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+	public function getOrganisationCode($value = null)
+	{
+		return $this->_data['Content']['OrganisationCode']->getRawValue();
+	}
+	public function getIdentifier($value = null)
+	{
+		return $this->_data['Content']['Identifier']->getRawValue();
+	}
+	public function getIdentifierType($value = null)
+	{
+		return $this->_data['Content']['IdentifierType']->getRawValue();
+	}
+	public function getValidity($value = null)
+	{
+		return $this->_data['Content']['Validity']->getRawValue();
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+	protected function getValidationRules() {
+		$ValidationRules_list = [];
+
+		// TODO: Validation suppression
+
+		//Field Level Validation
+		
+		/**
+		 * 1. Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)
+		 */
+		
+		/**
+		 * 2. Identifier Type must be entered and must be equal to W, R, or P. (RR)
+		 */
+		
+		/**
+		 * 3. Validity Indicator must be entered and must be equal to Y, N or U. (RR)
+		 */
+
+
+
+		return $ValidationRules_list;
+
+	}
+
+
+	/**
+	 * ==============================================
+	 * HELPERS
+	 * ==============================================
+	 */
+	
+}

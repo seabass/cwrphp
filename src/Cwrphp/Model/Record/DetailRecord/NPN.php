@@ -11,11 +11,13 @@ use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
+	use PrefixHeader;
 	private $TransactionGroup;
 	private $SPU;
 
@@ -30,48 +32,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		
 
 		// Create DataElements
-		$this->_addPrefixDataElement('RecordType', [
-			"Name"			=> "Record Type",
-			"Start"			=> 1,
-			"Size"			=> 3,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Set Record Type =NPN",
-			"Value"			=> "NPN",
-		]);
-		
-		$this->_addPrefixDataElement('TransactionSequenceNumber', [
-			"Name"			=> "Transaction Sequence #",
-			"Start"			=> 4,
-			"Size"			=> 8,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			"DynamicValue"	=> function()
-			{
-				return $this->TransactionGroup->TransactionSequenceNumber;
-			},
-		]);
-		$this->_addPrefixDataElement('RecordSequenceNumber', [
-			"Name"			=> "Record Sequence #",
-			"Start"			=> 12,
-			"Size"			=> 8,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "For transaction headers, always set to 00000000. For detail records, set this field to the Record Sequence # of the previous record written to the file incremented by 1.",
-			//"Value"			=> "0",
-		]);
-
-
-		$this->_addContentDataElement('RecordPrefix', [
-			"Name"			=> "Record Prefix",
-			"Start"			=> 1,
-			"Size"			=> 19,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Set Record Type = SPU (Publisher Controlled by Submitter) or OPU (Other Publisher)",
-			//"DefaultValue"	=> "",
-		]);
+		$this->addPrefixData();
 
 		$this->_addContentDataElement('PublisherSequenceNumber', [
 			"Name"			=> "Publisher Sequence #",
@@ -118,11 +79,6 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setRecordPrefix($value = null)
-	{
-		$this->_data['Content']['RecordPrefix']->setValue($value);
-		return $this;
-	}
 	public function setPublisherSequenceNumber($value = null)
 	{
 		$this->_data['Content']['PublisherSequenceNumber']->setValue($value);
@@ -152,10 +108,6 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function getRecordPrefix($value = null)
-	{
-		return $this->_data['Content']['RecordPrefix']->getRawValue();
-	}
 	public function getPublisherSequenceNumber($value = null)
 	{
 		return $this->_data['Content']['PublisherSequenceNumber']->getRawValue();

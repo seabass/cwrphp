@@ -14,6 +14,7 @@ use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\System\Textadapter;
 
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 
@@ -50,13 +51,6 @@ abstract class BaseRecord extends Model
 		$data['key'] = $DataElement_key;
 		$this->_data['Content'][$DataElement_key] = new DataElement($data);
 		$this->Exportables['Content'] = $DataElement_key;
-	}
-
-	protected function _addPrefixDataElement(string $DataElement_key, array $data = [])
-	{
-		$data['key'] = $DataElement_key;
-		$this->_data['Prefix'][$DataElement_key] = new DataElement($data);
-		$this->Exportables['Prefix'] = $DataElement_key;
 	}
 
 

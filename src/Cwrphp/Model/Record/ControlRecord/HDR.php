@@ -8,6 +8,7 @@ use Cwrphp\Model;
 use Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
 
+use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
 use Respect\Validation\Exceptions\NestedValidationException;
 

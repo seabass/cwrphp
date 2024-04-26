@@ -19,7 +19,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	private $TransactionGroup;
 	private $NWR;
-	
+
 	private $NWNRecord;
 	private $SWTRecords;
 	private $OWTRecords;
@@ -136,8 +136,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
-			"Description"	=> "Name/Title of the work.",
-			"LookupTable"	=> "The IPI Name # assigned to this writer.",
+			"Description"	=> "The IPI Name # assigned to this writer.",
 			"LookupTable"	=> "WriterIpi",
 		]);
 

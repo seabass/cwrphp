@@ -18,14 +18,24 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 {
 	private $TransactionGroup;
 
-	private $SPURecords;
-	private $SWRRecords;
-	private $ALTRecords;
-	private $NATRecord;
-	private $EWTRecords;
-	private $NPRRecords;
-	private $INSRecords;
-	private $INDRecords;
+	private $SPURecords;	// Controlled_Publisher_Info[]
+	private $OPURecords;	// Other_Publisher_Information[]
+	private $SWRRecords;	// Controlled_Writer_Information[]
+	private $OWRRecords;	// Other_Writer_Information[]
+	private $ALTRecords;	// ALT_Alternate_Title[]
+	private $NATRecord;		// NAT_Non-Roman_Alphabet_Title
+	private $EWTRecord;		// Information_for_Excerpts
+	private $VERRecord;		// Information_for_Versions
+	private $PERRecords;	// PER_Performing_Artist[]
+	private $NPRRecords;	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
+	private $RECRecord;		// REC_Recording_Information
+	private $ORNRecord;		// ORN_Work_Origin
+	private $INSRecords;	// Instrumentation_Information[]
+	private $INDRecords;	// Instrumentation_Information[]
+	private $COMRecords;	// Information_for_Components []
+	private $ARIRecords;	// ARI_Additional_Related_Information[]
+	private $XRFRecords;	// XRF_Work ID Cross Reference []
+
 
 	public function __construct(\Cwrphp\Model\TransactionGroup $TransactionGroup)
 	{
@@ -33,14 +43,23 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 		$this->TransactionGroup = $TransactionGroup;
 		
-		$this->SPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->SWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->ALTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->NATRecords = null;
-		$this->EWTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->NPRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->INDRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->SPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Controlled_Publisher_Info[]
+		$this->OPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Other_Publisher_Information[]
+		$this->SWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Controlled_Writer_Information[]
+		$this->OWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Other_Writer_Information[]
+		$this->ALTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// ALT_Alternate_Title[]
+		$this->NATRecord = null;		// NAT_Non-Roman_Alphabet_Title
+		$this->EWTRecord = null;		// Information_for_Excerpts
+		$this->VERRecord = null;		// Information_for_Versions
+		$this->PERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// PER_Performing_Artist[]
+		$this->NPRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
+		$this->RECRecord = null;		// REC_Recording_Information
+		$this->ORNRecord = null;		// ORN_Work_Origin
+		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
+		$this->INDRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
+		$this->COMRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Information_for_Components []
+		$this->ARIRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// ARI_Additional_Related_Information[]
+		$this->XRFRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// XRF_Work ID Cross Reference []
 		
 
 		// Create DataElements
@@ -303,6 +322,231 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 	/**
 	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function countSPURecords()
+	{
+		return sizeof($this->SPURecords);
+	}
+	public function createSPURecord()
+	{
+		$SPU = $this->TransactionGroup->createDetailRecord('SPU', $this);
+		$SPU->setTransactionSequenceNumber($this->countSPURecords() + 1);
+
+		$this->SPURecords[] = $SPU;
+		return $SPU;
+	}
+
+
+	public function countOPURecords()
+	{
+		return sizeof($this->OPURecords);
+	}
+	public function createOPURecord()
+	{
+		$OPU = $this->TransactionGroup->createDetailRecord('OPU', $this);
+		$OPU->setTransactionSequenceNumber($this->countOPURecords() + 1);
+
+		$this->OPURecords[] = $OPU;
+		return $OPU;
+	}
+
+
+	public function countSWRRecords()
+	{
+		return sizeof($this->SWRRecords);
+	}
+	public function createSWRRecord()
+	{
+		$SWR = $this->TransactionGroup->createDetailRecord('SWR', $this);
+		$SWR->setTransactionSequenceNumber($this->countSWRRecords() + 1);
+
+		$this->SWRRecords[] = $SWR;
+		return $SWR;
+	}
+
+
+	public function countOWRRecords()
+	{
+		return sizeof($this->OWRRecords);
+	}
+	public function createOWRRecord()
+	{
+		$OWR = $this->TransactionGroup->createDetailRecord('OWR', $this);
+		$OWR->setTransactionSequenceNumber($this->countOWRRecords() + 1);
+
+		$this->OWRRecords[] = $OWR;
+		return $OWR;
+	}
+
+
+	public function countALTRecords()
+	{
+		return sizeof($this->ALTRecords);
+	}
+	public function createALTRecord()
+	{
+		$ALT = $this->TransactionGroup->createDetailRecord('ALT', $this);
+		$ALT->setTransactionSequenceNumber($this->countALTRecords() + 1);
+
+		$this->ALTRecords[] = $ALT;
+		return $ALT;
+	}
+
+
+	public function createNATRecord()
+	{
+		$NAT = $this->TransactionGroup->createDetailRecord('NAT', $this);
+		//$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
+
+		$this->NATRecord = $NAT;
+		return $NAT;
+	}
+
+
+	public function createEWTRecord()
+	{
+		$EWT = $this->TransactionGroup->createDetailRecord('EWT', $this);
+		//$EWT->setTransactionSequenceNumber($this->countEWTRecords() + 1);
+
+		$this->EWTRecord = $EWT;
+		return $EWT;
+	}
+
+
+	public function createVERRecord()
+	{
+		$VER = $this->TransactionGroup->createDetailRecord('VER', $this);
+		//$VER->setTransactionSequenceNumber($this->countVERRecords() + 1);
+
+		$this->VERRecord = $VER;
+		return $VER;
+	}
+
+
+	public function countPERRecords()
+	{
+		return sizeof($this->PERRecords);
+	}
+	public function createPERRecord()
+	{
+		$PER = $this->TransactionGroup->createDetailRecord('PER', $this);
+		$PER->setTransactionSequenceNumber($this->countPERRecords() + 1);
+
+		$this->PERRecords[] = $PER;
+		return $PER;
+	}
+
+
+	public function countNPRRecords()
+	{
+		return sizeof($this->NPRRecords);
+	}
+	public function createNPRRecord()
+	{
+		$NPR = $this->TransactionGroup->createDetailRecord('NPR', $this);
+		$NPR->setTransactionSequenceNumber($this->countNPRRecords() + 1);
+
+		$this->NPRRecords[] = $NPR;
+		return $NPR;
+	}
+
+
+	public function createRECRecord()
+	{
+		$REC = $this->TransactionGroup->createDetailRecord('REC', $this);
+		//$REC->setTransactionSequenceNumber($this->countRECRecords() + 1);
+
+		$this->RECRecord = $REC;
+		return $REC;
+	}
+
+
+	public function createORNRecord()
+	{
+		$ORN = $this->TransactionGroup->createDetailRecord('ORN', $this);
+		//$ORN->setTransactionSequenceNumber($this->countORNRecords() + 1);
+
+		$this->ORNRecord = $ORN;
+		return $ORN;
+	}
+
+
+	public function countINSRecords()
+	{
+		return sizeof($this->INSRecords);
+	}
+	public function createINSRecord()
+	{
+		$INS = $this->TransactionGroup->createDetailRecord('INS', $this);
+		$INS->setTransactionSequenceNumber($this->countINSRecords() + 1);
+
+		$this->INSRecords[] = $INS;
+		return $INS;
+	}
+
+
+	public function countINDRecords()
+	{
+		return sizeof($this->INDRecords);
+	}
+	public function createINDRecord()
+	{
+		$IND = $this->TransactionGroup->createDetailRecord('IND', $this);
+		$IND->setTransactionSequenceNumber($this->countINDRecords() + 1);
+
+		$this->INDRecords[] = $IND;
+		return $IND;
+	}
+
+
+	public function countCOMRecords()
+	{
+		return sizeof($this->COMRecords);
+	}
+	public function createCOMRecord()
+	{
+		$COM = $this->TransactionGroup->createDetailRecord('COM', $this);
+		$COM->setTransactionSequenceNumber($this->countCOMRecords() + 1);
+
+		$this->COMRecords[] = $COM;
+		return $COM;
+	}
+
+
+	public function countARIRecords()
+	{
+		return sizeof($this->ARIRecords);
+	}
+	public function createARIRecord()
+	{
+		$ARI = $this->TransactionGroup->createDetailRecord('ARI', $this);
+		$ARI->setTransactionSequenceNumber($this->countARIRecords() + 1);
+
+		$this->ARIRecords[] = $ARI;
+		return $ARI;
+	}
+
+
+	public function countXRFRecords()
+	{
+		return sizeof($this->XRFRecords);
+	}
+	public function createXRFRecord()
+	{
+		$XRF = $this->TransactionGroup->createDetailRecord('XRF', $this);
+		$XRF->setTransactionSequenceNumber($this->countXRFRecords() + 1);
+
+		$this->XRFRecords[] = $XRF;
+		return $XRF;
+	}
+
+
+
+
+	/**
+	 * ==============================================
 	 * SETTERS
 	 * ==============================================
 	 */
@@ -458,120 +702,6 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		return $this;
 	}
 
-
-	/**
-	 * ==============================================
-	 * SUB-RECORD COORDINATION
-	 * ==============================================
-	 */
-
-
-	public function countSPURecords()
-	{
-		return sizeof($this->SPURecords);
-	}
-	public function createSPURecord()
-	{
-		$SPU = $this->TransactionGroup->createDetailRecord('SPU', $this);
-		$SPU->setTransactionSequenceNumber($this->countSPURecords() + 1);
-
-		$this->SPURecords[] = $SPU;
-		return $SPU;
-	}
-
-
-	public function countSWRRecords()
-	{
-		return sizeof($this->SWRRecords);
-	}
-	public function createSWRRecord()
-	{
-		$SWR = $this->TransactionGroup->createDetailRecord('SWR', $this);
-		$SWR->setTransactionSequenceNumber($this->countSWRRecords() + 1);
-
-		$this->SWRRecords[] = $SWR;
-		return $SWR;
-	}
-
-
-	public function countALTRecords()
-	{
-		return sizeof($this->ALTRecords);
-	}
-	public function createALTRecord()
-	{
-		$ALT = $this->TransactionGroup->createDetailRecord('ALT', $this);
-		$ALT->setTransactionSequenceNumber($this->countALTRecords() + 1);
-
-		$this->ALTRecords[] = $ALT;
-		return $ALT;
-	}
-
-
-	public function createNATRecord()
-	{
-		$NAT = $this->TransactionGroup->createDetailRecord('NAT', $this);
-		//$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
-
-		$this->NATRecord = $NAT;
-		return $NAT;
-	}
-
-
-	public function countEWTRecords()
-	{
-		return sizeof($this->EWTRecords);
-	}
-	public function createEWTRecord()
-	{
-		$EWT = $this->TransactionGroup->createDetailRecord('EWT', $this);
-		$EWT->setTransactionSequenceNumber($this->countEWTRecords() + 1);
-
-		$this->EWTRecords[] = $EWT;
-		return $EWT;
-	}
-
-
-	public function countNPRRecords()
-	{
-		return sizeof($this->NPRRecords);
-	}
-	public function createNPRRecord()
-	{
-		$NPR = $this->TransactionGroup->createDetailRecord('NPR', $this);
-		$NPR->setTransactionSequenceNumber($this->countNPRRecords() + 1);
-
-		$this->NPRRecords[] = $NPR;
-		return $NPR;
-	}
-
-
-	public function countINSRecords()
-	{
-		return sizeof($this->INSRecords);
-	}
-	public function createINSRecord()
-	{
-		$INS = $this->TransactionGroup->createDetailRecord('INS', $this);
-		$INS->setTransactionSequenceNumber($this->countINSRecords() + 1);
-
-		$this->INSRecords[] = $INS;
-		return $INS;
-	}
-
-
-	public function countINDRecords()
-	{
-		return sizeof($this->INDRecords);
-	}
-	public function createINDRecord()
-	{
-		$IND = $this->TransactionGroup->createDetailRecord('IND', $this);
-		$IND->setTransactionSequenceNumber($this->countINDRecords() + 1);
-
-		$this->INDRecords[] = $IND;
-		return $IND;
-	}
 
 	/**
 	 * ==============================================

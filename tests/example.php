@@ -277,6 +277,91 @@ $NAT
 	->setLanguageCode("JA")
 	;
 
+
+$EWT_1 = $NWR->createEWTRecord();
+$EWT_1
+	->setWorkTitle("MEGALOVANIA")
+	->setISWC("T-924.031.300-2")
+	->setLanguageCode('EN')
+	->setWriter1LastName('TOBY')
+	->setWriter1FirstName('FOX')
+	->setSource('UNDERTALE')
+	->setWriter1IPINameNumber('999999999')
+	/*
+	->setWriter1IPIBaseNumber()
+	->setWriter2LastName()
+	->setWriter2FirstName()
+	->setWriter2IPINameNumber()
+	->setWriter2IPIBaseNumber()
+	*/
+	->setSubmitterWorkNumber(3)	;
+
+
+// EWT>NET
+// EWT>NOW
+
+// VER
+
+// PER
+
+// REC
+
+
+// ORN
+
+$EWT = $NWR->createEWTRecord();
+$EWT
+	->setWorkTitle("MEGALOVANIA")
+	->setISWC("T-924.031.300-2")
+	->setLanguageCode('EN')
+	->setWriter1LastName('TOBY')
+	->setWriter1FirstName('FOX')
+	->setSource('UNDERTALE')
+	->setWriter1IPINameNumber('999999999')
+	/*
+	->setWriter1IPIBaseNumber()
+	->setWriter2LastName()
+	->setWriter2FirstName()
+	->setWriter2IPINameNumber()
+	->setWriter2IPIBaseNumber()
+	*/
+	->setSubmitterWorkNumber(3)	;
+
+$ORN = $NWR->createORNRecord();
+$ORN
+	->setRecordPrefix()
+	->setIntendedPurpose('MUL')
+	->setProductionTitle('UNDERTALE')
+	->setCDIdentifier()
+	->setCutNumber()
+	->setLibrary()
+	->setBLTVR()
+	->setProductionNumber()
+	->setEpisodeTitle()
+	->setEpisodeNumber()
+	->setYearofProduction()
+	->setAVISocietyCode()
+	->setAudioVisualNumber()
+	->setISAN()
+	->setVISANEpisode()
+	->setVISANCheckDigit1()
+	->setVISANVersion()
+	->setVISANCheckDigit2()
+	->setEIDR()
+	->setEIDRCheckDigit()
+	;
+
+// INS
+$INS_1 = $NWR->createINSRecord();
+$INS_1
+
+// IND
+
+// COM
+
+
+
+
 echo ''
 	. $app->Transmission->_data['Content']['HDR_TransmissionHeader']->toString()
 	. $app->Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toString()

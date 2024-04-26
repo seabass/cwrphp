@@ -244,7 +244,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with a blank",
-			"Value"			=> " ",
+			//"Value"			=> " ",
 		]);
 
 

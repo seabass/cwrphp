@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\TransactionHeaderRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Model\Record;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Model\Record;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
@@ -23,7 +24,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	private $TERRecords;
 
 
-	public function __construct(\Cwrphp\Model\TransactionGroup $TransactionGroup)
+	public function __construct(\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('AGR');
 
@@ -380,8 +381,14 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 * VALIDATION
 	 * ==============================================
 	 */
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 
 		// TODO: Validation suppression
 		/**
@@ -505,7 +512,6 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 
 
-		return $ValidationRules_list;
 
 	}
 

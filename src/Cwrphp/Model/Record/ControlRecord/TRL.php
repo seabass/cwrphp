@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
@@ -17,7 +18,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Transmission;
 
-	public function __construct(\Cwrphp\Model\Transmission $Transmission)
+	public function __construct(\Cwrphp\Model\Structure\Transmission $Transmission)
 	{
 		parent::__construct('TRL');
 
@@ -104,8 +105,14 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 		
 
 		/**
@@ -127,7 +134,6 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		  */
 
 
-		return $ValidationRules_list;
 	}	
 
 }

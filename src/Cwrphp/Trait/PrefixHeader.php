@@ -12,7 +12,7 @@
 namespace Cwrphp\Trait;
 
 use Cwr;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
 
 trait PrefixHeader
@@ -29,8 +29,8 @@ trait PrefixHeader
 	{
 		// get_class doesn't work, returns "Cwrphp\Model\Record\DetailRecord\PER"
 		// grab the unqualified short name via ReflectionClass
-		$ReflectionClass = new \ReflectionClass($this);
-		$RecordType = $ReflectionClass->getShortName();
+		//$ReflectionClass = new \ReflectionClass($this);
+		//$RecordType = $ReflectionClass->getShortName();
 
 
 		// Create Prefix DataElements
@@ -41,7 +41,7 @@ trait PrefixHeader
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> null,
-			"Value"			=> $RecordType,
+			"Value"			=> $this->RecordType,
 		]);
 		
 		$this->_addPrefixDataElement('TransactionSequenceNumber', [

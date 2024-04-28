@@ -41,11 +41,13 @@ $Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interest
 // Create the Transmission
 $Transmission = $app->Transmission;
 
+$Sender = (new LookupProcessor('SenderID'))->findValue("817344242");
+
 $Transmission
 	->setSenderType('PB')
-	->setSenderName('MATERIA COLLECTIONS')
-	->setSenderID(817344242)
-	->setSenderSocietyCode('MTC')
+	->setSenderName($Sender['SenderName'])
+	->setSenderID($Sender['SenderID'])
+	->setSenderSocietyCode($Sender['Code'])
 	;
 
 
@@ -467,6 +469,17 @@ echo ''
 	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;
 exit;
+
+
+
+// Validation testing
+
+$Transmission->_data['Content']['HDR_TransmissionHeader']->setFieldLevelValidationRules();
+$ValidationRules = $Transmission->_data['Content']['HDR_TransmissionHeader']->getFieldLevelValidationRules();
+foreach($ValidationRules as $ValidationRule)
+{
+	var_dump($ValidationRule->validate());
+}
 
 
 

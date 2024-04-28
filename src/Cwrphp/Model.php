@@ -11,7 +11,7 @@
 
 namespace Cwrphp;
 
-use Cwrphp\Root;
+use \Cwrphp\Root;
 
 
 abstract class Model extends Root
@@ -20,9 +20,14 @@ abstract class Model extends Root
 {
 
 	public $_data;
+	public $ModelType;
 	protected $_associated_objects;
 
 	protected $Exportables;
+
+	const MODEL_TYPE_STRUCTURE = "STRUCTURE";
+	const MODEL_TYPE_COLLECTION = "COLLECTION";
+	const MODEL_TYPE_RECORD = "RECORD";
 
 	public function __construct()
 	{

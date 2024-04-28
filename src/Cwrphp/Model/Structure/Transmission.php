@@ -1,17 +1,16 @@
 <?php
 declare(strict_types=1);
 
-namespace Cwrphp\Model;
+namespace Cwrphp\Model\Structure;
 
-use \Cwrphp\Model;
+use \Cwrphp\Model\Record as Record;
 use \Cwrphp\Model\GenericDataStructure\Collection;
 
-use \Cwrphp\Model\Group;
+use \Cwrphp\Model\Structure\Group;
 use \Cwrphp\Model\Entity;
 use \Cwrphp\System\Composer;
 
-//final class Transmission extends BaseStructureModel
-final class Transmission extends Model
+final class Transmission extends BaseStructure
 {
 
 	private $currentGroupID;
@@ -49,9 +48,9 @@ final class Transmission extends Model
 	*/
 
 
-	public function __construct($application)
+	public function __construct()
 	{
-		parent::__construct($application);
+		parent::__construct();
 
 		$this->currentGroupID = 0;
 
@@ -61,12 +60,12 @@ final class Transmission extends Model
 		$this->_data['Content']['HDR_TransmissionHeader'] = new Record\ControlRecord\HDR($this);
 		$this->_data['Content']['TRL_TransmissionTrailer'] = new Record\ControlRecord\TRL($this);
 
-		$this->_data['Content']['Groups'] = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->_data['Content']['Groups'] = new Collection();
 
 		$this->Exportables = [
-			'HDR_TransmissionHeader',
-			'Groups',
-			'TRL_TransmissionTrailer',
+			['Record',		'HDR_TransmissionHeader'],
+			['Collection',	'Groups'],
+			['Record',		'TRL_TransmissionTrailer'],
 		];
 	}
 	

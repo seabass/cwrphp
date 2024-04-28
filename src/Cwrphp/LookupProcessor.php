@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp;
 
-use Cwrphp\Root;
-use Cwrphp\LookupTable;
+//use \Cwrphp\Root;
+use \Cwrphp\LookupTable;
 
-class LookupProcessor extends Root
+class LookupProcessor
 {
 	private $LookupTable;
 
 	public function __construct($table)
 	{
-		parent::__construct();
+		//parent::__construct();
 
 		try {
 			$fqcn = '\Cwrphp\LookupTable\\' . $table;
@@ -21,6 +21,7 @@ class LookupProcessor extends Root
 		} catch (Exception $e) {
 			throw new Exception("Bad Lookup table for table [{$table}]");
 		}
+		return $this;
 	}
 
 	public function findValue($LookupKey)
@@ -37,4 +38,10 @@ class LookupProcessor extends Root
 			throw new Exception("Bad customSearch called on LookupProcessor, method [{$method_name}]");
 		}
 	}
+
+	public function getDataKeys()
+	{
+		return $this->LookupTable->getDataKeys();
+	}
+	
 }

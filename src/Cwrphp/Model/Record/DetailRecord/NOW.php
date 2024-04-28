@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Model\Record;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Model\Record;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
@@ -26,7 +27,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $OWTRecords;
 
 	public function __construct(
-		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
 	)
 	{
@@ -134,8 +135,14 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION
 	 * ==============================================
 	 */
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 
 		// TODO: Validation suppression
 
@@ -161,7 +168,6 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 
 
-		return $ValidationRules_list;
 
 	}
 

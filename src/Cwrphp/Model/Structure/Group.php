@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cwrphp\Model;
+namespace Cwrphp\Model\Structure;
 
-use \Cwrphp\Model;
+use \Cwrphp\Model\Record as Record;
 use \Cwrphp\Model\GenericDataStructure\Collection;
 
-class Group extends Model
+class Group extends BaseStructure
 {
 	private $Transmission;
 
@@ -15,9 +15,10 @@ class Group extends Model
 	private $TransactionType;
 	public $TransactionSequenceNumber; // This is unique per GROUP
 
-	public function __construct(\Cwrphp\Model\Transmission $Transmission, $TransactionType)
+	public function __construct(\Cwrphp\Model\Structure\Transmission $Transmission, $TransactionType)
 	{
 		parent::__construct();
+
 		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
 		$this->TransactionSequenceNumber = 0;
@@ -28,9 +29,9 @@ class Group extends Model
 		$this->_data['Content']['TransactionGroups'] = new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
-			'GRH_GroupHeader',
-			'TransactionGroups',
-			'GRT_GroupTrailer',
+			['Record',		'GRH_GroupHeader'],
+			['Collection',	'TransactionGroups'],
+			['Record',		'GRT_GroupTrailer'],
 		];
 
 		return $this;

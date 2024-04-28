@@ -36,8 +36,6 @@ class DataElement
 
 	private $LookupTable;
 
-	private $Validation;
-
 	public function __construct(
 		array $data = [],
 	)
@@ -49,8 +47,6 @@ class DataElement
 
 		$this->Description = "";
 		$this->LookupTable = null;
-
-		$this->Validation = [];
 
 		// non-data
 		$this->key = $data['key'];
@@ -318,20 +314,4 @@ class DataElement
 
 	}
 
-
-	/**
-	 * ==============================================
-	 * VALIDATION
-	 * ==============================================
-	 */
-	public function setValidation(array $value)
-	{
-		$this->Validation = $value;
-	}
-
-	private function validate()
-	{
-
-	}
-	
 }

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
@@ -17,7 +18,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 
-	public function __construct(\Cwrphp\Model\Group $Group)
+	public function __construct(\Cwrphp\Model\Structure\Group $Group)
 	{
 		parent::__construct('GRT');
 
@@ -142,8 +143,14 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 		
 		/**
 		 * 1. Group ID must be equal to the Group ID presented on the previous GRH record. (GR)
@@ -186,7 +193,6 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		}
 
 
-		return $ValidationRules_list;
 	}
 
 

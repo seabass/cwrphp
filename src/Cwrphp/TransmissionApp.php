@@ -11,9 +11,9 @@
 
 namespace Cwrphp;
 
-use Cwrphp\Root;
-use Cwrphp\Model\Transmission;
-use Cwrphp\System\Textadapter;
+use \Cwrphp\Root;
+use \Cwrphp\Model\Structure\Transmission;
+use \Cwrphp\System\Textadapter;
 
 
 class TransmissionApp extends Root

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use Cwrphp\Root;
-use Cwrphp\LookupTable;
+use \Cwrphp\Root;
+use \Cwrphp\LookupTable;
 
 class SpecialAgreementIndicator extends BaseLookupTable
 {

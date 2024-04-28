@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Cwrphp\Model;
+namespace Cwrphp\Model\Structure;
 
 use \Cwrphp\Model;
 use \Cwrphp\Model\Record;
@@ -15,16 +15,17 @@ use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-final class TransactionGroup extends Model
+final class TransactionGroup extends BaseStructure
 {
 	private $Group; //TransmissionGroup
 
 	public $TransactionSequenceNumber;
 	public $RecordSequenceNumber;
 
-	public function __construct(\Cwrphp\Model\Group $Group)
+	public function __construct(\Cwrphp\Model\Structure\Group $Group)
 	{
 		parent::__construct();
 

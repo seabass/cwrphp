@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Entity;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use Respect\Validation\Exceptions\NestedValidationException;
 use \Cwrphp\LookupProcessor;
+use Respect\Validation\Exceptions\NestedValidationException;
 
 
 class BaseEntity extends Model

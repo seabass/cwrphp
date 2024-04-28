@@ -10,7 +10,7 @@ use \Cwrphp\Formatter\Formatter;
 use \Cwrphp\Data\FormatData;
 
 use Codedungeon\PHPCliColors\Color;
-use Cwrphp\Output\DataElementColorFormatter;
+use \Cwrphp\Output\DataElementColorFormatter;
 
 class RecordLine
 {

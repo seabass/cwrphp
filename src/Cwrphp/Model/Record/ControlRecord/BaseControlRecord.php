@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use Cwrphp\Model\Record;
-
+use \Cwrphp\Model\Record;
 
 abstract class BaseControlRecord extends \Cwrphp\Model\Record\BaseRecord
 {
 
-	public function __construct($RecordName)
+	public function __construct($RecordType)
 	{
-		parent::__construct($RecordName);
+		parent::__construct($RecordType);
 
-		$this->type = self::RECORD_TYPE_CONTROL_RECORD;
+		$this->HeaderType = self::HEADER_TYPE_CONTROL_RECORD;
 
 		return $this;
 	}

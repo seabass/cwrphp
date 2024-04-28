@@ -44,7 +44,7 @@ class Composer extends \Cwrphp\Root
 	}
 
 
-	public function loadTransmission(\Cwrphp\Model\Transmission $Transmission)
+	public function loadTransmission(\Cwrphp\Model\Structure\Transmission $Transmission)
 	{
 		$this->Transmission = $Transmission;
 	}
@@ -52,7 +52,7 @@ class Composer extends \Cwrphp\Root
 
 	public function toString()
 	{
-		if(!$this->Transmission instanceof \Cwrphp\Model\Transmission) {
+		if(!$this->Transmission instanceof \Cwrphp\Model\Structure\Transmission) {
 			throw new Exception("Invalid Transmission loaded");
 		}
 

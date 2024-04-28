@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use Cwrphp\Model\Record;
+use \Cwrphp\Model\Record;
 
-abstract class BaseDetailRecord extends  \Cwrphp\Model\Record\BaseRecord
+abstract class BaseDetailRecord extends \Cwrphp\Model\Record\BaseRecord
 {
-
-	public function __construct($RecordName)
+	public function __construct($RecordType)
 	{
-		parent::__construct($RecordName);
+		parent::__construct($RecordType);
 
-		$this->type = self::RECORD_TYPE_DETAIL_RECORD;
+		$this->HeaderType = self::HEADER_TYPE_DETAIL_RECORD;
 
 		return $this;
 	}

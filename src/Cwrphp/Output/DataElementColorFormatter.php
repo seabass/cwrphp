@@ -11,7 +11,7 @@
 
 namespace Cwrphp\Output;
 
-use Cwrphp\Root;
+use \Cwrphp\Root;
 
 use \Cwrphp\Data\FormatData;
 

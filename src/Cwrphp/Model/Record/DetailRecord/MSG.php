@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Model\Record;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Model\Record;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
@@ -23,7 +24,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $ACK;
 
 	public function __construct(
-		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\DetailRecord\ACK $ACK,
 	) {
 		parent::__construct('MSG');
@@ -191,8 +192,14 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION
 	 * ==============================================
 	 */
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 		/**
 		 * 1. Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
 		 */
@@ -234,7 +241,6 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 
 
-		return $ValidationRules_list;
 
 	}
 

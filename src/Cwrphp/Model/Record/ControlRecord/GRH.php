@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
-use Cwrphp\Formatter\CwrFormatter;
+use \Cwrphp\Model;
+use \Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\CwrFormatter;
 use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
@@ -18,7 +19,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 
-	public function __construct(\Cwrphp\Model\Group $Group)
+	public function __construct(\Cwrphp\Model\Structure\Group $Group)
 	{
 		parent::__construct('GRH');
 
@@ -163,31 +164,52 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
-
-		// TODO: Validation suppression
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
 
 		/*
 		 * 1. Transaction Type must be entered and must match an entry in the Transaction Type table. (GR)
 		 */
-		$ValidationRules_list['GRH_1'] = new Rules\Key('TransactionType', new Rules\AllOf(
-			new Rules\In($this->TransactionType()),
-		));
+
+		$LookupProcessor_CharacterSet = new LookupProcessor('TransactionType');
+
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "TransactionType",
+			"ErrorLevel"	=> "GR",
+			"Description"	=> "Transaction Type must be entered and must match an entry in the Transaction Type table. (GR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_TransactionType->getDataKeys()),
+			),
+		]);
 
 
 		/*
 		 * 2. Group ID must be entered, must start at 1, and must increment by 1 sequentially for each new group in the file. (GR)
 		 */
-		$ValidationRules_list['GRH_1'] = new Rules\Key('TransactionType', new Rules\AllOf(
-			new Rules\In($this->TransactionType()),
-		));
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "GroupID",
+			"ErrorLevel"	=> "GR",
+			"Description"	=> "Group ID must be entered, must start at 1, and must increment by 1 sequentially for each new group in the file. (GR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+		// TODO: Escalate to Transmission: StructureValidationRule
+		/*
+		array index calculation of current Record, find previous element
+		flat array of Records
+		*/
 
 
 		/*
 		 * 3. GRH records must follow either a GRT record or an HDR record. (ER)
 		 */
-		// Escalate to parent
+		// TODO: Escalate to parent
 
 
 		/*
@@ -331,7 +353,6 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		  */
 
 
-		return $ValidationRules_list;
 
 	}
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Model\Record;
-use Cwrphp\Data\DataElement;
+use \Cwrphp\Model;
+use \Cwrphp\Model\Record;
+use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Formatter\IsrcFormatter;
@@ -15,6 +15,7 @@ use \Cwrphp\Data\FormatData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
+use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
@@ -24,7 +25,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\TransactionGroup $TransactionGroup,
+		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
 	{
 		parent::__construct('REC');
@@ -377,8 +378,14 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION
 	 * ==============================================
 	 */
-	protected function getValidationRules() {
-		$ValidationRules_list = [];
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+	
+	public function setFieldLevelValidationRules()
+	{
+
 
 		/**
 		 * 1. At least one of the optional fields must be entered. (RR)
@@ -478,7 +485,6 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 
 
-		return $ValidationRules_list;
 
 	}
 

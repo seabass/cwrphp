@@ -25,6 +25,10 @@ abstract class BaseLookupTable extends Root
 	{
 		return $this->_data;
 	}
+	public function getDataKeys()
+	{
+		return array_is_list($this->_data) ? $this->_data : array_keys($this->_data);
+	}
 
 	public function findValue($key = null)
 	{
@@ -40,5 +44,16 @@ abstract class BaseLookupTable extends Root
 			return $key;
 		}
 		return false;
+	}
+}
+
+// This should move to a version helper
+if (!function_exists('array_is_list')) {
+	function array_is_list(array $arr)
+	{
+		if ($arr === []) {
+			return true;
+		}
+		return array_keys($arr) === range(0, count($arr) - 1);
 	}
 }

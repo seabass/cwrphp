@@ -11,7 +11,7 @@
 
 namespace Cwrphp\Model\GenericDataStructure;
 
-use Cwrphp\Root;
+use \Cwrphp\Root;
 
 class Collection extends \ArrayObject
 {

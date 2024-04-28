@@ -22,7 +22,7 @@ class FileInterface extends Root
 
 
 
-	public function loadTransmission(\Cwrphp\Model\Transmission $Transmission)
+	public function loadTransmission(\Cwrphp\Model\Structure\Transmission $Transmission)
 	{
 		$this->Transmission = $Transmission;
 

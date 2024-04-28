@@ -61,10 +61,13 @@ class Formatter
 
 	public function standardFormat_B()
 	{
-		if($this->value == "Y" || $this->value === true || intval($this->value) == 1) {
-			$this->value = "Y";
-		} else {
-			$this->value = "N";
+		if($this->value)
+		{
+			if($this->value == "Y" || $this->value === true || intval($this->value) == 1) {
+				$this->value = "Y";
+			} else {
+				$this->value = "N";
+			}
 		}
 
 		return $this;
@@ -72,12 +75,15 @@ class Formatter
 
 	public function standardFormat_F()
 	{
-		if($this->value === "Y" || intval($this->value) == 1) {
-			$response = "Y"; // Yes
-		} elseif($this->value == "U") {
-			$response = "U"; // Unknown
-		} else {
-			$response = "N"; // No
+		if($this->value)
+		{
+			if($this->value === "Y" || intval($this->value) == 1) {
+				$response = "Y"; // Yes
+			} elseif($this->value == "U") {
+				$response = "U"; // Unknown
+			} else {
+				$response = "N"; // No
+			}
 		}
 
 		return $this;
@@ -85,17 +91,23 @@ class Formatter
 
 	public function standardFormat_D()
 	{
-		//var_dump($this->value);
-		if(!$this->value instanceof DateTime) {
-			$this->value = date_create();
+		if($this->value)
+		{
+			if(!is_a($this->value, 'DateTime'))
+			{
+				$this->value = date_create($this->value);
+			}
+			$this->value = date_format($this->value, self::DATE_FORMAT);
 		}
-		$this->value = date_format($this->value, self::DATE_FORMAT);
 		return $this;
 	}
 
 	public function standardFormat_N($FieldLength)
 	{
-		$this->padZero($FieldLength);
+		if($this->value)
+		{
+			$this->padZero($FieldLength);
+		}
 		
 		return $this;
 	}
@@ -103,13 +115,16 @@ class Formatter
 	public function standardFormat_T()
 	{
 
-		$Time_in_sections = (int) $this->value;
-
-		if(!$Time_in_sections)
+		if($this->value)
 		{
-			$Time_in_sections = 0;
+			$Time_in_sections = (int) $this->value;
+
+			if(!$Time_in_sections)
+			{
+				$Time_in_sections = 0;
+			}
+			$this->value = (string) gmdate(self::TIME_FORMAT, $Time_in_sections);
 		}
-		$this->value = (string) gmdate(self::TIME_FORMAT, $Time_in_sections);
 
 		return $this;
 	}
@@ -120,7 +135,10 @@ class Formatter
 
 	public function transliterate()
 	{
-		$this->value = iconv('ISO-8859-1','ASCII//TRANSLIT', $this->value);
+		if($this->value)
+		{
+			$this->value = iconv('ISO-8859-1','ASCII//TRANSLIT', $this->value);
+		}
 		return $this;
 	}
 
@@ -146,7 +164,10 @@ class Formatter
 
 	public function trim()
 	{
-		$this->value = (string) trim((string) $this->value);
+		if($this->value)
+		{
+			$this->value = (string) trim((string) $this->value);
+		}
 
 		return $this;
 	}
@@ -155,7 +176,10 @@ class Formatter
 	// Casing
 	public function convertToUppercase()
 	{
-		$this->value = (string) strtoupper($this->value);
+		if($this->value)
+		{
+			$this->value = (string) strtoupper($this->value);
+		}
 
 		return $this;
 	}
@@ -181,7 +205,8 @@ class Formatter
 	}
 
 	public function truncate(int $length = null)
-	{	if($this->value)
+	{
+		if($this->value)
 		{
 			$this->value = TextFormatter::truncate($this->value, $length);
 		}

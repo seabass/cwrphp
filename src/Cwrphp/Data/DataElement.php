@@ -180,7 +180,14 @@ class DataElement
 					try {
 						//date_create_from_format('Y-m-d', $value);
 						// Dates are communicated as Y-m-d
-						$response = date_create($value);
+
+						// If it's already a DateTime, great
+						if(is_a($this->value, 'DateTime'))
+						{
+							$response = $value;
+						} else {
+							$response = date_create($value);
+						}
 					} catch (Exception $e) {}
 				}
 				break;

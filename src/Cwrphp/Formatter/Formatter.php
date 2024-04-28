@@ -104,10 +104,7 @@ class Formatter
 
 	public function standardFormat_N($FieldLength)
 	{
-		if($this->value)
-		{
-			$this->padZero($FieldLength);
-		}
+		$this->padZero($FieldLength);
 		
 		return $this;
 	}

@@ -12,6 +12,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;

@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -45,7 +46,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the Organisation (e.g. Society, publisher, DSP etc...) which generated the Work Code. These values reside in the Transmitter Code Table, or can be “ISW” for ISWC or “ISR” for ISRC. Note: Do not use “000”or “099”.",
 		]);
 		$this->_addContentDataElement('Identifier', [
@@ -53,7 +54,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 23,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The Society work # that relates to this registration. It may have been found on an unidentified list, or a website etc.",
 			"LookupTable"	=> "IdentifierType",
 		]);
@@ -63,7 +64,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 37,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates that this information relates to performing rights, mechanical rights, sync. rights or all rights (ALL)",
 			"LookupTable"	=> "IdentifierType",
 		]);
@@ -73,7 +74,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 38,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates whether the Identifier is valid or not:“Y” is valid, “U” the link is invalid, “N” the identifier is invalid",
 			"LookupTable"	=> "IdentifierValidity",
 		]);

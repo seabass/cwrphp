@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Record\ControlRecord;
 use \Cwrphp\Model;
 use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -30,7 +31,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 1,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "GRT = Group Trailer",
 			"Value"			=> "GRT",
 			"LookupTable"	=> "RecordType",
@@ -40,7 +41,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 4,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
 			"DynamicValue"	=> function() {
 				return $this->Group->getGroupID();
@@ -52,7 +53,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 9,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
 			"DynamicValue"	=> function()
 			{
@@ -64,7 +65,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 17,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 			"DynamicValue"	=> function()
 			{
@@ -76,7 +77,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 25,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
 			"LookupTable"	=> "Currency",
 		]);
@@ -85,7 +86,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 25,
 			"Size"			=> 10,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Total monetary value represented by the group.",
 		]);
 
@@ -100,16 +101,10 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 
 	public function setCurrencyIndicator($value) {
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-		}
 		$this->_data['Content']['CurrencyIndicator']->setValue($value);
 	}
 
 	public function setTotalMonetaryValue($value) {
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-		}
 		$this->_data['Content']['TotalMonetaryValue']->setValue($value);
 	}
 
@@ -150,48 +145,64 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	
 	public function setFieldLevelValidationRules()
 	{
-
-		
 		/**
 		 * 1. Group ID must be equal to the Group ID presented on the previous GRH record. (GR)
 		 */
-		// Defer to parent
+		// Escalate to Group
+
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "GroupID",
+			"ErrorLevel"	=> "GR",
+			"Description"	=> "Group ID must be equal to the Group ID presented on the previous GRH record. (GR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Group->getGroupID()),
+			),
+		]);
 
 
 		/**
 		 * 2. Transaction count must be equal to the total number of transactions within this group. (GR)
 		 */
-		$ValidationRules_list['GRT_2'] = new Rules\Key('TransactionCount', new Rules\AllOf(
-			new Rules\Equals($this->countTransactions()),
-		));
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "TransactionCount",
+			"ErrorLevel"	=> "GR",
+			"Description"	=> "Transaction count must be equal to the total number of transactions within this group. (GR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Group->countTransactions()),
+			),
+		]);
+
 
 
 		/**
 		 * 3. Record count must be equal to the total number of physical records inclusive of the GRH and GRT records. (GR)
-		 * 
-		 * Note: Currency Indicator and Total Monetary Value will be ignored for Cwr.
 		 */
-		$ValidationRules_list['GRT_3'] = new Rules\Key('RecordCount', new Rules\AllOf(
-			new Rules\Equals($this->countRecords()),
-		));
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "RecordCount",
+			"ErrorLevel"	=> "GR",
+			"Description"	=> "Record count must be equal to the total number of physical records inclusive of the GRH and GRT records. (GR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Group->countRecords()),
+			),
+		]);
 
 
 		/**
 		 * 4. Currency Indicator is mandatory if Total Monetary Value is provided (GR).
 		 * 
-		 * Note: Currency Indicator and Total Monetary Value will be ignored for Cwr.
+		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
 		 */
-		if($this->_data['Content']['TotalMonetaryValue']) {
-			$ValidationRules_list['GRT_4'] = new Rules\Key('CurrencyIndicator', new Rules\AllOf(
-				new Rules\NotBlank(),
-				// TODO: ISO compliance, in list
-			));
-		} else {
-			$ValidationRules_list['GRT_4'] = new Rules\Key('CurrencyIndicator', new Rules\AllOf(
-				new Rules\Equals(""),
-			));
+		if($this->__get('TotalMonetaryValue'))
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "TotalMonetaryValue",
+				"ErrorLevel"	=> "GR",
+				"Description"	=> "Currency Indicator is mandatory if Total Monetary Value is provided (GR).",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
 		}
-
 
 	}
 

@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Record\ControlRecord;
 use \Cwrphp\Model;
 use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 
@@ -36,7 +37,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 1,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "HDR = Transmission Header",
 			"Value"			=> "HDR",
 			"LookupTable"	=> "RecordType",
@@ -46,7 +47,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 4,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
 		]);
 		$this->_addContentDataElement('SenderID', [
@@ -54,7 +55,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 6,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
 		]);
 		$this->_addContentDataElement('SenderName', [
@@ -62,7 +63,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 15,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of the sender (publisher, society, agency)",
 		]);
 		$this->_addContentDataElement('EDIStandardVersionNumber', [
@@ -70,7 +71,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 60,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
 			"DefaultValue"	=> $this->getConfig('EDI_VERSION'),
 		]);
@@ -79,7 +80,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 65,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT)
 		]);
@@ -88,7 +89,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 73,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The time of day that this file was created.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
 		]);
@@ -97,7 +98,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 79,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
 			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
@@ -106,7 +107,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 87,
 			"Size"			=> 15,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
 			"LookupTable"	=> "CharacterSet",
 		]);
@@ -115,7 +116,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 102,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr version (2.2)",
 		]);
 		$this->_addContentDataElement('Revision', [
@@ -123,7 +124,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 105,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr revision number",
 		]);
 		$this->_addContentDataElement('SoftwarePackage', [
@@ -131,7 +132,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 108,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the software package from which the file originated",
 			"DefaultValue"	=> self::APPLICATION_NAME,
 		]);
@@ -140,7 +141,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 138,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Version of the software package from which the file originated",
 			"DefaultValue"	=> self::APPLICATION_VERSION,
 		]);
@@ -157,81 +158,49 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 	public function setSenderType($value)
 	{
-		if($value && in_array($value, $this->__getSenderTypes())) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['SenderType']->setValue($value);
-		}
+		$this->_data['Content']['SenderType']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['SenderID']->setValue($value);
-		}
+		$this->_data['Content']['SenderID']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderName($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['SenderName']->setValue($value);
-		}
+		$this->_data['Content']['SenderName']->setValue($value);
 		return $this;
 	}
 
 	public function setEDIStandardVersionNumber($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['RecordType']->setValue($EDIStandardVersionNumber);
-		}
+		$this->_data['Content']['RecordType']->setValue($EDIStandardVersionNumber);
 		return $this;
 	}
 
 	public function setCreationDate($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['CreationDate']->setValue($value);
-		}
+		$this->_data['Content']['CreationDate']->setValue($value);
 		return $this;
 	}
 
 	public function setCreationTime($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['CreationTime']->setValue($value);
-		}
+		$this->_data['Content']['CreationTime']->setValue($value);
 		return $this;
 	}
 
 	public function setTransmissionDate($value)
 	{
-		if($value) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['RecordType']->TransmissionDate($value);
-		}
+		$this->_data['Content']['RecordType']->TransmissionDate($value);
 		return $this;
 	}
 
 	public function setCharacterSet($value)
 	{
-		if($value && in_array($value, $this->__getCharacterSets())) {
-			$value = strtoupper(trim((string) $value));
-
-			$this->_data['Content']['CharacterSet']->setValue($value);
-		}
+		$this->_data['Content']['CharacterSet']->setValue($value);
 		return $this;
 	}
 

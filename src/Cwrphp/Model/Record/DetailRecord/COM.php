@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -45,7 +46,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The title of the entire work from which this excerpt has been derived.",
 		]);
 		$this->_addContentDataElement('ISWCofComponent', [
@@ -53,7 +54,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 80,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The International Standard Work Code assigned to the original work from which a portion was taken and included in this composite work.",
 		]);
 		$this->_addContentDataElement('SubmitterWorkNumber', [
@@ -61,7 +62,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 80,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number that the submitting party uses to refer to this composite component.",
 		]);
 		$this->_addContentDataElement('Duration', [
@@ -69,7 +70,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 105,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The duration of this composite component.",
 		]);
 
@@ -78,7 +79,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 111,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of the first writer of this component. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
 		$this->_addContentDataElement('Writer1FirstName', [
@@ -86,7 +87,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 156,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the first writer of this component.",
 		]);
 		$this->_addContentDataElement('Writer1IPINameNumber', [
@@ -94,7 +95,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 186,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the first writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -103,7 +104,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 197,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Last name of the second writer of this component. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
 		$this->_addContentDataElement('Writer2FirstName', [
@@ -111,7 +112,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 242,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the second writer of this component.",
 		]);
 		$this->_addContentDataElement('Writer2IPINameNumber', [
@@ -119,7 +120,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 272,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the second writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -128,7 +129,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 283,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
@@ -137,7 +138,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 296,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);

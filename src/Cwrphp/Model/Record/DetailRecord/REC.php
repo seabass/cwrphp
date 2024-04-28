@@ -12,6 +12,7 @@ use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Formatter\IsrcFormatter;
 use \Cwrphp\Formatter\EanFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -42,7 +43,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"		 	=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Date the work was or will be released for public consumption. This date can be a past, present, or future date.",
 		]);
 
@@ -51,7 +52,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 28,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with blanks.",
 		]);
 
@@ -60,7 +61,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 88,
 			"Size"		 	=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Duration of the release of the work.",
 		]);
 
@@ -69,7 +70,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 94,
 			"Size"		 	=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with blanks.",
 		]);
 
@@ -78,7 +79,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 99,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The name of the album in which the work was included if the work was released as part of an album.",
 		]);
 
@@ -87,7 +88,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 159,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the organization that produced and released the album in which the release of the work was included.",
 		]);
 
@@ -96,7 +97,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 219,
 			"Size"		 	=> 18,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Number assigned by the organization releasing the album for internal purposes such as sales and distribution tracking.",
 		]);
 
@@ -105,7 +106,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 237,
 			"Size"		 	=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "European Article Number of release (EAN-13)",
 			"LookupTable"	=> "EAN", // TODO
 		]);
@@ -115,7 +116,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 250,
 			"Size"		 	=> 12,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "International Standard Recording Code of the recording of the work on the release (according to ISO 3901).",
 			"LookupTable"	=> "ISRC", // TODO
 		]);
@@ -125,7 +126,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 262,
 			"Size"		 	=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Code that identifies the content of the recording: “A” (audio), “V” (video).",
 			"LookupTable"	=> "RecordingFormat",
 		]);
@@ -135,7 +136,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 263,
 			"Size"		 	=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Identifies the recording procedure: “A” (Analogue), “D” (Digital), “U” (Unknown).",
 			"LookupTable"	=> "RecordingTechnique",
 		]);
@@ -147,7 +148,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 264,
 			"Size"		 	=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "BIEM/CISAC code for media type.",
 			"LookupTable"	=> "MediaType",
 		]);
@@ -159,7 +160,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 267,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Title of the Sound Recording",
 		]);
 
@@ -168,7 +169,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 327,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Title given to the version of the Sound Recording (for example: “remixed by”)",
 		]);
 
@@ -177,7 +178,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 387,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the artist of the Sound Recording",
 		]);
 
@@ -186,7 +187,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 447,
 			"Size"		 	=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the organisation that produced the Sound Recording of the work",
 		]);
 
@@ -195,7 +196,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 507,
 			"Size"		 	=> 20,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "If an ISRC is supplied, Indicates that the validity of the ISRC:“Y” is valid, “U” the link is invalid, “N” the ISRC is invalid",
 			"LookupTable"	=> "IdentifierValidity",
 		]);
@@ -205,7 +206,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 527,
 			"Size"		 	=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The submitter’s unique identifier for this recording.",
 		]);
 

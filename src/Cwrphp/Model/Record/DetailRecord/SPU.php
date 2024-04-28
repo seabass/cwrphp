@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -52,7 +53,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A sequential number assigned to the original publishers on this work.",
 		]);
 
@@ -61,7 +62,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 22,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
@@ -70,7 +71,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 31,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The name of this publishing company. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
@@ -79,7 +80,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 76,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Indicates if the name of this publisher is unknown. Note that this field must be left blank for SPU records. For OPU records, this field must be set to “Y” if the Publisher Name is blank.",
 		]);
 
@@ -88,7 +89,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 77,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Code defining this publisher’s role in the publishing of the work. These values reside on the Publisher Type Table. This field is required for record type SPU and optional for record type OPU.",
 			"LookupTable"	=> "PublisherType",
 		]);
@@ -98,7 +99,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 79,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The number used to identify this publisher for domestic tax reporting.",
 		]);
 
@@ -107,7 +108,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 88,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The IPI Name # assigned to this publisher. If the record is of type SPU and followed by an SPT (and hence represents the file submitter), then the IPI Name Number is mandatory.",
 			"LookupTable"	=> "PublisherIpi",
 		]);
@@ -117,7 +118,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 99,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates the agreement number unique to the submitter under which this publisher has acquired the rights to this work.",
 		]);
 
@@ -126,7 +127,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 113,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Performing Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -137,7 +138,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 116,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Name/Title of the work.",
 		]);
 
@@ -146,7 +147,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 121,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -157,7 +158,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 124,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the publisher’s ownership of the mechanical rights to the work. This share does not define the percentage of the total royalty distributed for sales of CDs, Cassettes, etc. containing the work that will be collected by the publisher. Within an individual SPU record, this value can range from 0 to 100.0.",
 		]);
 
@@ -166,7 +167,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 129,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Society with which the publisher is affiliated for administration of synchronization rights. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -177,7 +178,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 132,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the publisher’s ownership of the synch rights to the work. This share does not define the percentage of the total money distributed that will be collected by the publisher. Within an individual SPU record, this value can range from 0 to 100.0.",
 		]);
 
@@ -188,7 +189,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 137,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates publisher claiming reversionary rights. Note that this flag only applies to societies that recognize reversionary rights (for example, SOCAN).",
 			"LookupTable"	=> "SpecialAgreementIndicator",
 		]);
@@ -198,7 +199,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 138,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether the submitter has refused to give authority for the first recording. Note that this field is mandatory for registrations with the UK societies.",
 		]);
 
@@ -208,7 +209,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 139,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with a blank",
 			//"Value"			=> " ",
 		]);
@@ -220,7 +221,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 140,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this publisher",
 			"LookupTable"	=> "PublisherIPIBaseNumber",
 		]);
@@ -229,7 +230,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 153,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The ISAC that has been assigned to the agreement under which this publisher share is to be administered.",
 		]);
 		$this->_addContentDataElement('SocietyassignedAgreementNumber', [
@@ -237,7 +238,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 167,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The agreement number assigned by the society of the sub-publisher.",
 		]);
 
@@ -247,7 +248,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 181,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Code defining the category of agreement. The values reside in the Agreement Type Table.Code defining the category of agreement. The values reside in the Agreement Type Table.",
 			"LookupTable"	=> "AgreementType",
 		]);
@@ -256,7 +257,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 183,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates that rights flow through SESAC/BMI/ASCAP/AMRA in the US",
 			"LookupTable"	=> "USALicenseIndicator",
 		]);

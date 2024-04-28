@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -40,7 +41,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A sequential number assigned to the original publishers on this work.",
 		]);
 
@@ -49,7 +50,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 22,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
 		]);
 
@@ -58,7 +59,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 31,
 			"Size"			=> 480,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of this publishing company in non-roman alphabet.",
 		]);
 		$this->_addContentDataElement('LanguageCode', [
@@ -66,7 +67,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 511,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The Language code of the name – must be a valid code from the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);

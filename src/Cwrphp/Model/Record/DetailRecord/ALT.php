@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -41,7 +42,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "AKA or pseudonym of the work title.",
 		]);
 		$this->_addContentDataElement('TitleType', [
@@ -49,7 +50,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 80,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the type of alternate title presented on this record. These values reside in the Title Type Table.",
 			"LookupTable"	=> "TitleType",
 		]);
@@ -58,7 +59,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 82,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The code representing the language that this alternate title has been translated into. These values reside in the Language Code Table. A language Code Must be entered if the Title Type is equal to “OL” or “AL”",
 			"LookupTable"	=> "Language",
 		]);

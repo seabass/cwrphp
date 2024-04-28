@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -39,7 +40,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of a person or full name of a group that has performed the work on a recording or in public. Note that if the performer is known by a single name, it should be entered in this field.",
 		]);
 		$this->_addContentDataElement('PerformingArtistFirstName', [
@@ -47,7 +48,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 65,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of a person or full name of a group that has performed the work on a recording or in public. Note that if the performer is known by a single name, it should be entered in this field.",
 		]);
 		$this->_addContentDataElement('PerformingArtistIPI', [
@@ -55,7 +56,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 95,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name # corresponding to this performing artist. Values reside in the IPI database.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -66,7 +67,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 106,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this performing artist.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);

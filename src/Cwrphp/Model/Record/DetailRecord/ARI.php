@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -46,7 +47,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the Society to which the Note is addressed. These values reside Society Code Table. If the note is addressed to all societies that use the ARI record, use “000”.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -56,7 +57,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 23,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The Society work # that relates to this registration. It may have been found on an unidentified list, or a website etc.",
 		]);
 
@@ -65,7 +66,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 37,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates that this information relates to performing rights, mechanical rights, sync. rights or all rights (ALL)",
 			"LookupTable"	=> "RightType",
 		]);
@@ -74,7 +75,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 40,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Subject of the ARI.",
 			"LookupTable"	=> "SubjectCode",
 		]);
@@ -84,7 +85,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 42,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Free text field pertaining to the type of right and subject specified above.",
 		]);
 

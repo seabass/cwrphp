@@ -468,7 +468,7 @@ echo ''
 	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;
-exit;
+//exit;
 
 
 
@@ -476,14 +476,25 @@ exit;
 
 $Transmission->_data['Content']['HDR_TransmissionHeader']->setFieldLevelValidationRules();
 $ValidationRules = $Transmission->_data['Content']['HDR_TransmissionHeader']->getFieldLevelValidationRules();
+
+var_dump($Transmission->_data['Content']['HDR_TransmissionHeader']->__getContentFormattedValue('Version'));
+
 foreach($ValidationRules as $ValidationRule)
 {
-	var_dump($ValidationRule->validate());
+	echo 'Validating ' 
+		. $ValidationRule->getRecord()->RecordType
+		. ' Rule ' . $ValidationRule->getRuleNumber()
+		. ': ' . $ValidationRule->getDescription()
+		. ' for value "' . $ValidationRule->getFormattedValue() . '"'
+		. ':' . PHP_EOL
+		. '  ' . ($ValidationRule->validate() ? 'true' : 'false') . PHP_EOL
+		;
 }
 
 
 
 
+exit;
 
 $TER_1 = $TransactionGroup->createDetailRecord('TER');
 $TER_1

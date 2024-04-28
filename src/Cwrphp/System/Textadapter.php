@@ -8,6 +8,7 @@ use \Cwrphp\Trait\ConfigTrait;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\Formatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use Codedungeon\PHPCliColors\Color;
 use \Cwrphp\Output\DataElementColorFormatter;

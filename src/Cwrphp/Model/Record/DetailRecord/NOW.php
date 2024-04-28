@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -45,7 +46,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 29,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The last or single name of this writer.",
 		]);
 		$this->_addContentDataElement('WriterFirstName', [
@@ -53,7 +54,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 180,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The first name of this writer.",
 		]);
 		$this->_addContentDataElement('LanguageCode', [
@@ -61,7 +62,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 340,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The Language code of the name – must be a valid code from the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);
@@ -70,7 +71,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 342,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The position of the writer in the corresponding EWT, VER, or COM record",
 			"LookupTable"	=> "Language",
 		]);

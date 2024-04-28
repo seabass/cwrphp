@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -41,7 +42,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 		$this->_addContentDataElement('Constant', [
@@ -49,7 +50,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 29,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
@@ -58,7 +59,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 35,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the total royalty distributed for performance of the work which will be collected by (paid to) the publisher within the above Territory. It can be a range from 0 to 50.00.",
 		]);
 
@@ -68,7 +69,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 40,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the total royalty distributed for sales of CDs, Cassette Tapes, etc. in which the work is included which will be collected by (paid to) the publisher. It can be a range from 0 to 100.00.",
 		]);
 
@@ -78,7 +79,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 45,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the total royalty distributed for Synchronization rights to the work which will be collected by (paid to) the publisher. It can be a range from 0 to 100.00.",
 		]);
 		$this->_addContentDataElement('InclusionExclusionIndicator', [
@@ -86,7 +87,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 50,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "This is a marker which shows whether the territory specified in this record is part of the territorial scope of the agreement or not. Possible entries are I (= territory included) and E (= territory excluded). TIS Numeric",
 			"LookupTable"	=> "InclusionExclusionIndicator",
 		]);
@@ -96,7 +97,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 51,
 			"Size"			=> 4,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Numeric identifier of a territory according to the new CISAC Territory Standard.",
 			//"DefaultValue"	=> "NWR",
 			"LookupTable"	=> "Tis",
@@ -106,7 +107,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 55,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If the shares for the writer interest change as a result of sub-publication in this territory or for a similar reason, set this field to “Y”.",
 		]);
 		$this->_addContentDataElement('SequenceNumber', [
@@ -114,7 +115,7 @@ class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 56,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A sequential number assigned to each territory following an SPU.",
 		]);
 

@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -38,7 +39,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Code defining the role of the interested party in this agreement. The interested party can be either an assigning party or an acquiring party.",
 			"LookupTable"	=> "AgreementRole",
 		]);
@@ -48,7 +49,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 22,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI name # assigned to this interested party. These values reside in the IPI Database.",
 			"LookupTable"	=> "PublisherIpi",
 		]);
@@ -58,7 +59,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 33,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this interested party.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
@@ -68,7 +69,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 46,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitter’s unique identifier for this interested party.",
 		]);
 		$this->_addContentDataElement('InterestedPartyLastName', [
@@ -76,7 +77,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 55,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The last name of this writer or the name of the publisher. Note that if the submitter does not have the ability to split first and last names of writers, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
 		$this->_addContentDataElement('InterestedPartyFirstName', [
@@ -84,7 +85,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 100,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The first name of this writer along with all qualifying and middle names. An entry is only allowed if the Agreement type is OS or OG and the Agreement Role Code is Assignor.",
 		]);
 
@@ -93,7 +94,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 130,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the performing rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if PR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -104,7 +105,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 133,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the performing rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100%. The PR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers performing rights or must be 00000 if the agreement does not cover performing rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
 
@@ -113,7 +114,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 138,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the mechanical rights society with which this interested party is affiliated. These values reside on the Society Code Table. Required if MR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -124,7 +125,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 141,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the mechanical rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100.00. The MR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers the mechanical rights or to 000.00 if the agreement does not cover the mechanical rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
 
@@ -133,7 +134,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 146,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the synchronization rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if SR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -144,7 +145,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 149,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the synchronization rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100.00. The SR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers the synchronization rights or to 000.00 if the agreement does not cover the synchronization rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
  

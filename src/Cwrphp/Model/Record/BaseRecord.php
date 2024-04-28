@@ -11,6 +11,7 @@ use \Cwrphp\Data\DataElement as DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\System\Textadapter;
 
@@ -187,6 +188,14 @@ abstract class BaseRecord extends Model
 	public function __getContentFormattedValue($FieldName)
 	{
 		return array_key_exists($FieldName, $this->_data['Content']) ? $this->_data['Content'][$FieldName]->getFormattedValue() : null;
+	}
+	public function __getContentRawValue($FieldName)
+	{
+		return array_key_exists($FieldName, $this->_data['Content']) ? $this->_data['Content'][$FieldName]->getRawValue() : null;
+	}
+	public function __getContentRequiredValue($FieldName)
+	{
+		return array_key_exists($FieldName, $this->_data['Content']) ? $this->_data['Content'][$FieldName]->getRequired() : null;
 	}
 
 

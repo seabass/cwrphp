@@ -12,14 +12,16 @@
 namespace Cwrphp\Data;
 
 use \Cwrphp\Trait\RequiredParameterTrait;
+use \Cwrphp\Trait\FormatParameterTrait;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 use \Cwrphp\Formatter\Formatter;
 use \Cwrphp\LookupProcessor;
 
 class DataElement
 {
-	use RequiredParameterTrait; //Required
-	//use FormatTrait; //Format
+	use RequiredParameterTrait;
+	use FormatParameterTrait;
 
 	public $key;
 
@@ -31,7 +33,6 @@ class DataElement
 	private $Name;
 	private $Start;
 	private $Size;
-	private $Format;
 	private $Description;
 
 	private $LookupTable;
@@ -43,7 +44,9 @@ class DataElement
 		// Defaults
 		$this->Start = 1;
 		$this->Size = 1;
+
 		$this->Format = new FormatData();
+		$this->Required = new RequiredData();
 
 		$this->Description = "";
 		$this->LookupTable = null;
@@ -74,7 +77,7 @@ class DataElement
 			array_key_exists('DefaultValue', $data)
 			&& array_key_exists('Required', $data)
 			&& $data['DefaultValue']
-			&& $data['Required'] == FormatData::REQUIRED_TYPE_MANDATORY
+			&& $data['Required'] == RequiredData::REQUIRED_TYPE_MANDATORY
 		) {
 			$this->setDefaultValue($data['DefaultValue']);
 		}
@@ -106,11 +109,6 @@ class DataElement
 	{
 		$this->Size = (int) $value;
 	}
-	
-	public function setFormat(string $value)
-	{
-		$this->Format->setFormat((string) $value);
-	}
 
 	public function setDescription(string $value)
 	{
@@ -140,7 +138,7 @@ class DataElement
 				formatting based on field type
 		*/
 
-		$this->Value = $this->parseValue((string) $value);
+		$this->Value = $this->parseValue($value);
 	}
 	
 	public function setDynamicValue($DynamicValue)
@@ -152,12 +150,12 @@ class DataElement
 	{
 		// parses value based on current Format
 		$response = null;
-		switch ($this->Format->getFormat()) {
-			case 'A':
+		switch ($this->getFormat()) {
+			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
 				$response = trim((string) $value);
 				break;
 
-			case 'B':
+			case FormatData::FORMAT_TYPE_BOOLEAN:
 				if($value == "Y" || $value === true || intval($value) == 1) {
 					$response = true;
 				} else {
@@ -166,7 +164,7 @@ class DataElement
 				break;
 			
 
-			case 'F':
+			case FormatData::FORMAT_TYPE_FLAG:
 				if($value == "Y" || $value === true || intval($value) == 1) {
 					$response = "Y"; // Yes
 				} elseif($value == "U") {
@@ -177,7 +175,7 @@ class DataElement
 				break;
 			
 
-			case 'D':
+			case FormatData::FORMAT_TYPE_DATE:
 				if($value) {
 					try {
 						//date_create_from_format('Y-m-d', $value);
@@ -187,20 +185,20 @@ class DataElement
 				}
 				break;
 			
-			case 'N':
+			case FormatData::FORMAT_TYPE_NUMERIC:
 				if($value) {
 					$response = (int) $value;
 				}
 				break;
 
-			case 'T':
+			case FormatData::FORMAT_TYPE_TIME:
 				if($value) {
 					$Time_in_sections = (int) $value;
 					$response = $Time_in_sections;
 				}
 				break;
 
-			case 'L':
+			case FormatData::FORMAT_TYPE_LOOKUP:
 				if($value) {
 					if($this->LookupTable && $this->LookupTable instanceof \Cwrphp\LookupProcessor)
 					{
@@ -248,9 +246,6 @@ class DataElement
 	public function getSize() {
 		return (int) $this->Size;
 	}
-	public function getFormat() {
-		return $this->Format->getFormat();
-	}
 	public function getDescription() {
 		return (string) $this->Description;
 	}
@@ -274,32 +269,32 @@ class DataElement
 
 		// parses value based on current Format
 		$response = null;
-		switch ($this->Format->getFormat()) {
-			case 'A':
+		switch ($this->getFormat()) {
+			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
 				$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
 				break;
 
-			case 'B':
+			case FormatData::FORMAT_TYPE_BOOLEAN:
 				$response = (new Formatter($value))->standardFormat_B()->getValue();
 				break;
 
-			case 'F':
+			case FormatData::FORMAT_TYPE_FLAG:
 				$response = (new Formatter($value))->standardFormat_F()->getValue();
 				break;
 			
-			case 'D':
+			case FormatData::FORMAT_TYPE_DATE:
 				$response = (new Formatter($value))->standardFormat_D()->getValue();
 				break;
 			
-			case 'N':
+			case FormatData::FORMAT_TYPE_NUMERIC:
 				$response = (new Formatter($value))->standardFormat_N($this->getSize())->getValue();
 				break;
 
-			case 'T':
+			case FormatData::FORMAT_TYPE_TIME:
 				$response = (new Formatter($value))->standardFormat_T()->getValue();
 				break;
 
-			case 'L':
+			case FormatData::FORMAT_TYPE_LOOKUP:
 				$response = $value;
 				// Formatting not neccesary; standardized/formatted on set
 				//$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();

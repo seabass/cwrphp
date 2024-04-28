@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -52,7 +53,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
@@ -61,7 +62,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 29,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The last name of this writer. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name. This field is required for record type SWR and optional for record type OWR.",
 		]);
 		$this->_addContentDataElement('WriterFirstName', [
@@ -69,7 +70,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 74,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The first name of this writer along with all qualifying and middle names.",
 		]);
 
@@ -78,7 +79,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 104,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Indicates if the name of this writer is unknown. Note that this field must be left blank for SWR records. For OWR records, this field must be set to “Y” if the Writer Last Name is blank.",
 		]);
 
@@ -88,7 +89,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 105,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Code defining the role the writer played in the composition of the work. These values reside in the Writer Designation Table. This field is required for record type SWR and optional for record type OWR.",
 			"LookupTable"	=> "WriterDesignationCode",
 		]);
@@ -98,7 +99,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 107,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The number used to identify this writer for domestic tax reporting.",
 		]);
 
@@ -107,7 +108,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 116,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The IPI Name # assigned to this writer.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -118,7 +119,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 127,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Performing Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 		]);
@@ -128,7 +129,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 130,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the writer’s ownership of the performance rights to the work. Within an individual SWR record, this value can range from 0 to 100.0. Note that writers both own and collect the performing right interest.",
 		]);
 
@@ -137,7 +138,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 135,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -148,7 +149,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 138,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the writer’s ownership of the mechanical rights to the work. Within an individual SPU record, this value can range from 0 to 100.0.",
 		]);
 
@@ -157,7 +158,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 143,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
@@ -168,7 +169,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 146,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the writer’s ownership of the synchronization rights to the work. Within an individual SPU record, this value can range from 0 to 100.0.",
 		]);
 
@@ -178,7 +179,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 151,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates writer involved in the claim. Note that this flag only applies to societies that recognize reversionary rights (for example, SOCAN).",
 		]);
 
@@ -187,7 +188,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 152,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether the submitter has refused to give authority for the first recording. Note that this field is mandatory for registrations with the UK societies.",
 		]);
 
@@ -197,7 +198,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 153,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether or not this work was written for hire.",
 		]);
 
@@ -207,7 +208,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 154,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with a blank",
 			"Value"			=> " ",
 		]);

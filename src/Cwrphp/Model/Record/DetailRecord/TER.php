@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -34,7 +35,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->TransactionGroup = $TransactionGroup;
 		$this->AGR = $AGR;
 
-		$this->IPARecords =  = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->IPARecords =  new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -45,7 +46,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "This is a marker which shows whether the territory specified in this record is part of the territorial scope of the agreement or not. Possible entries are I (= territory included) and E (= territory excluded). TIS Numeric",
 			//"DefaultValue"	=> "",
 			"LookupTable"	=> "InclusionExclusionIndicator",
@@ -56,7 +57,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 21,
 			"Size"			=> 4,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Numeric identifier of a territory according to the new CISAC Territory Standard.",
 			//"DefaultValue"	=> "NWR",
 			"LookupTable"	=> "Tis",

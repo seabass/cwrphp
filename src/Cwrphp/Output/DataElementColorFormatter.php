@@ -14,6 +14,7 @@ namespace Cwrphp\Output;
 use \Cwrphp\Root;
 
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use Codedungeon\PHPCliColors\Color;
 

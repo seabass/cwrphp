@@ -11,7 +11,7 @@
 
 namespace Cwrphp\Trait;
 
-use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 trait RequiredParameterTrait
 {
@@ -23,25 +23,36 @@ trait RequiredParameterTrait
 
 
 	public $Required;
-	public function setRequired(string $value = '')
+	public function setRequired(mixed $value = '')
 	{
-		// TODO: catch bad data
+		// Catch bools
+		if(is_bool($value) && $value === true) {
+			$this->Required = RequiredData::REQUIRED_TYPE_MANDATORY;
+			return;
+		}
+		elseif(is_bool($value) && $value === false) {
+			$this->Required = RequiredData::REQUIRED_TYPE_OPTIONAL;
+			return;
+		}
+		else {
 
-		switch (strtoupper((string) $value)) {
-			case true:
-			case 1:
-			case FormatData::REQUIRED_TYPE_MANDATORY:
-				$this->Required = FormatData::REQUIRED_TYPE_MANDATORY;
-				break;
+			switch ($value) {
+				case RequiredData::REQUIRED_TYPE_MANDATORY:
+					$this->Required = RequiredData::REQUIRED_TYPE_MANDATORY;
+					break;
 
-			case FormatData::REQUIRED_TYPE_CONDITIONAL:
-				$this->Required = FormatData::REQUIRED_TYPE_CONDITIONAL;
-				break;
-			
-			// false, 0, defaults
-			default:
-				$this->Required = FormatData::REQUIRED_TYPE_OPTIONAL;
-				break;
+				case RequiredData::REQUIRED_TYPE_CONDITIONAL:
+					$this->Required = RequiredData::REQUIRED_TYPE_CONDITIONAL;
+					break;
+				
+				case RequiredData::REQUIRED_TYPE_OPTIONAL:
+					$this->Required = RequiredData::REQUIRED_TYPE_OPTIONAL;
+					break;
+
+				default:
+					die('bad Required');
+					break;
+			}
 		}
 	}
 

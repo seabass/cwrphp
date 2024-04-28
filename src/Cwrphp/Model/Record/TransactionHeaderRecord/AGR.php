@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -42,7 +43,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 20,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the agreement number unique to the submitter under which this publisher has acquired the rights to this work.",
 		]);
 		$this->_addContentDataElement('InternationalStandardAgreementCode', [
@@ -50,7 +51,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 34,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The ISAC that has been assigned to the agreement under which this publisher share is to be administered.",
 		]);
 		$this->_addContentDataElement('AgreementType', [
@@ -58,7 +59,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 48,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Code defining the category of agreement. The values reside in the Agreement Type Table.",
 			"LookupTable"	=> "AgreementType",
 		]);
@@ -67,7 +68,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 50,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date on which the transfer of rights to the acquiring party becomes effective. This field is mandatory.",
 		]);
 		$this->_addContentDataElement('AgreementDateEnd', [
@@ -75,7 +76,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 58,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The date on which the transfer of rights to the acquiring party ceases except for the agreed provisions concerning entitlements such as a collection.",
 		]);
 		$this->_addContentDataElement('RetentionDateEnd', [
@@ -83,7 +84,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 66,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The end date of the retention period. This date supersedes the function of the Agreement End Date when a retention period is part of the agreement. The Retention End Date must be equal to or later than the Agreement End Date.",
 		]);
 
@@ -94,7 +95,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			//"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC, // bad documentation
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates whether or not the acquiring party is entitled to collect monies that were accrued before the Agreement Start Date of this agreement but not yet distributed by the societies. Possible values are: <N>one, or <A>ll, or <D>ate (the latter indicating a date is entered in Prior Royalty Start Date).",
 			"LookupTable"	=> "PriorRoyaltyStatus",
 		]);
@@ -103,7 +104,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 75,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Date before the Agreement Start Date of this agreement from which royalties are accrued to which the acquiring party is entitled to collect monies not yet distributed by societies. This date must be entered if and only if the Prior Royalty Status is 'D'ate.",
 		]);
 		$this->_addContentDataElement('PostTermCollectionStatus', [
@@ -112,7 +113,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Size"			=> 1,
 			//"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC, // bad documentation
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the work by the publisher submitting or receiving the file. This number must be unique for the publisher.",
 			"LookupTable"	=> "PostTermCollectionStatus",
 		]);
@@ -121,7 +122,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 84,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The date until which the acquiring party is entitled to collect monies that were accrued before the Retention End Date (if it exists), or else the Agreement End Date but not yet distributed by the societies. This date must be after the Retention End Date (if it exists), or else the Agreement End Date. This date must be entered if and only if the Post-term Collection Status is 'D'ate.",
 		]);
 		$this->_addContentDataElement('DateOfSignatureOfAgreement', [
@@ -129,7 +130,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 92,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The date when the written form of the agreement (the contract) was signed.",
 		]);
 		$this->_addContentDataElement('NumberOfWorks', [
@@ -137,7 +138,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 100,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number of works registered subject to this agreement specific to this file.",
 		]);
 		$this->_addContentDataElement('SalesAndManufactureClause', [
@@ -145,7 +146,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 105,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Original copyright date of the work.",
 			"LookupTable"	=> "FilesManufactureClause",
 		]);
@@ -154,7 +155,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 115,
 			"Size"			=> 12,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright number of the work.",
 		]);
 		$this->_addContentDataElement('SharesChange', [
@@ -162,7 +163,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 106,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If the shares for the writer interest can change as a result of sub-publication or similar reason, set this field to “Y”. Default is “N”.",
 		]);
 		$this->_addContentDataElement('Advance Given', [
@@ -170,7 +171,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 107,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If there is an advance paid for this agreement, set this field to “Y”. Default is “N”.",
 		]);
 		$this->_addContentDataElement('SocietyAssignedAgreementNumber', [
@@ -178,7 +179,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Start"			=> 108,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The agreement number assigned by the society of the sub-publisher. This is generally not known when the AGR is submitted but can be supplied by the societies in the ACK transaction.",
 		]);
 

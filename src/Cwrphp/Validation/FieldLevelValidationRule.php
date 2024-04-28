@@ -14,6 +14,7 @@ namespace Cwrphp\Validation;
 use Cwr;
 use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use Respect\Validation\Validator as Validator;
 use Respect\Validation\Rules;
@@ -68,11 +69,11 @@ class FieldLevelValidationRule
 	 * DATA ACCESSOR
 	 * ==============================================
 	 */
-	private function getValue()
+	public function getFormattedValue()
 	{
-		// We pull data from the provided model constructor -> Data -> Content -> Field -> formatted value
+		// We pull data from the provided model constructor -> Data -> Content -> Field -> Formatted value
 		try{
-			return $this->Record->_data['Content']->__getContentFormattedValue();
+			return $this->Record->__getContentFormattedValue($this->FieldName);
 		} catch (Exception $e) {
 
 		}
@@ -87,20 +88,35 @@ class FieldLevelValidationRule
 
 	public function validate()
 	{
-		return $this->Rules->validate($this->getValue());
+		// IMPORTANT: FieldLevalValidation uses the internally stored value, not the formatted field
 
-		// TODO: error if field is required, warning if optional
+		$FormattedValue = $this->getFormattedValue();
 
-		/*
-		try {
-			$this->Rules->assert($this->getValue());
-		} catch(NestedValidationException $exception) {
-			return $this->Description;
-				$exception->getMessages([
-					'alnum' => '{{name}} must contain only letters and digits',
-				])
+		// We run validation for provided Rules
+		$Value_Validation_result = $this->Rules->validate($FormattedValue);
+
+		// If the field is required, we ensure it's non-zero
+		$Required_validation_result = true;
+		if($this->Record->__getContentRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY)
+		{
+			// Required, cannot be blank.
+			// Chain rules together
+			return (new Rules\AllOf(
+				$this->Rules,
+				new Rules\notBlank(),
+				//new Rules\notOptional(),
+			))->validate($FormattedValue);
+		} else {
+
+			// If there's a value, validate it.
+			// If it's blank, return true
+			return (new Rules\AnyOf(
+				$this->Rules,
+				new Rules\Equals(""),
+				//new Rules\notOptional(),
+			))->validate($FormattedValue);
 		}
-		*/
+
 
 	}
 
@@ -111,23 +127,23 @@ class FieldLevelValidationRule
 	 * SETTERS
 	 * ==============================================
 	 */
-	private function setRuleNumber($value)
+	public function setRuleNumber($value)
 	{
 		$this->RuleNumber = $value;
 	}
-	private function setFieldName($value)
+	public function setFieldName($value)
 	{
 		$this->FieldName = $value;
 	}
-	private function setRules($value)
+	public function setRules($value)
 	{
 		$this->Rules = $value;
 	}
-	private function setErrorLevel($value)
+	public function setErrorLevel($value)
 	{
 		$this->ErrorLevel = $value;
 	}
-	private function setDescription($value)
+	public function setDescription($value)
 	{
 		$this->Description = $value;
 	}
@@ -139,23 +155,27 @@ class FieldLevelValidationRule
 	 * GETTERS
 	 * ==============================================
 	 */
-	private function getRuleNumber()
+	public function getRecord()
+	{
+		return $this->Record;
+	}
+	public function getRuleNumber()
 	{
 		return $this->RuleNumber;
 	}
-	private function getFieldName()
+	public function getFieldName()
 	{
 		return $this->FieldName;
 	}
-	private function getRules()
+	public function getRules()
 	{
 		return $this->Rules;
 	}
-	private function getErrorLevel()
+	public function getErrorLevel()
 	{
 		return $this->ErrorLevel;
 	}
-	private function getDescription()
+	public function getDescription()
 	{
 		return $this->Description;
 	}

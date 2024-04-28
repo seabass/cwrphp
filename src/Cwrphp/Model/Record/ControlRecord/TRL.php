@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Record\ControlRecord;
 use \Cwrphp\Model;
 use \Cwrphp\Data\DataElement;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -30,7 +31,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 1,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "TRL = Transmission Trailer",
 			"Value"			=> "TRL",
 			"LookupTable"	=> "RecordType",
@@ -40,7 +41,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 4,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of groups included within this file.",
 			"DynamicValue"	=> function()
 			{
@@ -52,7 +53,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 9,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
 			"DynamicValue"	=> function()
 			{
@@ -64,7 +65,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Start"			=> 17,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
 			"DynamicValue"	=> function()
 			{

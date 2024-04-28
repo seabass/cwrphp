@@ -79,43 +79,4 @@ class FormatData
 	 * The valid entries for these fields come from a list in the field description or a table. Note that the values for these tables are to be found in the Lookup Table document.
 	 */
 	const FORMAT_TYPE_LOOKUP = "L";
-
-
-	/**
-	 * M: Mandatory, meaning this field must be filled out. If it is not filled out, this record will be rejected and, depending on the record type, the entire transaction may be rejected. Note that not all record types are mandatory; however, there are mandatory fields within optional records.
-	 */
-	const REQUIRED_TYPE_MANDATORY = "M";
-
-	/**
-	 * C: Conditional, meaning this field may be Mandatory depending on other conditions that exist in either the current record or the transaction. If the condition results in a mandatory field and this field is not present, this record will be rejected and, depending on the record type, the entire transaction may be rejected.
-	 */
-	const REQUIRED_TYPE_CONDITIONAL = "C";
-
-	/**
-	 * O: Optional, meaning this field may or may not be entered.
-	 */
-	const REQUIRED_TYPE_OPTIONAL = "O";
-
-
-
-	public $Format;
-	public function setFormat(string $value = '')
-	{
-		$value = strtoupper(trim((string) $value));
-		if(!$value) {
-			// Catch Exception
-			return false;
-		}
-
-		$formats = ['A', 'B', 'F', 'D', 'N', 'T', 'L'];
-		if(in_array($value, $formats)) {
-			$this->Format = $value;
-		}
-	}
-
-
-	public function getFormat()
-	{
-		return $this->Format;
-	}
 }

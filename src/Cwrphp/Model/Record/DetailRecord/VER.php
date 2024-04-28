@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -46,7 +47,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Original title of the work from which this version was derived.",
 		]);
 		$this->_addContentDataElement('ISWCofOriginalWork', [
@@ -54,7 +55,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 80,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The International Standard Work Code assigned to the work from which this version has been derived.",
 		]);
 		$this->_addContentDataElement('LanguageCode', [
@@ -62,7 +63,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 91,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The code defining the language in which the entire was originally written. These values reside in the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);
@@ -71,7 +72,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 93,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Last name of the original writer/composer of the work from which this version has been derived. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
 		$this->_addContentDataElement('Writer1FirstName', [
@@ -79,7 +80,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 138,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the original writer/composer of the work from which this version has been derived.",
 		]);
 		$this->_addContentDataElement('Source', [
@@ -87,7 +88,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 168,
 			"Size"			=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "A description of the source from which the work was obtained.",
 		]);
 		$this->_addContentDataElement('Writer1IPINameNumber', [
@@ -95,7 +96,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 228,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the first writer of the original work.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -104,7 +105,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 239,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
@@ -113,7 +114,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 252,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Last name of the second writer of the original work. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
 		$this->_addContentDataElement('Writer2FirstName', [
@@ -121,7 +122,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 297,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the second writer of the original work.",
 		]);
 		$this->_addContentDataElement('Writer2IPINameNumber', [
@@ -129,7 +130,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 327,
 			"Size"			=> 11,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the second writer of this original work.",
 			"LookupTable"	=> "WriterIpi",
 		]);
@@ -138,7 +139,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 140,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
@@ -147,7 +148,7 @@ class VER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 351,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Number assigned to the original work by the party submitting the file. This number must be unique for the submitter.",
 		]);
 

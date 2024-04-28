@@ -10,6 +10,7 @@ use \Cwrphp\Data\DataElement;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\IswcFormatter;
 use \Cwrphp\Data\FormatData;
+use \Cwrphp\Data\RequiredData;
 
 use \Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
@@ -40,7 +41,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 20,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
 		]);
 
@@ -49,7 +50,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 29,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The last name of this writer. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name. This field is required for record type SWR and optional for record type OWR.",
 		]);
 		$this->_addContentDataElement('WriterFirstName', [
@@ -57,7 +58,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 189,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The first name of this writer.",
 		]);
 
@@ -66,7 +67,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 349,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> FormatData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The Language code of the name – must be a valid code from the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);

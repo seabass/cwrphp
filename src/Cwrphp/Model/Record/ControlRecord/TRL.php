@@ -114,25 +114,45 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	public function setFieldLevelValidationRules()
 	{
 
-		
 
 		/**
 		  * 1. Group Count must be equal to the number of groups within the entire file. (ER)
 		  */
-		$ValidationRules_list['HDR_1'] = new Rules\Key('RecordType', new Rules\AllOf(
-			new Rules\Equals('HDR'),
-		));
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "GroupCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Group Count must be equal to the number of groups within the entire file. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countGroups()),
+			),
+		]);
 
 
 
 		/**
 		  * 2. Transaction count must be equal to the number of transactions within the entire file. (ER)
 		  */
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "TransactionCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Transaction count must be equal to the number of transactions within the entire file. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countTransactions()),
+			),
+		]);
 
 
 		/**
 		  * 3. Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)
 		  */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "RecordCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countRecords()),
+			),
+		]);
 
 
 	}	

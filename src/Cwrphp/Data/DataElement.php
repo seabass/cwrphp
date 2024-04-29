@@ -182,7 +182,7 @@ class DataElement
 						// Dates are communicated as Y-m-d
 
 						// If it's already a DateTime, great
-						if(is_a($this->value, 'DateTime'))
+						if(is_a($value, 'DateTime'))
 						{
 							$response = $value;
 						} else {

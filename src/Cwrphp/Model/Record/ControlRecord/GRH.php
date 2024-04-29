@@ -234,24 +234,4 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 	
 
-	/**
-	 * Indicates if the sender of the file is a society or a publisher. Values are 
-	 * 		PB = Publisher
-	 * 		SO = Society
-	 * 		AA = Administrative Agency
-	 * 		WR = Writer
-	 * 
-	 * If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.
-	 */
-	protected function __getTransactionTypes() {
-		return [
-			"AGR",
-			"NWR",
-			"REV",
-			"ISW",
-			"EXC",
-			"ACK",
-		];
-	}
-
 }

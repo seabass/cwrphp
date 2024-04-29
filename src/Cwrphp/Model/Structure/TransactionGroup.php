@@ -33,8 +33,8 @@ final class TransactionGroup extends BaseStructure
 		$this->_data['Content']['DetailRecords'] = new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
-			'Transaction',
-			'DetailRecords',
+			[Model::MODEL_TYPE_RECORD, 		'Transaction'],
+			[Model::MODEL_TYPE_COLLECTION, 	'DetailRecords'],
 		];
 
 		return $this;

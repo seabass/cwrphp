@@ -28,6 +28,7 @@ abstract class Model extends Root
 	const MODEL_TYPE_STRUCTURE = "STRUCTURE";
 	const MODEL_TYPE_COLLECTION = "COLLECTION";
 	const MODEL_TYPE_RECORD = "RECORD";
+	const MODEL_TYPE_FIELD = "FIELD";
 
 	public function __construct()
 	{

@@ -64,18 +64,50 @@ class DataElementColorFormatter
 		// Money is green. Work Percentages are highlighted
 		// Interested parties are BG green
 
-		if(in_array($DataElement->key, ['PROwnershipShare', 'MROwnershipShare', 'SROwnershipShare', 'PRCollectionShare', 'MRCollectionShare', 'SRCollectionShare'])){
+		if(in_array($DataElement->key, [
+			'PROwnershipShare',
+			'MROwnershipShare',
+			'SROwnershipShare',
+			'PRCollectionShare',
+			'MRCollectionShare',
+			'SRCollectionShare',
+			'PRShare',
+			'MRShare',
+			'SRShare',
+		])){
 			return Color::bg_green(true);
 		}
 
+
 		// Publishers, Societies, Entities are green
-		if(in_array($DataElement->key, ['InterestedPartyNumber', 'SenderID'])){
+		if(in_array($DataElement->key, [
+			//'InterestedPartyNumber',
+
+			'SenderID',
+			'InterestedPartyIPINameNumber',
+			'InterestedPartyIPIBaseNumber',
+
+			'SocietyNumber',
+			'PRAffiliationSociety',
+			'MRAffiliationSociety',
+			'SRAffiliationSociety',
+		])){
 			return Color::bold_green(true);
 		}
-		if(in_array($DataElement->key, ['PublisherName', 'SenderName'])){
+		if(in_array($DataElement->key, [
+			'PublisherName',
+			'SenderName',
+			'InterestedPartyLastName',
+			'InterestedPartyFirstName',
+		])){
 			return Color::green();
 		}
-		if(in_array($DataElement->key, ['WriterFirstName', 'WriterLastName'])){
+
+
+		if(in_array($DataElement->key, [
+			'WriterFirstName',
+			'WriterLastName',
+		])){
 			return Color::green();
 		}
 		if(in_array($DataElement->key, ['SenderType'])){

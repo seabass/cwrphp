@@ -52,7 +52,76 @@ $Transmission
 
 
 /**
- * Create a new TransmissionGroup
+ * Create an Agreement
+ */
+$AGR_Group = $Transmission->createGroup("AGR");
+$AGR_TransactionGroup = $AGR_Group->createTransactionGroup();
+
+$AGR = $AGR_TransactionGroup->getTransaction();
+$AGR
+	->setSubmitterAgreementNumber(1525)
+	->setInternationalStandardAgreementCode()
+	->setAgreementType("OS")
+	->setAgreementDateStart("2015-09-15")
+	->setAgreementDateEnd()
+	->setRetentionDateEnd()
+	->setPriorRoyaltyStatus("A")
+	->setPriorRoyaltyStartDate()
+	->setPostTermCollectionStatus("O")
+	->setPostTermCollectionEndDate()
+	->setDateOfSignatureOfAgreement()
+	->setNumberOfWorks(101)
+	->setSalesAndManufactureClause()
+	->setCopyrightNumber("SR0000784995")
+	->setSharesChange()
+	->setAdvanceGiven()
+	->setSocietyAssignedAgreementNumber()
+	;
+
+
+
+$TER_1 = $AGR->createTERRecord();
+$TER_1
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(2136)
+	;
+
+$IPA_1 = $TER_1->createIPARecord();
+$IPA_1
+	->setAgreementRoleCode("AS")
+	->setInterestedPartyIPINameNumber(858132718)
+	->setInterestedPartyIPIBaseNumber()
+	->setInterestedPartyNumber(323)
+	->setInterestedPartyLastName('FOX')
+	->setInterestedPartyFirstName("TOBY")
+	->setPRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'ASCAP'))
+	->setPRShare(100)
+	->setMRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'HFA'))
+	->setMRShare(100)
+	->setSRAffiliationSociety()
+	->setSRShare()
+	;
+
+$IPA_2 = $TER_1->createIPARecord();
+$IPA_2
+	->setAgreementRoleCode("AC")
+	->setInterestedPartyIPINameNumber(817344242)
+	->setInterestedPartyIPIBaseNumber()
+	->setInterestedPartyNumber(540)
+	->setInterestedPartyLastName('FOX')
+	->setInterestedPartyFirstName("TOBY")
+	->setPRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'ASCAP'))
+	->setPRShare(100)
+	->setMRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'HFA'))
+	->setMRShare(100)
+	->setSRAffiliationSociety()
+	->setSRShare()
+	;
+
+
+
+/**
+ * Create a New Work
  */
 $Group = $Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
@@ -442,6 +511,13 @@ echo ''	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toString();
 echo ''
 	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toColorString()
 	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
+
+	. $AGR->toColorString()
+		. $TER_1->toColorString()
+			. $IPA_1->toColorString()
+			. $IPA_2->toColorString()
+
+	/*
 	. $NWR->toColorString()
 		. $SPU_1->toColorString()
 			. $NPN_1->toColorString()
@@ -465,12 +541,15 @@ echo ''
 		. $ARI_1->toColorString()
 		. $ARI_2->toColorString()
 		. $XRF_1->toColorString()
+	*/
 	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
 	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
 	;
 //exit;
 
 
+
+exit;
 
 // Validation testing
 
@@ -494,16 +573,6 @@ foreach($ValidationRules as $ValidationRule)
 
 
 
-exit;
-
-$TER_1 = $TransactionGroup->createDetailRecord('TER');
-$TER_1
-	->setInclusionExclusionIndicator("I")
-	->setTISNumericCode(840)
-	;
-
-var_dump($NWR->getValues());
-echo $NWR->toString();
 exit;
 
 /*

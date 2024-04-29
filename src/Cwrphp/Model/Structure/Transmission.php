@@ -63,9 +63,9 @@ final class Transmission extends BaseStructure
 		$this->_data['Content']['Groups'] = new Collection();
 
 		$this->Exportables = [
-			['Record',		'HDR_TransmissionHeader'],
-			['Collection',	'Groups'],
-			['Record',		'TRL_TransmissionTrailer'],
+			[Model::MODEL_TYPE_RECORD,		'HDR_TransmissionHeader'],
+			[Model::MODEL_TYPE_COLLECTION,	'Groups'],
+			[Model::MODEL_TYPE_RECORD,		'TRL_TransmissionTrailer'],
 		];
 	}
 	

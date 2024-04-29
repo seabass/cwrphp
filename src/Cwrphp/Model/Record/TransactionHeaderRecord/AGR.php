@@ -166,7 +166,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If the shares for the writer interest can change as a result of sub-publication or similar reason, set this field to “Y”. Default is “N”.",
 		]);
-		$this->_addContentDataElement('Advance Given', [
+		$this->_addContentDataElement('AdvanceGiven', [
 			"Name"			=> "Advance Given",
 			"Start"			=> 107,
 			"Size"			=> 1,
@@ -288,9 +288,9 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->_data['Content']['SharesChange']->setValue($value);
 		return $this;
 	}
-	public function setAdvance($value = null)
+	public function setAdvanceGiven($value = null)
 	{
-		$this->_data['Content']['Advance']->setValue($value);
+		$this->_data['Content']['AdvanceGiven']->setValue($value);
 		return $this;
 	}
 	public function setSocietyAssignedAgreementNumber($value = null)
@@ -366,9 +366,9 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	{
 		return $this->_data['Content']['SharesChange']->getRawValue();
 	}
-	public function getAdvance()
+	public function getAdvanceGiven()
 	{
-		return $this->_data['Content']['Advance']->getRawValue();
+		return $this->_data['Content']['AdvanceGiven']->getRawValue();
 	}
 	public function getSocietyAssignedAgreementNumber()
 	{

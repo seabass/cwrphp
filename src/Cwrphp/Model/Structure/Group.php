@@ -29,9 +29,9 @@ class Group extends BaseStructure
 		$this->_data['Content']['TransactionGroups'] = new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		$this->Exportables = [
-			['Record',		'GRH_GroupHeader'],
-			['Collection',	'TransactionGroups'],
-			['Record',		'GRT_GroupTrailer'],
+			[Model::MODEL_TYPE_RECORD, 		'GRH_GroupHeader'],
+			[Model::MODEL_TYPE_COLLECTION, 	'TransactionGroups'],
+			[Model::MODEL_TYPE_RECORD, 		'GRT_GroupTrailer'],
 		];
 
 		return $this;

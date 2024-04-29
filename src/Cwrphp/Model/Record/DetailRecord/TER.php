@@ -22,20 +22,27 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;
-	private $AGR;
+	private $parent;
 
 	private $IPARecords;
+	private $TERRecords;
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\AGR $AGR,
+		mixed $parent,
+		/*
+		\Cwrphp\Model\Record\DetailRecord\AGR
+		\Cwrphp\Model\Record\DetailRecord\TER
+		*/
+
 	) {
 		parent::__construct('TER');
 
 		$this->TransactionGroup = $TransactionGroup;
-		$this->AGR = $AGR;
+		$this->parent = $parent;
 
 		$this->IPARecords =  new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->TERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -48,7 +55,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "This is a marker which shows whether the territory specified in this record is part of the territorial scope of the agreement or not. Possible entries are I (= territory included) and E (= territory excluded). TIS Numeric",
-			//"DefaultValue"	=> "",
+			"DefaultValue"	=> "I",
 			"LookupTable"	=> "InclusionExclusionIndicator",
 		]);
 
@@ -59,7 +66,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Numeric identifier of a territory according to the new CISAC Territory Standard.",
-			//"DefaultValue"	=> "NWR",
+			"DefaultValue"	=> "2136", // World
 			"LookupTable"	=> "Tis",
 		]);
 
@@ -84,6 +91,19 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		return $IPA;
 	}
 
+
+	public function countTERRecords()
+	{
+		return sizeof($this->TERRecords);
+	}
+	public function createTERRecord()
+	{
+		$TER = $this->TransactionGroup->createDetailRecord('TER', $this);
+		$TER->setTransactionSequenceNumber($this->countTERRecords() + 1);
+
+		$this->TERRecords[] = $TER;
+		return $TER;
+	}
 
 	/**
 	 * ==============================================

@@ -54,7 +54,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "PublisherIpi",
 		]);
 
-		$this->_addContentDataElement('IPIBaseNumber', [
+		$this->_addContentDataElement('InterestedPartyIPIBaseNumber', [
 			"Name"			=> "IPI Base Number",
 			"Start"			=> 33,
 			"Size"			=> 13,
@@ -168,9 +168,9 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->_data['Content']['InterestedPartyIPINameNumber']->setValue($value);
 		return $this;
 	}
-	public function setIPIBaseNumber($value = null)
+	public function setInterestedPartyIPIBaseNumber($value = null)
 	{
-		$this->_data['Content']['IPIBaseNumber']->setValue($value);
+		$this->_data['Content']['InterestedPartyIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
@@ -234,9 +234,9 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['Content']['InterestedPartyIPINameNumber']->getRawValue();
 	}
-	public function getIPIBaseNumber($value = null)
+	public function getInterestedPartyIPIBaseNumber($value = null)
 	{
-		return $this->_data['Content']['IPIBaseNumber']->getRawValue();
+		return $this->_data['Content']['InterestedPartyIPIBaseNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber($value = null)
 	{

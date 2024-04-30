@@ -23,10 +23,6 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
-	private $NWNRecord;
-	private $SWTRecords;
-	private $OWTRecords;
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
@@ -41,7 +37,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('OrganisationCode', [
+		$this->_addField('OrganisationCode', [
 			"Name"			=> "OrganisationCode",
 			"Start"			=> 20,
 			"Size"			=> 3,
@@ -49,7 +45,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the Organisation (e.g. Society, publisher, DSP etc...) which generated the Work Code. These values reside in the Transmitter Code Table, or can be “ISW” for ISWC or “ISR” for ISRC. Note: Do not use “000”or “099”.",
 		]);
-		$this->_addContentDataElement('Identifier', [
+		$this->_addField('Identifier', [
 			"Name"			=> "Identifier",
 			"Start"			=> 23,
 			"Size"			=> 14,
@@ -59,7 +55,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "IdentifierType",
 		]);
 
-		$this->_addContentDataElement('IdentifierType', [
+		$this->_addField('IdentifierType', [
 			"Name"			=> "Identifier Type",
 			"Start"			=> 37,
 			"Size"			=> 1,
@@ -69,7 +65,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "IdentifierType",
 		]);
 
-		$this->_addContentDataElement('Validity', [
+		$this->_addField('Validity', [
 			"Name"			=> "Validity",
 			"Start"			=> 38,
 			"Size"			=> 1,
@@ -91,22 +87,22 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setOrganisationCode($value = null)
 	{
-		$this->_data['Content']['OrganisationCode']->setValue($value);
+		$this->_data['Fields']['OrganisationCode']->setValue($value);
 		return $this;
 	}
 	public function setIdentifier($value = null)
 	{
-		$this->_data['Content']['Identifier']->setValue($value);
+		$this->_data['Fields']['Identifier']->setValue($value);
 		return $this;
 	}
 	public function setIdentifierType($value = null)
 	{
-		$this->_data['Content']['IdentifierType']->setValue($value);
+		$this->_data['Fields']['IdentifierType']->setValue($value);
 		return $this;
 	}
 	public function setValidity($value = null)
 	{
-		$this->_data['Content']['Validity']->setValue($value);
+		$this->_data['Fields']['Validity']->setValue($value);
 		return $this;
 	}
 
@@ -118,19 +114,19 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getOrganisationCode($value = null)
 	{
-		return $this->_data['Content']['OrganisationCode']->getRawValue();
+		return $this->_data['Fields']['OrganisationCode']->getRawValue();
 	}
 	public function getIdentifier($value = null)
 	{
-		return $this->_data['Content']['Identifier']->getRawValue();
+		return $this->_data['Fields']['Identifier']->getRawValue();
 	}
 	public function getIdentifierType($value = null)
 	{
-		return $this->_data['Content']['IdentifierType']->getRawValue();
+		return $this->_data['Fields']['IdentifierType']->getRawValue();
 	}
 	public function getValidity($value = null)
 	{
-		return $this->_data['Content']['Validity']->getRawValue();
+		return $this->_data['Fields']['Validity']->getRawValue();
 	}
 
 

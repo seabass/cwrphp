@@ -22,11 +22,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	use PrefixHeader;
 	private $TransactionGroup;
 	private $SOURCE_RECORD;
-
-	private $NWNRecord;
-	private $SWTRecords;
-	private $OWTRecords;
-
+	
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
@@ -41,7 +37,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('WriterLastName', [
+		$this->_addField('WriterLastName', [
 			"Name"			=> "Writer Last Name",
 			"Start"			=> 29,
 			"Size"			=> 160,
@@ -49,7 +45,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The last or single name of this writer.",
 		]);
-		$this->_addContentDataElement('WriterFirstName', [
+		$this->_addField('WriterFirstName', [
 			"Name"			=> "Writer First Name",
 			"Start"			=> 180,
 			"Size"			=> 160,
@@ -57,7 +53,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The first name of this writer.",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 340,
 			"Size"			=> 2,
@@ -66,7 +62,7 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The Language code of the name – must be a valid code from the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);
-		$this->_addContentDataElement('WriterPosition', [
+		$this->_addField('WriterPosition', [
 			"Name"			=> "Writer Position",
 			"Start"			=> 342,
 			"Size"			=> 1,
@@ -87,22 +83,22 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setWriterLastName($value = null)
 	{
-		$this->_data['Content']['WriterLastName']->setValue($value);
+		$this->_data['Fields']['WriterLastName']->setValue($value);
 		return $this;
 	}
 	public function setWriterFirstName($value = null)
 	{
-		$this->_data['Content']['WriterFirstName']->setValue($value);
+		$this->_data['Fields']['WriterFirstName']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 	public function setWriterPosition($value = null)
 	{
-		$this->_data['Content']['WriterPosition']->setValue($value);
+		$this->_data['Fields']['WriterPosition']->setValue($value);
 		return $this;
 	}
 
@@ -115,19 +111,19 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getWriterLastName($value = null)
 	{
-		return $this->_data['Content']['WriterLastName']->getRawValue();
+		return $this->_data['Fields']['WriterLastName']->getRawValue();
 	}
 	public function getWriterFirstName($value = null)
 	{
-		return $this->_data['Content']['WriterFirstName']->getRawValue();
+		return $this->_data['Fields']['WriterFirstName']->getRawValue();
 	}
 	public function getLanguageCode($value = null)
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 	public function getWriterPosition($value = null)
 	{
-		return $this->_data['Content']['WriterPosition']->getRawValue();
+		return $this->_data['Fields']['WriterPosition']->getRawValue();
 	}
 
 

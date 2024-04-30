@@ -119,7 +119,6 @@ $IPA_2
 	;
 
 
-
 /**
  * Create a New Work
  */
@@ -503,21 +502,21 @@ $XRF_1
 
 
 
-/* plain text
-echo ''	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toString(); // ...
-*/
-
 // cli export
 echo ''
-	. $Transmission->_data['Content']['HDR_TransmissionHeader']->toColorString()
-	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRH_GroupHeader']->toColorString()
+	. $Transmission->toColorString();
+
+exit;
+
+echo ''
+	. $Transmission->_data['Records']['HDR_TransmissionHeader']->toColorString()
+	. $Transmission->_data['Structure']['Groups'][0]->_data['Records']['GRH_GroupHeader']->toColorString()
 
 	. $AGR->toColorString()
 		. $TER_1->toColorString()
 			. $IPA_1->toColorString()
 			. $IPA_2->toColorString()
 
-	/*
 	. $NWR->toColorString()
 		. $SPU_1->toColorString()
 			. $NPN_1->toColorString()
@@ -541,9 +540,9 @@ echo ''
 		. $ARI_1->toColorString()
 		. $ARI_2->toColorString()
 		. $XRF_1->toColorString()
-	*/
-	. $Transmission->_data['Content']['Groups'][0]->_data['Content']['GRT_GroupTrailer']->toColorString()
-	. $Transmission->_data['Content']['TRL_TransmissionTrailer']->toColorString()
+	
+	. $Transmission->_data['Structure']['Groups'][0]->_data['Records']['GRT_GroupTrailer']->toColorString()
+	. $Transmission->_data['Records']['TRL_TransmissionTrailer']->toColorString()
 	;
 //exit;
 

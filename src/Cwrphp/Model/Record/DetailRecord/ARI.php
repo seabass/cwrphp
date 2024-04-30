@@ -23,10 +23,6 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
-	private $NWNRecord;
-	private $SWTRecords;
-	private $OWTRecords;
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
@@ -42,7 +38,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->addPrefixData();
 
 
-		$this->_addContentDataElement('SocietyNumber', [
+		$this->_addField('SocietyNumber', [
 			"Name"			=> "Society #",
 			"Start"			=> 20,
 			"Size"			=> 3,
@@ -52,7 +48,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "SocietyCode",
 			"DefaultValue"	=> 0,
 		]);
-		$this->_addContentDataElement('WorkNumber', [
+		$this->_addField('WorkNumber', [
 			"Name"			=> "Work #",
 			"Start"			=> 23,
 			"Size"			=> 14,
@@ -61,7 +57,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The Society work # that relates to this registration. It may have been found on an unidentified list, or a website etc.",
 		]);
 
-		$this->_addContentDataElement('TypeOfRight', [
+		$this->_addField('TypeOfRight', [
 			"Name"			=> "Type of Right",
 			"Start"			=> 37,
 			"Size"			=> 3,
@@ -70,7 +66,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Indicates that this information relates to performing rights, mechanical rights, sync. rights or all rights (ALL)",
 			"LookupTable"	=> "RightType",
 		]);
-		$this->_addContentDataElement('SubjectCode', [
+		$this->_addField('SubjectCode', [
 			"Name"			=> "Subject Code",
 			"Start"			=> 40,
 			"Size"			=> 2,
@@ -80,7 +76,7 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "SubjectCode",
 		]);
 
-		$this->_addContentDataElement('Note', [
+		$this->_addField('Note', [
 			"Name"			=> "Note",
 			"Start"			=> 42,
 			"Size"			=> 160,
@@ -101,27 +97,27 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setSocietyNumber($value = null)
 	{
-		$this->_data['Content']['SocietyNumber']->setValue($value);
+		$this->_data['Fields']['SocietyNumber']->setValue($value);
 		return $this;
 	}
 	public function setWorkNumber($value = null)
 	{
-		$this->_data['Content']['WorkNumber']->setValue($value);
+		$this->_data['Fields']['WorkNumber']->setValue($value);
 		return $this;
 	}
 	public function setTypeOfRight($value = null)
 	{
-		$this->_data['Content']['TypeOfRight']->setValue($value);
+		$this->_data['Fields']['TypeOfRight']->setValue($value);
 		return $this;
 	}
 	public function setSubjectCode($value = null)
 	{
-		$this->_data['Content']['SubjectCode']->setValue($value);
+		$this->_data['Fields']['SubjectCode']->setValue($value);
 		return $this;
 	}
 	public function setNote($value = null)
 	{
-		$this->_data['Content']['Note']->setValue($value);
+		$this->_data['Fields']['Note']->setValue($value);
 		return $this;
 	}
 
@@ -134,23 +130,23 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getSocietyNumber($value = null)
 	{
-		return $this->_data['Content']['SocietyNumber']->getRawValue();;
+		return $this->_data['Fields']['SocietyNumber']->getRawValue();;
 	}
 	public function getWorkNumber($value = null)
 	{
-		return $this->_data['Content']['WorkNumber']->getRawValue();;
+		return $this->_data['Fields']['WorkNumber']->getRawValue();;
 	}
 	public function getTypeOfRight($value = null)
 	{
-		return $this->_data['Content']['TypeOfRight']->getRawValue();;
+		return $this->_data['Fields']['TypeOfRight']->getRawValue();;
 	}
 	public function getSubjectCode($value = null)
 	{
-		return $this->_data['Content']['SubjectCode']->getRawValue();;
+		return $this->_data['Fields']['SubjectCode']->getRawValue();;
 	}
 	public function getNote($value = null)
 	{
-		return $this->_data['Content']['Note']->getRawValue();;
+		return $this->_data['Fields']['Note']->getRawValue();;
 	}
 
 

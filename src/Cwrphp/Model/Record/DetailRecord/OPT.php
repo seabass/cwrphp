@@ -26,7 +26,8 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\SPU $SPU)
+		\Cwrphp\Model\Record\DetailRecord\SPU $SPU,
+	)
 	{
 		parent::__construct('OPT');
 
@@ -37,7 +38,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 		
-		$this->_addContentDataElement('InterestedPartyNumber', [
+		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 20,
 			"Size"			=> 9,
@@ -45,7 +46,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
-		$this->_addContentDataElement('Constant', [
+		$this->_addField('Constant', [
 			"Name"			=> "Constant",
 			"Start"			=> 29,
 			"Size"			=> 6,
@@ -54,7 +55,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
-		$this->_addContentDataElement('PRCollectionShare', [
+		$this->_addField('PRCollectionShare', [
 			"Name"			=> "PR Collection Share",
 			"Start"			=> 35,
 			"Size"			=> 5,
@@ -64,7 +65,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('MRCollectionShare', [
+		$this->_addField('MRCollectionShare', [
 			"Name"			=> "MR Collection Share",
 			"Start"			=> 40,
 			"Size"			=> 5,
@@ -74,7 +75,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('SRCollectionShare', [
+		$this->_addField('SRCollectionShare', [
 			"Name"			=> "SR Collection Share",
 			"Start"			=> 45,
 			"Size"			=> 5,
@@ -82,7 +83,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the total royalty distributed for Synchronization rights to the work which will be collected by (paid to) the publisher. It can be a range from 0 to 100.00.",
 		]);
-		$this->_addContentDataElement('InclusionExclusionIndicator', [
+		$this->_addField('InclusionExclusionIndicator', [
 			"Name"			=> "Inclusion/Exclusion Indicator",
 			"Start"			=> 50,
 			"Size"			=> 1,
@@ -92,7 +93,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "InclusionExclusionIndicator",
 		]);
 
-		$this->_addContentDataElement('TISNumericCode', [
+		$this->_addField('TISNumericCode', [
 			"Name"			=> "TIS Numeric Code",
 			"Start"			=> 51,
 			"Size"			=> 4,
@@ -102,7 +103,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			//"DefaultValue"	=> "NWR",
 			"LookupTable"	=> "Tis",
 		]);
-		$this->_addContentDataElement('SharesChange', [
+		$this->_addField('SharesChange', [
 			"Name"			=> "Shares change",
 			"Start"			=> 55,
 			"Size"			=> 1,
@@ -110,7 +111,7 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If the shares for the writer interest change as a result of sub-publication in this territory or for a similar reason, set this field to “Y”.",
 		]);
-		$this->_addContentDataElement('SequenceNumber', [
+		$this->_addField('SequenceNumber', [
 			"Name"			=> "Sequence #",
 			"Start"			=> 56,
 			"Size"			=> 3,
@@ -131,42 +132,42 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPRCollectionShare($value = null)
 	{
-		$this->_data['Content']['PRCollectionShare']->setValue($value);
+		$this->_data['Fields']['PRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setMRCollectionShare($value = null)
 	{
-		$this->_data['Content']['MRCollectionShare']->setValue($value);
+		$this->_data['Fields']['MRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setSRCollectionShare($value = null)
 	{
-		$this->_data['Content']['SRCollectionShare']->setValue($value);
+		$this->_data['Fields']['SRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setInclusionExclusionIndicator($value = null)
 	{
-		$this->_data['Content']['InclusionExclusionIndicator']->setValue($value);
+		$this->_data['Fields']['InclusionExclusionIndicator']->setValue($value);
 		return $this;
 	}
 	public function setTISNumericCode($value = null)
 	{
-		$this->_data['Content']['TISNumericCode']->setValue($value);
+		$this->_data['Fields']['TISNumericCode']->setValue($value);
 		return $this;
 	}
 	public function setSharesChange($value = null)
 	{
-		$this->_data['Content']['SharesChange']->setValue($value);
+		$this->_data['Fields']['SharesChange']->setValue($value);
 		return $this;
 	}
 	public function setSequenceNumber($value = null)
 	{
-		$this->_data['Content']['SequenceNumber']->setValue($value);
+		$this->_data['Fields']['SequenceNumber']->setValue($value);
 		return $this;
 	}
 
@@ -180,35 +181,35 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getInterestedPartyNumber()
 	{
-		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPRCollectionShare()
 	{
-		return $this->_data['Content']['PRCollectionShare']->getRawValue();
+		return $this->_data['Fields']['PRCollectionShare']->getRawValue();
 	}
 	public function getMRCollectionShare()
 	{
-		return $this->_data['Content']['MRCollectionShare']->getRawValue();
+		return $this->_data['Fields']['MRCollectionShare']->getRawValue();
 	}
 	public function getSRCollectionShare()
 	{
-		return $this->_data['Content']['SRCollectionShare']->getRawValue();
+		return $this->_data['Fields']['SRCollectionShare']->getRawValue();
 	}
 	public function getInclusionExclusionIndicator()
 	{
-		return $this->_data['Content']['InclusionExclusionIndicator']->getRawValue();
+		return $this->_data['Fields']['InclusionExclusionIndicator']->getRawValue();
 	}
 	public function getTISNumericCode()
 	{
-		return $this->_data['Content']['TISNumericCode']->getRawValue();
+		return $this->_data['Fields']['TISNumericCode']->getRawValue();
 	}
 	public function getSharesChange()
 	{
-		return $this->_data['Content']['SharesChange']->getRawValue();
+		return $this->_data['Fields']['SharesChange']->getRawValue();
 	}
 	public function getSequenceNumber()
 	{
-		return $this->_data['Content']['SequenceNumber']->getRawValue();
+		return $this->_data['Fields']['SequenceNumber']->getRawValue();
 	}
 
 

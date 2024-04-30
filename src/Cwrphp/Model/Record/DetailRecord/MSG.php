@@ -37,7 +37,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('RecordPrefix', [
+		$this->_addField('RecordPrefix', [
 			"Name"			=> "Record Prefix"
 			"Start"			=> 1,
 			"Size"			=> 19,
@@ -46,7 +46,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Set Record Type = MSG (Message)",
 		]);
 
-		$this->_addContentDataElement('MessageType', [
+		$this->_addField('MessageType', [
 			"Name"			=> "Message Type"
 			"Start"			=> 20,
 			"Size"			=> 1,
@@ -56,7 +56,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "MessageType",
 		]);
 
-		$this->_addContentDataElement('SequenceNumber', [
+		$this->_addField('SequenceNumber', [
 			"Name"			=> "Original Record Sequence #"
 			"Start"			=> 21,
 			"Size"			=> 8,
@@ -65,7 +65,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The Record Sequence Number within the transaction associated with this acknowledgment that caused the generation of this message.",
 		]);
 
-		$this->_addContentDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type"
 			"Start"			=> 29,
 			"Size"			=> 3,
@@ -74,7 +74,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The record type within the original transaction that caused generation of this message.",
 		]);
 
-		$this->_addContentDataElement('MessageLevel', [
+		$this->_addField('MessageLevel', [
 			"Name"			=> "Message Level"
 			"Start"			=> 31,
 			"Size"			=> 1,
@@ -84,7 +84,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "MessageLevel",
 		]);
 
-		$this->_addContentDataElement('ValidationNumber', [
+		$this->_addField('ValidationNumber', [
 			"Name"			=> "Validation Number"
 			"Start"			=> 33,
 			"Size"			=> 3,
@@ -93,7 +93,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Identifies the specific edit condition that generated this message. Note that the combination of Record Type, Message Level, and Validation Number points back to a condition within this document.",
 		]);
 
-		$this->_addContentDataElement('MessageText', [
+		$this->_addField('MessageText', [
 			"Name"			=> "Message Text"
 			"Start"			=> 36,
 			"Size"			=> 150,
@@ -116,37 +116,37 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setRecordPrefix($value = null)
 	{
-		$this->_data['Content']['RecordPrefix']->setValue($value);
+		$this->_data['Fields']['RecordPrefix']->setValue($value);
 		return $this;
 	}
 	public function setMessageType($value = null)
 	{
-		$this->_data['Content']['MessageType']->setValue($value);
+		$this->_data['Fields']['MessageType']->setValue($value);
 		return $this;
 	}
 	public function setSequenceNumber($value = null)
 	{
-		$this->_data['Content']['SequenceNumber']->setValue($value);
+		$this->_data['Fields']['SequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setRecordType($value = null)
 	{
-		$this->_data['Content']['RecordType']->setValue($value);
+		$this->_data['Fields']['RecordType']->setValue($value);
 		return $this;
 	}
 	public function setMessageLevel($value = null)
 	{
-		$this->_data['Content']['MessageLevel']->setValue($value);
+		$this->_data['Fields']['MessageLevel']->setValue($value);
 		return $this;
 	}
 	public function setValidationNumber($value = null)
 	{
-		$this->_data['Content']['ValidationNumber']->setValue($value);
+		$this->_data['Fields']['ValidationNumber']->setValue($value);
 		return $this;
 	}
 	public function setMessageText($value = null)
 	{
-		$this->_data['Content']['MessageText']->setValue($value);
+		$this->_data['Fields']['MessageText']->setValue($value);
 		return $this;
 	}
 
@@ -160,31 +160,31 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getRecordPrefix()
 	{
-		return $this->_data['Content']['RecordPrefix']->getRawValue();
+		return $this->_data['Fields']['RecordPrefix']->getRawValue();
 	}
 	public function getMessageType()
 	{
-		return $this->_data['Content']['MessageType']->getRawValue();
+		return $this->_data['Fields']['MessageType']->getRawValue();
 	}
 	public function getSequenceNumber()
 	{
-		return $this->_data['Content']['SequenceNumber']->getRawValue();
+		return $this->_data['Fields']['SequenceNumber']->getRawValue();
 	}
 	public function getRecordType()
 	{
-		return $this->_data['Content']['RecordType']->getRawValue();
+		return $this->_data['Fields']['RecordType']->getRawValue();
 	}
 	public function getMessageLevel()
 	{
-		return $this->_data['Content']['MessageLevel']->getRawValue();
+		return $this->_data['Fields']['MessageLevel']->getRawValue();
 	}
 	public function getValidationNumber()
 	{
-		return $this->_data['Content']['ValidationNumber']->getRawValue();
+		return $this->_data['Fields']['ValidationNumber']->getRawValue();
 	}
 	public function getMessageText()
 	{
-		return $this->_data['Content']['MessageText']->getRawValue();
+		return $this->_data['Fields']['MessageText']->getRawValue();
 	}
 
 

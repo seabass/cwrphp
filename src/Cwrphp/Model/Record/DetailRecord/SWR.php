@@ -24,10 +24,6 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
-	private $NWNRecord;
-	private $SWTRecords;
-	private $OWTRecords;
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
@@ -39,16 +35,17 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->NWR = $NWR;
 
 
-		// Sub Records
-		$this->NWNRecord = null;
-		$this->SWTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->OWTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
+		// Create Records and Structures (in order of export)
+		$this->_addRecord('NWNRecord', null);
+		$this->_addRecord('SWTRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+		$this->_addRecord('OWTRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
 		
 
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('InterestedPartyNumber', [
+		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 20,
 			"Size"			=> 9,
@@ -57,7 +54,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
 		]);
 
-		$this->_addContentDataElement('WriterLastName', [
+		$this->_addField('WriterLastName', [
 			"Name"			=> "Writer Last Name",
 			"Start"			=> 29,
 			"Size"			=> 45,
@@ -65,7 +62,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The last name of this writer. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name. This field is required for record type SWR and optional for record type OWR.",
 		]);
-		$this->_addContentDataElement('WriterFirstName', [
+		$this->_addField('WriterFirstName', [
 			"Name"			=> "Writer First Name",
 			"Start"			=> 74,
 			"Size"			=> 30,
@@ -74,7 +71,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The first name of this writer along with all qualifying and middle names.",
 		]);
 
-		$this->_addContentDataElement('WriterUnknownIndicator', [
+		$this->_addField('WriterUnknownIndicator', [
 			"Name"			=> "Writer Unknown Indicatora",
 			"Start"			=> 104,
 			"Size"			=> 1,
@@ -84,7 +81,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('WriterDesignationCode', [
+		$this->_addField('WriterDesignationCode', [
 			"Name"			=> "Writer Designation Code",
 			"Start"			=> 105,
 			"Size"			=> 2,
@@ -94,7 +91,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "WriterDesignationCode",
 		]);
 
-		$this->_addContentDataElement('TaxIDNumber', [
+		$this->_addField('TaxIDNumber', [
 			"Name"			=> "Tax ID #",
 			"Start"			=> 107,
 			"Size"			=> 9,
@@ -103,7 +100,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The number used to identify this writer for domestic tax reporting.",
 		]);
 
-		$this->_addContentDataElement('WriterIPINameNumber', [
+		$this->_addField('WriterIPINameNumber', [
 			"Name"			=> "Writer IPI Name #",
 			"Start"			=> 116,
 			"Size"			=> 11,
@@ -114,7 +111,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('PRAffiliationSocietyNumber', [
+		$this->_addField('PRAffiliationSocietyNumber', [
 			"Name"			=> "PR Affiliation Society #",
 			"Start"			=> 127,
 			"Size"			=> 3,
@@ -124,7 +121,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "SocietyCode",
 		]);
 
-		$this->_addContentDataElement('PROwnershipShare', [
+		$this->_addField('PROwnershipShare', [
 			"Name"			=> "PR Ownership Share",
 			"Start"			=> 130,
 			"Size"			=> 5,
@@ -133,7 +130,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Defines the percentage of the writer’s ownership of the performance rights to the work. Within an individual SWR record, this value can range from 0 to 100.0. Note that writers both own and collect the performing right interest.",
 		]);
 
-		$this->_addContentDataElement('MRSociety', [
+		$this->_addField('MRSociety', [
 			"Name"			=> "MR Society",
 			"Start"			=> 135,
 			"Size"			=> 3,
@@ -144,7 +141,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"DefaultValue"	=> 0,
 		]);
 
-		$this->_addContentDataElement('MROwnershipShare', [
+		$this->_addField('MROwnershipShare', [
 			"Name"			=> "MR Ownership Share",
 			"Start"			=> 138,
 			"Size"			=> 5,
@@ -153,7 +150,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Defines the percentage of the writer’s ownership of the mechanical rights to the work. Within an individual SPU record, this value can range from 0 to 100.0.",
 		]);
 
-		$this->_addContentDataElement('SRSociety', [
+		$this->_addField('SRSociety', [
 			"Name"			=> "SR Society",
 			"Start"			=> 143,
 			"Size"			=> 3,
@@ -164,7 +161,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"DefaultValue"	=> 0,
 		]);
 
-		$this->_addContentDataElement('SROwnershipShare', [
+		$this->_addField('SROwnershipShare', [
 			"Name"			=> "SR Ownership Share",
 			"Start"			=> 146,
 			"Size"			=> 5,
@@ -174,7 +171,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('ReversionaryIndicator', [
+		$this->_addField('ReversionaryIndicator', [
 			"Name"			=> "Reversionary Indicator",
 			"Start"			=> 151,
 			"Size"			=> 1,
@@ -183,7 +180,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Indicates writer involved in the claim. Note that this flag only applies to societies that recognize reversionary rights (for example, SOCAN).",
 		]);
 
-		$this->_addContentDataElement('FirstRecordingRefusalIndicator', [
+		$this->_addField('FirstRecordingRefusalIndicator', [
 			"Name"			=> "First Recording Refusal Ind",
 			"Start"			=> 152,
 			"Size"			=> 1,
@@ -193,7 +190,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 
-		$this->_addContentDataElement('WorkForHireIndicator', [
+		$this->_addField('WorkForHireIndicator', [
 			"Name"			=> "Work For Hire Indicator",
 			"Start"			=> 153,
 			"Size"			=> 1,
@@ -203,7 +200,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		/* need for sequence validation? */
-		$this->_addContentDataElement('Filler', [
+		$this->_addField('Filler', [
 			"Name"			=> "Filler",
 			"Start"			=> 154,
 			"Size"			=> 1,
@@ -224,7 +221,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function countSWTRecords()
 	{
-		return sizeof($this->SWTRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['SWTRecords']);
 	}
 	public function createSWTRecord()
 	{
@@ -232,14 +229,14 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$SWT = $this->TransactionGroup->createDetailRecord('SWT', $this);
 		$SWT->setSequenceNumber($this->countSWTRecords() + 1);
 
-		$this->SWTRecords[] = $SWT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['SWTRecords'][] = $SWT;
 
 		return $SWT;
 	}
 
 	public function countOWTRecords()
 	{
-		return sizeof($this->OWTRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['OWTRecords']);
 	}
 	public function createOWTRecord()
 	{
@@ -247,7 +244,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$OWT = $this->TransactionGroup->createDetailRecord('OWT', $this);
 		$OWT->setSequenceNumber($this->countOWTRecords() + 1);
 
-		$this->OWTRecords[] = $OWT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['OWTRecords'][] = $OWT;
 
 		return $OWT;
 	}
@@ -256,7 +253,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		$NWN = $this->TransactionGroup->createDetailRecord('NWN', $this);
 
-		$this->NWNRecord = $NWN;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NWNRecord'] = $NWN;
 
 		return $NWN;
 	}
@@ -269,82 +266,82 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriterLastName($value = null)
 	{
-		$this->_data['Content']['WriterLastName']->setValue($value);
+		$this->_data['Fields']['WriterLastName']->setValue($value);
 		return $this;
 	}
 	public function setWriterFirstName($value = null)
 	{
-		$this->_data['Content']['WriterFirstName']->setValue($value);
+		$this->_data['Fields']['WriterFirstName']->setValue($value);
 		return $this;
 	}
 	public function setWriterUnknownIndicator($value = null)
 	{
-		$this->_data['Content']['WriterUnknownIndicator']->setValue($value);
+		$this->_data['Fields']['WriterUnknownIndicator']->setValue($value);
 		return $this;
 	}
 	public function setWriterDesignationCode($value = null)
 	{
-		$this->_data['Content']['WriterDesignationCode']->setValue($value);
+		$this->_data['Fields']['WriterDesignationCode']->setValue($value);
 		return $this;
 	}
 	public function setTaxIDNumber($value = null)
 	{
-		$this->_data['Content']['TaxIDNumber']->setValue($value);
+		$this->_data['Fields']['TaxIDNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriterIPINameNumber($value = null)
 	{
-		$this->_data['Content']['WriterIPINameNumber']->setValue($value);
+		$this->_data['Fields']['WriterIPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setPRAffiliationSocietyNumber($value = null)
 	{
-		$this->_data['Content']['PRAffiliationSocietyNumber']->setValue($value);
+		$this->_data['Fields']['PRAffiliationSocietyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPROwnershipShare($value = null)
 	{
-		$this->_data['Content']['PROwnershipShare']->setValue($value);
+		$this->_data['Fields']['PROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setMRSociety($value = null)
 	{
-		$this->_data['Content']['MRSociety']->setValue($value);
+		$this->_data['Fields']['MRSociety']->setValue($value);
 		return $this;
 	}
 	public function setMROwnershipShare($value = null)
 	{
-		$this->_data['Content']['MROwnershipShare']->setValue($value);
+		$this->_data['Fields']['MROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setSRSociety($value = null)
 	{
-		$this->_data['Content']['SRSociety']->setValue($value);
+		$this->_data['Fields']['SRSociety']->setValue($value);
 		return $this;
 	}
 	public function setSROwnershipShare($value = null)
 	{
-		$this->_data['Content']['SROwnershipShare']->setValue($value);
+		$this->_data['Fields']['SROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setReversionaryIndicator($value = null)
 	{
-		$this->_data['Content']['ReversionaryIndicator']->setValue($value);
+		$this->_data['Fields']['ReversionaryIndicator']->setValue($value);
 		return $this;
 	}
 	public function setFirstRecordingRefusalIndicator($value = null)
 	{
-		$this->_data['Content']['FirstRecordingRefusalIndicator']->setValue($value);
+		$this->_data['Fields']['FirstRecordingRefusalIndicator']->setValue($value);
 		return $this;
 	}
 	public function setWorkForHireIndicator($value = null)
 	{
-		$this->_data['Content']['WorkForHireIndicator']->setValue($value);
+		$this->_data['Fields']['WorkForHireIndicator']->setValue($value);
 		return $this;
 	}
 
@@ -357,67 +354,67 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getWriterLastName($value = null)
 	{
-		return $this->_data['Content']['WriterLastName']->getRawValue();
+		return $this->_data['Fields']['WriterLastName']->getRawValue();
 	}
 	public function getWriterFirstName($value = null)
 	{
-		return $this->_data['Content']['WriterFirstName']->getRawValue();
+		return $this->_data['Fields']['WriterFirstName']->getRawValue();
 	}
 	public function getWriterUnknownIndicator($value = null)
 	{
-		return $this->_data['Content']['WriterUnknownIndicator']->getRawValue();
+		return $this->_data['Fields']['WriterUnknownIndicator']->getRawValue();
 	}
 	public function getWriterDesignationCode($value = null)
 	{
-		return $this->_data['Content']['WriterDesignationCode']->getRawValue();
+		return $this->_data['Fields']['WriterDesignationCode']->getRawValue();
 	}
 	public function getTaxIDNumber($value = null)
 	{
-		return $this->_data['Content']['TaxIDNumber']->getRawValue();
+		return $this->_data['Fields']['TaxIDNumber']->getRawValue();
 	}
 	public function getWriterIPINameNumber($value = null)
 	{
-		return $this->_data['Content']['WriterIPINameNumber']->getRawValue();
+		return $this->_data['Fields']['WriterIPINameNumber']->getRawValue();
 	}
 	public function getPRAffiliationSocietyNumber($value = null)
 	{
-		return $this->_data['Content']['PRAffiliationSocietyNumber']->getRawValue();
+		return $this->_data['Fields']['PRAffiliationSocietyNumber']->getRawValue();
 	}
 	public function getPROwnershipShare($value = null)
 	{
-		return $this->_data['Content']['PROwnershipShare']->getRawValue();
+		return $this->_data['Fields']['PROwnershipShare']->getRawValue();
 	}
 	public function getMRSociety($value = null)
 	{
-		return $this->_data['Content']['MRSociety']->getRawValue();
+		return $this->_data['Fields']['MRSociety']->getRawValue();
 	}
 	public function getMROwnershipShare($value = null)
 	{
-		return $this->_data['Content']['MROwnershipShare']->getRawValue();
+		return $this->_data['Fields']['MROwnershipShare']->getRawValue();
 	}
 	public function getSRSociety($value = null)
 	{
-		return $this->_data['Content']['SRSociety']->getRawValue();
+		return $this->_data['Fields']['SRSociety']->getRawValue();
 	}
 	public function getSROwnershipShare($value = null)
 	{
-		return $this->_data['Content']['SROwnershipShare']->getRawValue();
+		return $this->_data['Fields']['SROwnershipShare']->getRawValue();
 	}
 	public function getReversionaryIndicator($value = null)
 	{
-		return $this->_data['Content']['ReversionaryIndicator']->getRawValue();
+		return $this->_data['Fields']['ReversionaryIndicator']->getRawValue();
 	}
 	public function getFirstRecordingRefusalIndicator($value = null)
 	{
-		return $this->_data['Content']['FirstRecordingRefusalIndicator']->getRawValue();
+		return $this->_data['Fields']['FirstRecordingRefusalIndicator']->getRawValue();
 	}
 	public function getWorkForHireIndicator($value = null)
 	{
-		return $this->_data['Content']['WorkForHireIndicator']->getRawValue();
+		return $this->_data['Fields']['WorkForHireIndicator']->getRawValue();
 	}
 	
 

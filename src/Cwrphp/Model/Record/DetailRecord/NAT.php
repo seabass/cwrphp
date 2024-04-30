@@ -23,10 +23,6 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
-	private $NPNRecord;
-	private $SPTRecords;
-	private $OPTRecords;
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
@@ -40,7 +36,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 		
-		$this->_addContentDataElement('Title', [
+		$this->_addField('Title', [
 			"Name"			=> "Title",
 			"Start"			=> 20,
 			"Size"			=> 640,
@@ -48,7 +44,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The work title in non-Roman alphabet",
 		]);
-		$this->_addContentDataElement('TitleType', [
+		$this->_addField('TitleType', [
 			"Name"			=> "Title Type",
 			"Start"			=> 660,
 			"Size"			=> 2,
@@ -57,7 +53,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Indicates the type of title presented on this record (original, alternate etc.). These values reside in the Title Type Table.",
 			"LookupTable"	=> "TitleType",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 662,
 			"Size"			=> 2,
@@ -79,17 +75,17 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value  = null)
 	{
-		$this->_data['Content']['Title']->setValue($value);
+		$this->_data['Fields']['Title']->setValue($value);
 		return $this;
 	}
 	public function setTitleType($value  = null)
 	{
-		$this->_data['Content']['TitleType']->setValue($value);
+		$this->_data['Fields']['TitleType']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value  = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -103,15 +99,15 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function geTitle()
 	{
-		return $this->_data['Content']['Title']->getRawValue();
+		return $this->_data['Fields']['Title']->getRawValue();
 	}
 	public function getTitleType()
 	{
-		return $this->_data['Content']['TitleType']->getRawValue();
+		return $this->_data['Fields']['TitleType']->getRawValue();
 	}
 	public function getLanguageCode()
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 	
 

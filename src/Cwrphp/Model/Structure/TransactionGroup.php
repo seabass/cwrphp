@@ -28,15 +28,12 @@ final class TransactionGroup extends BaseStructure
 		$this->Group = $Group;
 
 
-		$fqcn = '\Cwrphp\Model\Record\TransactionHeaderRecord\\' . $this->Group->TransactionType;
-		$this->_data['Content']['Transaction'] = new $fqcn($this);
-		$this->_data['Content']['DetailRecords'] = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$fqcn = '\Cwrphp\Model\Record\TransactionHeaderRecord\\' . $this->Group->getTransactionType();
 
-		$this->Exportables = [
-			[Model::MODEL_TYPE_RECORD, 		'Transaction'],
-			[Model::MODEL_TYPE_COLLECTION, 	'DetailRecords'],
-		];
-
+		// Create Records and Structures (in order of export)
+		$this->_addRecord('Transaction', new $fqcn($this));
+		$this->_addRecord('DetailRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+		
 		return $this;
 	}
 
@@ -48,7 +45,7 @@ final class TransactionGroup extends BaseStructure
 		// Iterate RecordSequenceNumber
 		$DetailRecord->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
 
-		$this->_data['Content']['DetailRecords'][] = $DetailRecord;
+		$this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords'][] = $DetailRecord;
 
 		return $DetailRecord;
 
@@ -60,7 +57,7 @@ final class TransactionGroup extends BaseStructure
 
 	public function getTransaction()
 	{
-		return $this->_data['Content']['Transaction'];
+		return $this->_data[Model::MODEL_TYPE_RECORD]['Transaction'];
 	}
 	
 
@@ -69,17 +66,17 @@ final class TransactionGroup extends BaseStructure
 		if($value)
 		{
 			$this->TransactionSequenceNumber = $value;
-			//$this->_data['Content']['TransactionSequenceNumber']->setValue((int) $value);
+			//$this->_data[Model::MODEL_TYPE_RECORD]['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
 	public function countRecords() {
-		return sizeof($this->_data['Content']['DetailRecords']);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords']);
 		/*
 		$total_Records = 0;
-		foreach($this->_data['Content']['Records'] as $Record) {
+		foreach($this->_data[Model::MODEL_TYPE_RECORD]['Records'] as $Record) {
 			$total_Records += $Record->countRecords();
 		}
 		return $total_Records;

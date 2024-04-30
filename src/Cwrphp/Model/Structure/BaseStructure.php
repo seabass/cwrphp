@@ -16,8 +16,7 @@ class BaseStructure extends Model
 {
 	public function __construct()
 	{
-		parent::__construct();
-		$this->ModelType = Model::MODEL_TYPE_STRUCTURE;
+		parent::__construct(Model::MODEL_TYPE_STRUCTURE);
 	}
 
 }

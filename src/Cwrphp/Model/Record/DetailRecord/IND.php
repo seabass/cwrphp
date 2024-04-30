@@ -25,7 +25,8 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\INS $INS)
+		\Cwrphp\Model\Record\DetailRecord\INS $INS,
+	)
 	{
 		parent::__construct('IND');
 
@@ -36,7 +37,7 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('InstrumentCode', [
+		$this->_addField('InstrumentCode', [
 			"Name"			=> "Instrument Code",
 			"Start"			=> 20,
 			"Size"			=> 3,
@@ -45,7 +46,7 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Describes instrumentation if InstrumentCode instrumentation is used on this work. Note that this field is required if IND records are not entered and if Instrumentation Description is blank. These values reside in the InstrumentCode Instrumentation Table.",
 			"LookupTable"	=> "InstrumentCode",
 		]);
-		$this->_addContentDataElement('NumberOfPlayers', [
+		$this->_addField('NumberOfPlayers', [
 			"Name"			=> "Number of Players",
 			"Start"			=> 23,
 			"Size"			=> 3,
@@ -66,12 +67,12 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setInstrumentCode($value = null)
 	{
-		$this->_data['Content']['InstrumentCode']->setValue($value);
+		$this->_data['Fields']['InstrumentCode']->setValue($value);
 		return $this;
 	}
 	public function setNumberOfPlayers($value = null)
 	{
-		$this->_data['Content']['NumberOfPlayers']->setValue($value);
+		$this->_data['Fields']['NumberOfPlayers']->setValue($value);
 		return $this;
 	}
 
@@ -84,11 +85,11 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getInstrumentCode($value = null)
 	{
-		return $this->_data['Content']['InstrumentCode']->getRawValue();
+		return $this->_data['Fields']['InstrumentCode']->getRawValue();
 	}
 	public function getNumberOfPlayers($value = null)
 	{
-		return $this->_data['Content']['NumberOfPlayers']->getRawValue();
+		return $this->_data['Fields']['NumberOfPlayers']->getRawValue();
 	}
 
 

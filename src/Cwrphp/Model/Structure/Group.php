@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Structure;
 
+use \Cwrphp\Model;
 use \Cwrphp\Model\Record as Record;
 use \Cwrphp\Model\GenericDataStructure\Collection;
 
@@ -23,16 +24,10 @@ class Group extends BaseStructure
 		$this->TransactionType = $TransactionType;
 		$this->TransactionSequenceNumber = 0;
 
-		$this->_data['Content']['GRH_GroupHeader'] = new Record\ControlRecord\GRH($this);
-		$this->_data['Content']['GRT_GroupTrailer'] = new Record\ControlRecord\GRT($this);
 
-		$this->_data['Content']['TransactionGroups'] = new \Cwrphp\Model\GenericDataStructure\Collection();
-
-		$this->Exportables = [
-			[Model::MODEL_TYPE_RECORD, 		'GRH_GroupHeader'],
-			[Model::MODEL_TYPE_COLLECTION, 	'TransactionGroups'],
-			[Model::MODEL_TYPE_RECORD, 		'GRT_GroupTrailer'],
-		];
+		$this->_addRecord('GRH_GroupHeader', new Record\ControlRecord\GRH($this));
+		$this->_addStructure('TransactionGroups', new \Cwrphp\Model\GenericDataStructure\Collection());
+		$this->_addRecord('GRT_GroupTrailer', new Record\ControlRecord\GRT($this));
 
 		return $this;
 	}
@@ -63,7 +58,7 @@ class Group extends BaseStructure
 		// Iterate TransactionSequenceNumber
 		$TransactionGroup->setTransactionSequenceNumber($this->iterateTransactionSequenceNumber());
 
-		$this->_data['Content']['TransactionGroups'][] = $TransactionGroup;
+		$this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'][] = $TransactionGroup;
 
 		return $TransactionGroup;
 	}
@@ -75,14 +70,14 @@ class Group extends BaseStructure
 
 
 	public function countTransactions() {
-		return sizeof($this->_data['Content']['TransactionGroups']);
+		return sizeof($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']);
 	}
 
 
 	// Deep count: we return the total number of Records in all TransactionGroupsf
 	public function countRecords() {
 		$total_Records = 0;
-		foreach($this->_data['Content']['TransactionGroups'] as $TransactionGroup) {
+		foreach($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'] as $TransactionGroup) {
 			$total_Records += $TransactionGroup->countRecords();
 		}
 		return $total_Records;

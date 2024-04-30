@@ -23,9 +23,6 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $NWR;
 
-	private $NCTRecord;		// NCT: Non-Roman Alphabet Title for Components
-	private $NOWRecords;	// NOW_Non-Roman_Alphabet_Other_Writer_Name
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
@@ -34,14 +31,20 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->NWR = $NWR;
-		
-		$this->NCTRecord = null;		// NCT: Non-Roman Alphabet Title for Components
-		$this->NOWRecords = new \Cwrphp\Model\GenericDataStructure\Collection();		// NET_Non-Roman_Alphabet_Title_for_Excerpts
 
+		// Create Records and Structures (in order of export)
+		
+		// NCT: Non-Roman Alphabet Title for Components
+		$this->_addRecord('NCTRecord', null);
+
+		// NET_Non-Roman_Alphabet_Title_for_Excerpts
+		$this->_addRecord('NOWRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+		
+		
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('Title', [
+		$this->_addField('Title', [
 			"Name"			=> "Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -49,7 +52,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The title of the entire work from which this excerpt has been derived.",
 		]);
-		$this->_addContentDataElement('ISWCofComponent', [
+		$this->_addField('ISWCofComponent', [
 			"Name"			=> "ISWC of Component",
 			"Start"			=> 80,
 			"Size"			=> 11,
@@ -57,7 +60,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The International Standard Work Code assigned to the original work from which a portion was taken and included in this composite work.",
 		]);
-		$this->_addContentDataElement('SubmitterWorkNumber', [
+		$this->_addField('SubmitterWorkNumber', [
 			"Name"			=> "Submitter Work #",
 			"Start"			=> 80,
 			"Size"			=> 14,
@@ -65,7 +68,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number that the submitting party uses to refer to this composite component.",
 		]);
-		$this->_addContentDataElement('Duration', [
+		$this->_addField('Duration', [
 			"Name"			=> "Duration",
 			"Start"			=> 105,
 			"Size"			=> 6,
@@ -74,7 +77,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The duration of this composite component.",
 		]);
 
-		$this->_addContentDataElement('Writer1LastName', [
+		$this->_addField('Writer1LastName', [
 			"Name"			=> "Writer 1 Last Name",
 			"Start"			=> 111,
 			"Size"			=> 45,
@@ -82,7 +85,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of the first writer of this component. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
-		$this->_addContentDataElement('Writer1FirstName', [
+		$this->_addField('Writer1FirstName', [
 			"Name"			=> "Writer 1 First Name",
 			"Start"			=> 156,
 			"Size"			=> 30,
@@ -90,7 +93,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the first writer of this component.",
 		]);
-		$this->_addContentDataElement('Writer1IPINameNumber', [
+		$this->_addField('Writer1IPINameNumber', [
 			"Name"			=> "Writer 1 IPI Name #",
 			"Start"			=> 186,
 			"Size"			=> 11,
@@ -99,7 +102,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the first writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 		]);
-		$this->_addContentDataElement('Writer2LastName', [
+		$this->_addField('Writer2LastName', [
 			"Name"			=> "Writer 2 Last Name",
 			"Start"			=> 197,
 			"Size"			=> 45,
@@ -107,7 +110,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Last name of the second writer of this component. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
-		$this->_addContentDataElement('Writer2FirstName', [
+		$this->_addField('Writer2FirstName', [
 			"Name"			=> "Writer 2 First Name",
 			"Start"			=> 242,
 			"Size"			=> 30,
@@ -115,7 +118,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "First name of the second writer of this component.",
 		]);
-		$this->_addContentDataElement('Writer2IPINameNumber', [
+		$this->_addField('Writer2IPINameNumber', [
 			"Name"			=> "Writer 2 IPI Name #",
 			"Start"			=> 272,
 			"Size"			=> 11,
@@ -124,7 +127,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the second writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 		]);
-		$this->_addContentDataElement('Writer1IPIBaseNumber', [
+		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",
 			"Start"			=> 283,
 			"Size"			=> 13,
@@ -133,7 +136,7 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
-		$this->_addContentDataElement('Writer2IPIBaseNumber', [
+		$this->_addField('Writer2IPIBaseNumber', [
 			"Name"			=> "Writer 2 IPI Base Number",
 			"Start"			=> 296,
 			"Size"			=> 13,
@@ -157,21 +160,21 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$NCT = $this->TransactionGroup->createDetailRecord('NCT', $this);
 		//$NCT->setTransactionSequenceNumber($this->countNCTRecords() + 1);
 
-		$this->NCTRecord = $NCT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NCTRecord'] = $NCT;
 		return $NCT;
 	}
 
 
 	public function countNOWRecords()
 	{
-		return sizeof($this->NOWRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['NOWRecords']);
 	}
 	public function createNOWRecord()
 	{
 		$NOW = $this->TransactionGroup->createDetailRecord('NOW', $this);
 		$NOW->setTransactionSequenceNumber($this->countNOWRecords() + 1);
 
-		$this->NOWRecords[] = $NOW;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NOWRecords'][] = $NOW;
 		return $NOW;
 	}
 
@@ -183,62 +186,62 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value = null)
 	{
-		$this->_data['Content']['Title']->setValue($value);
+		$this->_data['Fields']['Title']->setValue($value);
 		return $this;
 	}
 	public function setISWCofComponent($value = null)
 	{
-		$this->_data['Content']['ISWCofComponent']->setValue(IswcFormatter::formatIswc($value));
+		$this->_data['Fields']['ISWCofComponent']->setValue(IswcFormatter::formatIswc($value));
 		return $this;
 	}
 	public function setSubmitterWorkNumber($value = null)
 	{
-		$this->_data['Content']['SubmitterWorkNumber']->setValue($value);
+		$this->_data['Fields']['SubmitterWorkNumber']->setValue($value);
 		return $this;
 	}
 	public function setDuration($value = null)
 	{
-		$this->_data['Content']['Duration']->setValue($value);
+		$this->_data['Fields']['Duration']->setValue($value);
 		return $this;
 	}
 	public function setWriter1LastName($value = null)
 	{
-		$this->_data['Content']['Writer1LastName']->setValue($value);
+		$this->_data['Fields']['Writer1LastName']->setValue($value);
 		return $this;
 	}
 	public function setWriter1FirstName($value = null)
 	{
-		$this->_data['Content']['Writer1FirstName']->setValue($value);
+		$this->_data['Fields']['Writer1FirstName']->setValue($value);
 		return $this;
 	}
 	public function setWriter1IPINameNumber($value = null)
 	{
-		$this->_data['Content']['Writer1IPINameNumber']->setValue($value);
+		$this->_data['Fields']['Writer1IPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter2LastName($value = null)
 	{
-		$this->_data['Content']['Writer2LastName']->setValue($value);
+		$this->_data['Fields']['Writer2LastName']->setValue($value);
 		return $this;
 	}
 	public function setWriter2FirstName($value = null)
 	{
-		$this->_data['Content']['Writer2FirstName']->setValue($value);
+		$this->_data['Fields']['Writer2FirstName']->setValue($value);
 		return $this;
 	}
 	public function setWriter2IPINameNumber($value = null)
 	{
-		$this->_data['Content']['Writer2IPINameNumber']->setValue($value);
+		$this->_data['Fields']['Writer2IPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter1IPIBaseNumber($value = null)
 	{
-		$this->_data['Content']['Writer1IPIBaseNumber']->setValue($value);
+		$this->_data['Fields']['Writer1IPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter2IPIBaseNumber($value = null)
 	{
-		$this->_data['Content']['Writer2IPIBaseNumber']->setValue($value);
+		$this->_data['Fields']['Writer2IPIBaseNumber']->setValue($value);
 		return $this;
 	}
 
@@ -251,51 +254,51 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getTitle($value = null)
 	{
-		return $this->_data['Content']['Title']->getRawValue();
+		return $this->_data['Fields']['Title']->getRawValue();
 	}
 	public function getISWCofComponent($value = null)
 	{
-		return $this->_data['Content']['ISWCofComponent']->getRawValue();
+		return $this->_data['Fields']['ISWCofComponent']->getRawValue();
 	}
 	public function getSubmitterWorkNumber($value = null)
 	{
-		return $this->_data['Content']['SubmitterWorkNumber']->getRawValue();
+		return $this->_data['Fields']['SubmitterWorkNumber']->getRawValue();
 	}
 	public function getDuration($value = null)
 	{
-		return $this->_data['Content']['Duration']->getRawValue();
+		return $this->_data['Fields']['Duration']->getRawValue();
 	}
 	public function getWriter1LastName($value = null)
 	{
-		return $this->_data['Content']['Writer1LastName']->getRawValue();
+		return $this->_data['Fields']['Writer1LastName']->getRawValue();
 	}
 	public function getWriter1FirstName($value = null)
 	{
-		return $this->_data['Content']['Writer1FirstName']->getRawValue();
+		return $this->_data['Fields']['Writer1FirstName']->getRawValue();
 	}
 	public function getWriter1IPINameNumber($value = null)
 	{
-		return $this->_data['Content']['Writer1IPINameNumber']->getRawValue();
+		return $this->_data['Fields']['Writer1IPINameNumber']->getRawValue();
 	}
 	public function getWriter2LastName($value = null)
 	{
-		return $this->_data['Content']['Writer2LastName']->getRawValue();
+		return $this->_data['Fields']['Writer2LastName']->getRawValue();
 	}
 	public function getWriter2FirstName($value = null)
 	{
-		return $this->_data['Content']['Writer2FirstName']->getRawValue();
+		return $this->_data['Fields']['Writer2FirstName']->getRawValue();
 	}
 	public function getWriter2IPINameNumber($value = null)
 	{
-		return $this->_data['Content']['Writer2IPINameNumber']->getRawValue();
+		return $this->_data['Fields']['Writer2IPINameNumber']->getRawValue();
 	}
 	public function getWriter1IPIBaseNumber($value = null)
 	{
-		return $this->_data['Content']['Writer1IPIBaseNumber']->getRawValue();
+		return $this->_data['Fields']['Writer1IPIBaseNumber']->getRawValue();
 	}
 	public function getWriter2IPIBaseNumber($value = null)
 	{
-		return $this->_data['Content']['Writer2IPIBaseNumber']->getRawValue();
+		return $this->_data['Fields']['Writer2IPIBaseNumber']->getRawValue();
 	}
 
 

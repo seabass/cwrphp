@@ -25,7 +25,8 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\SWR $SWR)
+		\Cwrphp\Model\Record\DetailRecord\SWR $SWR,
+	)
 	{
 		parent::__construct('NWN');
 
@@ -36,7 +37,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('InterestedPartyNumber', [
+		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 20,
 			"Size"			=> 9,
@@ -45,7 +46,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
 		]);
 
-		$this->_addContentDataElement('WriterLastName', [
+		$this->_addField('WriterLastName', [
 			"Name"			=> "Writer Last Name",
 			"Start"			=> 29,
 			"Size"			=> 160,
@@ -53,7 +54,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The last name of this writer. Note that if the submitter does not have the ability to split first and last names, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name. This field is required for record type SWR and optional for record type OWR.",
 		]);
-		$this->_addContentDataElement('WriterFirstName', [
+		$this->_addField('WriterFirstName', [
 			"Name"			=> "Writer First Name",
 			"Start"			=> 189,
 			"Size"			=> 160,
@@ -62,7 +63,7 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The first name of this writer.",
 		]);
 
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 349,
 			"Size"			=> 2,
@@ -83,22 +84,22 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriterLastName($value = null)
 	{
-		$this->_data['Content']['WriterLastName']->setValue($value);
+		$this->_data['Fields']['WriterLastName']->setValue($value);
 		return $this;
 	}
 	public function setWriterFirstName($value = null)
 	{
-		$this->_data['Content']['WriterFirstName']->setValue($value);
+		$this->_data['Fields']['WriterFirstName']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -112,19 +113,19 @@ class NWN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getWriterLastName($value = null)
 	{
-		return $this->_data['Content']['WriterLastName']->getRawValue();
+		return $this->_data['Fields']['WriterLastName']->getRawValue();
 	}
 	public function getWriterFirstName($value = null)
 	{
-		return $this->_data['Content']['WriterFirstName']->getRawValue();
+		return $this->_data['Fields']['WriterFirstName']->getRawValue();
 	}
 	public function getLanguageCode($value = null)
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 
 

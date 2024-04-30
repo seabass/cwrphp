@@ -13,6 +13,10 @@ namespace Cwrphp;
 
 use \Cwrphp\Root;
 
+use \Cwrphp\System\Textadapter;
+
+use \Cwrphp\Data\DataElement as DataElement;
+
 
 abstract class Model extends Root
 //abstract class Model implements \JsonSerializable, \ArrayAccess
@@ -20,21 +24,33 @@ abstract class Model extends Root
 {
 
 	public $_data;
-	public $ModelType;
+	protected $ModelType;
 	protected $_associated_objects;
 
 	protected $Exportables;
 
 	const MODEL_TYPE_STRUCTURE = "STRUCTURE";
-	const MODEL_TYPE_COLLECTION = "COLLECTION";
 	const MODEL_TYPE_RECORD = "RECORD";
 	const MODEL_TYPE_FIELD = "FIELD";
 
-	public function __construct()
+	public function __construct($ModelType)
 	{
 		parent::__construct();
 
-		$this->_data = [];
+		$this->ModelType = $ModelType;
+
+		$this->Exportables = [
+			'Field' => [],
+			'Traversable' => [],
+		];
+
+		$this->_data = [
+			'Structure'		=> [],
+			'Records'		=> [],
+			'Fields'		=> [],
+
+			'FieldLevelValidationRules'		=> [],
+		];
 		$this->_associated_objects = [];
 	}
 
@@ -44,6 +60,12 @@ abstract class Model extends Root
 		return isset($this->_data[$property]);
 	}
 
+	public function getModelType()
+	{
+		return $this->ModelType;
+	}
+
+	/*
 	public function __get($property)
 	{
 		$getter = sprintf('get%s', $property);
@@ -65,17 +87,12 @@ abstract class Model extends Root
 
 		trigger_error(sprintf("Undefined property %s::$%s.\n", __CLASS__, $property));
 	}
+	*/
 
-
-	public function addAssociatedObject($property, self $object)
-	{
-		$this->_associated_objects[$property] = $object;
-	}
-
-	public function getFlatDataArray()
+	public function getFlatFieldArray()
 	{
 		$DataArray = [];
-		foreach($this->_data as $key => $DataElement) {
+		foreach($this->_data['Fields'] as $key => $DataElement) {
 			$DataArray[$key] = $DataElement->getFormattedValue();
 		}
 		return $DataArray;
@@ -87,8 +104,54 @@ abstract class Model extends Root
 		return $this->Exportables;
 	}
 
-	//getValidationRules()
 
+	/**
+	 * ==============================================
+	 * DATA PROVIDERS
+	 * ==============================================
+	 */
+
+	protected function _addStructure(string $StructureModelName, mixed $data)
+	{
+		$this->_data[Model::MODEL_TYPE_STRUCTURE][$StructureModelName] = $data;
+		$this->Exportables['Traversable'][] = [Model::MODEL_TYPE_STRUCTURE, $StructureModelName];
+	}
+	protected function _addRecord(string $RecordModelName, mixed $data)
+	{
+		$this->_data[Model::MODEL_TYPE_RECORD][$RecordModelName] = $data;
+		$this->Exportables['Traversable'][] = [Model::MODEL_TYPE_RECORD, $RecordModelName];
+	}
+	protected function _addField(string $DataElement_key, array $data = [])
+	{
+		$data['key'] = $DataElement_key;
+		$this->_data['Fields'][$DataElement_key] = new DataElement($data);
+		$this->Exportables[Model::MODEL_TYPE_FIELD][] = $DataElement_key;
+	}
+
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+
+	protected function addFieldLevelValidationRule(int $RuleNumber, array $data = [])
+	{
+		if(array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
+			die('duplicate rule ' . $RuleNumber);
+		}
+
+		$data['RuleNumber'] = $RuleNumber;
+		$this->_data['FieldLevelValidationRules'][$RuleNumber] = new FieldLevelValidationRule($this, $data);
+		return $this->_data['FieldLevelValidationRules'][$RuleNumber];
+	}
+	protected function getFieldLevelValidationRule(int $RuleNumber)
+	{
+		return array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])
+			? $this->_data['FieldLevelValidationRules'][$RuleNumber]
+			: null;
+	}
 
 
 	public function validate()
@@ -112,5 +175,46 @@ abstract class Model extends Root
 		}
 		return $exceptions;
 	}
+
+	/**
+	 * ==============================================
+	 * VALUE ACCESSORS
+	 * ==============================================
+	 */ 
+
+
+	//public function output(\Cwrphp\Output\OutputAdapter) {}
+
+	// cli
+	public function toColorString()
+	{
+		$Textadapter = new Textadapter;
+		$Textadapter->setModel($this);
+		return $Textadapter->toColorString();
+
+	}
+
+	// OutputConstructor, ValuePrinter?
+	public function toString()
+	{
+
+		$Textadapter = new Textadapter;
+		$Textadapter->setModel($this);
+		return $Textadapter->toText();
+	}
+
+	public function __getFieldFormattedValue($FieldName)
+	{
+		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getFormattedValue() : null;
+	}
+	public function __getFieldRawValue($FieldName)
+	{
+		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getRawValue() : null;
+	}
+	public function __getFieldRequiredValue($FieldName)
+	{
+		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getRequired() : null;
+	}
+
 
 }

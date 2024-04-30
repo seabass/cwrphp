@@ -25,7 +25,8 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\DetailRecord\SPU $SPU)
+		\Cwrphp\Model\Record\DetailRecord\SPU $SPU,
+	)
 	{
 		parent::__construct('NPN');
 
@@ -36,7 +37,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('PublisherSequenceNumber', [
+		$this->_addField('PublisherSequenceNumber', [
 			"Name"			=> "Publisher Sequence #",
 			"Start"			=> 20,
 			"Size"			=> 2,
@@ -45,7 +46,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "A sequential number assigned to the original publishers on this work.",
 		]);
 
-		$this->_addContentDataElement('InterestedPartyNumber', [
+		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 22,
 			"Size"			=> 9,
@@ -54,7 +55,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
 		]);
 
-		$this->_addContentDataElement('PublisherName', [
+		$this->_addField('PublisherName', [
 			"Name"			=> "Publisher Name",
 			"Start"			=> 31,
 			"Size"			=> 480,
@@ -62,7 +63,7 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of this publishing company in non-roman alphabet.",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 511,
 			"Size"			=> 2,
@@ -83,22 +84,22 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setPublisherSequenceNumber($value = null)
 	{
-		$this->_data['Content']['PublisherSequenceNumber']->setValue($value);
+		$this->_data['Fields']['PublisherSequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherName($value = null)
 	{
-		$this->_data['Content']['PublisherName']->setValue($value);
+		$this->_data['Fields']['PublisherName']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -112,19 +113,19 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getPublisherSequenceNumber($value = null)
 	{
-		return $this->_data['Content']['PublisherSequenceNumber']->getRawValue();
+		return $this->_data['Fields']['PublisherSequenceNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPublisherName($value = null)
 	{
-		return $this->_data['Content']['PublisherName']->getRawValue();
+		return $this->_data['Fields']['PublisherName']->getRawValue();
 	}
 	public function getLanguageCode($value = null)
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 
 

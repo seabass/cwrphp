@@ -12,7 +12,7 @@ use \Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 
-class BaseEntity extends Model
+class BaseEntity
 {
 	// Publisher/Society
 	private $EntityName;
@@ -26,7 +26,7 @@ class BaseEntity extends Model
 
 	public function __construct()
 	{
-		parent::__construct();
+		//parent::__construct();
 	}
 
 

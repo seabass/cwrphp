@@ -24,9 +24,6 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	private $TransactionGroup;
 	private $parent;
 
-	private $IPARecords;
-	private $TERRecords;
-
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		mixed $parent,
@@ -41,14 +38,15 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->TransactionGroup = $TransactionGroup;
 		$this->parent = $parent;
 
-		$this->IPARecords =  new \Cwrphp\Model\GenericDataStructure\Collection();
-		$this->TERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
+		$this->_addRecord('IPARecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+		$this->_addRecord('TERRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+		
 
 		// Create DataElements
 		$this->addPrefixData();
 
 
-		$this->_addContentDataElement('InclusionExclusionIndicator', [
+		$this->_addField('InclusionExclusionIndicator', [
 			"Name"			=> "Inclusion/Exclusion Indicator",
 			"Start"			=> 20,
 			"Size"			=> 1,
@@ -59,7 +57,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "InclusionExclusionIndicator",
 		]);
 
-		$this->_addContentDataElement('TISNumericCode', [
+		$this->_addField('TISNumericCode', [
 			"Name"			=> "TIS Numeric Code",
 			"Start"			=> 21,
 			"Size"			=> 4,
@@ -80,28 +78,28 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function countIPARecords()
 	{
-		return sizeof($this->IPARecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['IPARecords']);
 	}
 	public function createIPARecord()
 	{
 		$IPA = $this->TransactionGroup->createDetailRecord('IPA', $this);
 		$IPA->setTransactionSequenceNumber($this->countIPARecords() + 1);
 
-		$this->IPARecords[] = $IPA;
+		$this->_data[Model::MODEL_TYPE_RECORD]['IPARecords'][] = $IPA;
 		return $IPA;
 	}
 
 
 	public function countTERRecords()
 	{
-		return sizeof($this->TERRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['TERRecords']);
 	}
 	public function createTERRecord()
 	{
 		$TER = $this->TransactionGroup->createDetailRecord('TER', $this);
 		$TER->setTransactionSequenceNumber($this->countTERRecords() + 1);
 
-		$this->TERRecords[] = $TER;
+		$this->_data[Model::MODEL_TYPE_RECORD]['TERRecords'][] = $TER;
 		return $TER;
 	}
 
@@ -113,13 +111,13 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setInclusionExclusionIndicator($value = null)
 	{
-		$this->_data['Content']['InclusionExclusionIndicator']->setValue($value);
+		$this->_data['Fields']['InclusionExclusionIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setTISNumericCode($value = null)
 	{
-		$this->_data['Content']['TISNumericCode']->setValue($value);
+		$this->_data['Fields']['TISNumericCode']->setValue($value);
 		return $this;
 	}
 
@@ -132,11 +130,11 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 
 	public function getInclusionExclusionIndicator() {
-		return $this->_data['Content']['InclusionExclusionIndicator']->getRawValue();
+		return $this->_data['Fields']['InclusionExclusionIndicator']->getRawValue();
 	}
 
 	public function getTISNumericCode() {
-		return $this->_data['Content']['TISNumericCode']->getRawValue();
+		return $this->_data['Fields']['TISNumericCode']->getRawValue();
 	}
 
 

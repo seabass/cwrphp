@@ -27,7 +27,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		$this->Group = $Group;
 
 		// Create DataElements
-		$this->_addContentDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
@@ -37,7 +37,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Value"			=> "GRH",
 			"LookupTable"	=> "RecordType",
 		]);
-		$this->_addContentDataElement('TransactionType', [
+		$this->_addField('TransactionType', [
 			"Name"			=> "Transaction Type",
 			"Start"			=> 4,
 			"Size"			=> 3,
@@ -49,7 +49,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 				return $this->Group->getTransactionType();
 			},
 		]);
-		$this->_addContentDataElement('GroupID', [
+		$this->_addField('GroupID', [
 			"Name"			=> "Group ID",
 			"Start"			=> 7,
 			"Size"			=> 5,
@@ -61,19 +61,18 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			},
 		]);
 
-		$this->_addContentDataElement('VersionNumber', [
+		$this->_addField('VersionNumber', [
 			"Name"			=> "Version Number for this transaction type",
 			"Start"			=> 12,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
-			"DynamicValue"	=> function() {				
-				$CwrFormatter = new CwrFormatter;
-				return $CwrFormatter->formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
+			"DynamicValue"	=> function() {
+				return CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
 			},
 		]);
-		$this->_addContentDataElement('BatchRequest', [
+		$this->_addField('BatchRequest', [
 			"Name"			=> "Batch request",
 			"Start"			=> 17,
 			"Size"			=> 10,
@@ -81,7 +80,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "A unique sequential number to identify the group. This number is managed by the submitter to identify the group among multiple submission files",
 		]);
-		$this->_addContentDataElement('SubmissionType', [
+		$this->_addField('SubmissionType', [
 			"Name"			=> "Submission/Distribution type",
 			"Start"			=> 17,
 			"Size"			=> 2,
@@ -104,25 +103,25 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	
 	public function setTransactionType($value)
 	{
-		$this->_data['Content']['TransactionType']->setValue($value);
+		$this->_data['Fields']['TransactionType']->setValue($value);
 		return $this;
 	}
 
 	public function setTransactionVersionNumber($value)
 	{
-		$this->_data['Content']['TransactionVersionNumber']->setValue($value);
+		$this->_data['Fields']['TransactionVersionNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setBatchRequest($value)
 	{
-		$this->_data['Content']['BatchRequest']->setValue($value);
+		$this->_data['Fields']['BatchRequest']->setValue($value);
 		return $this;
 	}
 
 	public function setSubmissionType($value)
 	{
-		$this->_data['Content']['SubmissionType']->setValue($value);
+		$this->_data['Fields']['SubmissionType']->setValue($value);
 		return $this;
 	}
 
@@ -133,16 +132,16 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 	public function getTransactionType() {
-		return $this->_data['Content']['TransactionType']->getRawValue();
+		return $this->_data['Fields']['TransactionType']->getRawValue();
 	}
 	public function getTransactionVersionNumber() {
-		return $this->_data['Content']['TransactionVersionNumber']->getRawValue();
+		return $this->_data['Fields']['TransactionVersionNumber']->getRawValue();
 	}
 	public function getBatchRequest() {
-		return $this->_data['Content']['BatchRequest']->getRawValue();
+		return $this->_data['Fields']['BatchRequest']->getRawValue();
 	}
 	public function getSubmissionType() {
-		return $this->_data['Content']['SubmissionType']->getRawValue();
+		return $this->_data['Fields']['SubmissionType']->getRawValue();
 	}
 
 

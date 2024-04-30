@@ -25,7 +25,8 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
+		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
 	{
 		parent::__construct('PER');
 
@@ -35,7 +36,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('PerformingArtistLastName', [
+		$this->_addField('PerformingArtistLastName', [
 			"Name"			=> "Performing Artist Last Name",
 			"Start"			=> 20,
 			"Size"			=> 45,
@@ -43,7 +44,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of a person or full name of a group that has performed the work on a recording or in public. Note that if the performer is known by a single name, it should be entered in this field.",
 		]);
-		$this->_addContentDataElement('PerformingArtistFirstName', [
+		$this->_addField('PerformingArtistFirstName', [
 			"Name"			=> "Performing Artist First Name",
 			"Start"			=> 65,
 			"Size"			=> 30,
@@ -51,7 +52,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Last name of a person or full name of a group that has performed the work on a recording or in public. Note that if the performer is known by a single name, it should be entered in this field.",
 		]);
-		$this->_addContentDataElement('PerformingArtistIPI', [
+		$this->_addField('PerformingArtistIPI', [
 			"Name"			=> "Performing Artist IPI",
 			"Start"			=> 95,
 			"Size"			=> 11,
@@ -62,7 +63,7 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		// V 2.0
-		$this->_addContentDataElement('PerformingArtistIPIBaseNumber', [
+		$this->_addField('PerformingArtistIPIBaseNumber', [
 			"Name"			=> "Performing Artist IPI Base Number",
 			"Start"			=> 106,
 			"Size"			=> 13,
@@ -83,22 +84,22 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setPerformingArtistLastName($value = null)
 	{
-		$this->_data['Content']['PerformingArtistLastName']->setValue($value);
+		$this->_data['Fields']['PerformingArtistLastName']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistFirstName($value = null)
 	{
-		$this->_data['Content']['PerformingArtistFirstName']->setValue($value);
+		$this->_data['Fields']['PerformingArtistFirstName']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistIPI($value = null)
 	{
-		$this->_data['Content']['PerformingArtistIPI']->setValue($value);
+		$this->_data['Fields']['PerformingArtistIPI']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistIPIBaseNumber($value = null)
 	{
-		$this->_data['Content']['PerformingArtistIPIBaseNumber']->setValue($value);
+		$this->_data['Fields']['PerformingArtistIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 
@@ -111,19 +112,19 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getPerformingArtistLastName()
 	{
-		return $this->_data['Content']['PerformingArtistLastName']->getRawValue();
+		return $this->_data['Fields']['PerformingArtistLastName']->getRawValue();
 	}
 	public function getPerformingArtistFirstName()
 	{
-		return $this->_data['Content']['PerformingArtistFirstName']->getRawValue();
+		return $this->_data['Fields']['PerformingArtistFirstName']->getRawValue();
 	}
 	public function getPerformingArtistIPI()
 	{
-		return $this->_data['Content']['PerformingArtistIPI']->getRawValue();
+		return $this->_data['Fields']['PerformingArtistIPI']->getRawValue();
 	}
 	public function getPerformingArtistIPIBaseNumber()
 	{
-		return $this->_data['Content']['PerformingArtistIPIBaseNumber']->getRawValue();
+		return $this->_data['Fields']['PerformingArtistIPIBaseNumber']->getRawValue();
 	}
 
 

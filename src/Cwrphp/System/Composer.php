@@ -57,7 +57,7 @@ class Composer extends \Cwrphp\Root
 		}
 
 		$Textadapter = new Textadapter;
-		$Textadapter->collectDataFomTransmission($this->Transmission);
+		$Textadapter->setModel($this->Transmission);
 		
 		print_r($Textadapter->getLines());
 		exit;

@@ -19,23 +19,11 @@ use \Cwrphp\Data\RequiredData;
 trait PrefixHeader
 {
 
-	protected function _addPrefixDataElement(string $DataElement_key, array $data = [])
-	{
-		$data['key'] = $DataElement_key;
-		$this->_data['Prefix'][$DataElement_key] = new DataElement($data);
-		$this->Exportables['Prefix'] = $DataElement_key;
-	}
-
 	private function addPrefixData()
 	{
-		// get_class doesn't work, returns "Cwrphp\Model\Record\DetailRecord\PER"
-		// grab the unqualified short name via ReflectionClass
-		//$ReflectionClass = new \ReflectionClass($this);
-		//$RecordType = $ReflectionClass->getShortName();
-
 
 		// Create Prefix DataElements
-		$this->_addPrefixDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
@@ -45,7 +33,7 @@ trait PrefixHeader
 			"Value"			=> $this->RecordType,
 		]);
 		
-		$this->_addPrefixDataElement('TransactionSequenceNumber', [
+		$this->_addField('TransactionSequenceNumber', [
 			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
 			"Size"			=> 8,
@@ -57,19 +45,20 @@ trait PrefixHeader
 				return $this->TransactionGroup->TransactionSequenceNumber;
 			},
 		]);
-		$this->_addPrefixDataElement('RecordSequenceNumber', [
+		$this->_addField('RecordSequenceNumber', [
 			"Name"			=> "Record Sequence #",
 			"Start"			=> 12,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "For transaction headers, always set to 00000000. For detail records, set this field to the Record Sequence # of the previous record written to the file incremented by 1.",
-			//"Value"			=> "0",
+			"DefaultValue"	=> "0",
+			//"Value"		=> "0",
 		]);
 
 
 		/*
-		$this->_addContentDataElement('RecordPrefix', [
+		$this->_addField('RecordPrefix', [
 			"Name"			=> "Record Prefix",
 			"Start"			=> 1,
 			"Size"			=> 19,

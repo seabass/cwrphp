@@ -27,7 +27,8 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
+		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
 	{
 		parent::__construct('REC');
 
@@ -38,7 +39,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 		
-		$this->_addContentDataElement('ReleaseDate', [
+		$this->_addField('ReleaseDate', [
 			"Name"			=> "Release Date",
 			"Start"			=> 20,
 			"Size"		 	=> 8,
@@ -47,7 +48,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Date the work was or will be released for public consumption. This date can be a past, present, or future date.",
 		]);
 
-		$this->_addContentDataElement('Constant', [
+		$this->_addField('Constant', [
 			"Name"			=> "Constant",
 			"Start"			=> 28,
 			"Size"		 	=> 60,
@@ -56,7 +57,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Fill with blanks.",
 		]);
 
-		$this->_addContentDataElement('ReleaseDuration', [
+		$this->_addField('ReleaseDuration', [
 			"Name"			=> "Release Duration",
 			"Start"			=> 88,
 			"Size"		 	=> 6,
@@ -65,7 +66,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Duration of the release of the work.",
 		]);
 
-		$this->_addContentDataElement('Constant', [
+		$this->_addField('Constant', [
 			"Name"			=> "Constant",
 			"Start"			=> 94,
 			"Size"		 	=> 5,
@@ -74,7 +75,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Fill with blanks.",
 		]);
 
-		$this->_addContentDataElement('AlbumTitle', [
+		$this->_addField('AlbumTitle', [
 			"Name"			=> "Album Title",
 			"Start"			=> 99,
 			"Size"		 	=> 60,
@@ -83,7 +84,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The name of the album in which the work was included if the work was released as part of an album.",
 		]);
 
-		$this->_addContentDataElement('AlbumLabel', [
+		$this->_addField('AlbumLabel', [
 			"Name"			=> "Album Label",
 			"Start"			=> 159,
 			"Size"		 	=> 60,
@@ -92,7 +93,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Name of the organization that produced and released the album in which the release of the work was included.",
 		]);
 
-		$this->_addContentDataElement('ReleaseCatalogNumber', [
+		$this->_addField('ReleaseCatalogNumber', [
 			"Name"			=> "Release Catalog #",
 			"Start"			=> 219,
 			"Size"		 	=> 18,
@@ -101,7 +102,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Number assigned by the organization releasing the album for internal purposes such as sales and distribution tracking.",
 		]);
 
-		$this->_addContentDataElement('EAN', [
+		$this->_addField('EAN', [
 			"Name"			=> "EAN",
 			"Start"			=> 237,
 			"Size"		 	=> 13,
@@ -111,7 +112,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "EAN", // TODO
 		]);
 
-		$this->_addContentDataElement('ISRC', [
+		$this->_addField('ISRC', [
 			"Name"			=> "ISRC",
 			"Start"			=> 250,
 			"Size"		 	=> 12,
@@ -121,7 +122,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "ISRC", // TODO
 		]);
 
-		$this->_addContentDataElement('RecordingFormat', [
+		$this->_addField('RecordingFormat', [
 			"Name"			=> "Recording Format",
 			"Start"			=> 262,
 			"Size"		 	=> 1,
@@ -131,7 +132,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "RecordingFormat",
 		]);
 
-		$this->_addContentDataElement('RecordingTechnique', [
+		$this->_addField('RecordingTechnique', [
 			"Name"			=> "Recording Technique",
 			"Start"			=> 263,
 			"Size"		 	=> 1,
@@ -143,7 +144,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 
 		// Version 2.1
-		$this->_addContentDataElement('MediaType', [
+		$this->_addField('MediaType', [
 			"Name"			=> "Media Type",
 			"Start"			=> 264,
 			"Size"		 	=> 3,
@@ -155,7 +156,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 
 		// Version 2.2
-		$this->_addContentDataElement('RecordingTitle', [
+		$this->_addField('RecordingTitle', [
 			"Name"			=> "Recording Title",
 			"Start"			=> 267,
 			"Size"		 	=> 60,
@@ -164,7 +165,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Title of the Sound Recording",
 		]);
 
-		$this->_addContentDataElement('VersionTitle', [
+		$this->_addField('VersionTitle', [
 			"Name"			=> "Version Title",
 			"Start"			=> 327,
 			"Size"		 	=> 60,
@@ -173,7 +174,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Title given to the version of the Sound Recording (for example: “remixed by”)",
 		]);
 
-		$this->_addContentDataElement('DisplayArtist', [
+		$this->_addField('DisplayArtist', [
 			"Name"			=> "Display Artist",
 			"Start"			=> 387,
 			"Size"		 	=> 60,
@@ -182,7 +183,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Name of the artist of the Sound Recording",
 		]);
 
-		$this->_addContentDataElement('RecordLabel', [
+		$this->_addField('RecordLabel', [
 			"Name"			=> "Record Label",
 			"Start"			=> 447,
 			"Size"		 	=> 60,
@@ -191,7 +192,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Name of the organisation that produced the Sound Recording of the work",
 		]);
 
-		$this->_addContentDataElement('ISRCValidity', [
+		$this->_addField('ISRCValidity', [
 			"Name"			=> "ISRC Validity",
 			"Start"			=> 507,
 			"Size"		 	=> 20,
@@ -201,7 +202,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "IdentifierValidity",
 		]);
 
-		$this->_addContentDataElement('SubmitterRecordingIdentifier', [
+		$this->_addField('SubmitterRecordingIdentifier', [
 			"Name"			=> "Submitter Recording Identifier",
 			"Start"			=> 527,
 			"Size"		 	=> 14,
@@ -223,82 +224,82 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setReleaseDate($value = null)
 	{
-		$this->_data['Content']['ReleaseDate']->setValue($value);
+		$this->_data['Fields']['ReleaseDate']->setValue($value);
 		return $this;
 	}
 	public function setReleaseDuration($value = null)
 	{
-		$this->_data['Content']['ReleaseDuration']->setValue($value);
+		$this->_data['Fields']['ReleaseDuration']->setValue($value);
 		return $this;
 	}
 	public function setAlbumTitle($value = null)
 	{
-		$this->_data['Content']['AlbumTitle']->setValue($value);
+		$this->_data['Fields']['AlbumTitle']->setValue($value);
 		return $this;
 	}
 	public function setAlbumLabel($value = null)
 	{
-		$this->_data['Content']['AlbumLabel']->setValue($value);
+		$this->_data['Fields']['AlbumLabel']->setValue($value);
 		return $this;
 	}
 	public function setReleaseCatalogNumber($value = null)
 	{
-		$this->_data['Content']['ReleaseCatalogNumber']->setValue($value);
+		$this->_data['Fields']['ReleaseCatalogNumber']->setValue($value);
 		return $this;
 	}
 	public function setEAN($value = null)
 	{
-		$this->_data['Content']['EAN']->setValue(EanFormatter::formatEan($value));
+		$this->_data['Fields']['EAN']->setValue(EanFormatter::formatEan($value));
 		return $this;
 	}
 	public function setISRC($value = null)
 	{
-		$this->_data['Content']['ISRC']->setValue(IsrcFormatter::formatIsrc($value));
+		$this->_data['Fields']['ISRC']->setValue(IsrcFormatter::formatIsrc($value));
 		return $this;
 	}
 	public function setRecordingFormat($value = null)
 	{
-		$this->_data['Content']['RecordingFormat']->setValue($value);
+		$this->_data['Fields']['RecordingFormat']->setValue($value);
 		return $this;
 	}
 	public function setRecordingTechnique($value = null)
 	{
-		$this->_data['Content']['RecordingTechnique']->setValue($value);
+		$this->_data['Fields']['RecordingTechnique']->setValue($value);
 		return $this;
 	}
 	public function setMediaType($value = null)
 	{
-		$this->_data['Content']['MediaType']->setValue($value);
+		$this->_data['Fields']['MediaType']->setValue($value);
 		return $this;
 	}
 	public function setRecordingTitle($value = null)
 	{
-		$this->_data['Content']['RecordingTitle']->setValue($value);
+		$this->_data['Fields']['RecordingTitle']->setValue($value);
 		return $this;
 	}
 	public function setVersionTitle($value = null)
 	{
-		$this->_data['Content']['VersionTitle']->setValue($value);
+		$this->_data['Fields']['VersionTitle']->setValue($value);
 		return $this;
 	}
 	public function setDisplayArtist($value = null)
 	{
-		$this->_data['Content']['DisplayArtist']->setValue($value);
+		$this->_data['Fields']['DisplayArtist']->setValue($value);
 		return $this;
 	}
 	public function setRecordLabel($value = null)
 	{
-		$this->_data['Content']['RecordLabel']->setValue($value);
+		$this->_data['Fields']['RecordLabel']->setValue($value);
 		return $this;
 	}
 	public function setISRCValidity($value = null)
 	{
-		$this->_data['Content']['ISRCValidity']->setValue($value);
+		$this->_data['Fields']['ISRCValidity']->setValue($value);
 		return $this;
 	}
 	public function setSubmitterRecordingIdentifier($value = null)
 	{
-		$this->_data['Content']['SubmitterRecordingIdentifier']->setValue($value);
+		$this->_data['Fields']['SubmitterRecordingIdentifier']->setValue($value);
 		return $this;
 	}
 
@@ -311,67 +312,67 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getReleaseDate()
 	{
-		return $this->_data['Content']['ReleaseDate']->getRawValue();
+		return $this->_data['Fields']['ReleaseDate']->getRawValue();
 	}
 	public function getReleaseDuration()
 	{
-		return $this->_data['Content']['ReleaseDuration']->getRawValue();
+		return $this->_data['Fields']['ReleaseDuration']->getRawValue();
 	}
 	public function getAlbumTitle()
 	{
-		return $this->_data['Content']['AlbumTitle']->getRawValue();
+		return $this->_data['Fields']['AlbumTitle']->getRawValue();
 	}
 	public function getAlbumLabel()
 	{
-		return $this->_data['Content']['AlbumLabel']->getRawValue();
+		return $this->_data['Fields']['AlbumLabel']->getRawValue();
 	}
 	public function getReleaseCatalogNumber()
 	{
-		return $this->_data['Content']['ReleaseCatalogNumber']->getRawValue();
+		return $this->_data['Fields']['ReleaseCatalogNumber']->getRawValue();
 	}
 	public function getEAN()
 	{
-		return $this->_data['Content']['EAN']->getRawValue();
+		return $this->_data['Fields']['EAN']->getRawValue();
 	}
 	public function getISRC()
 	{
-		return $this->_data['Content']['ISRC']->getRawValue();
+		return $this->_data['Fields']['ISRC']->getRawValue();
 	}
 	public function getRecordingFormat()
 	{
-		return $this->_data['Content']['RecordingFormat']->getRawValue();
+		return $this->_data['Fields']['RecordingFormat']->getRawValue();
 	}
 	public function getRecordingTechnique()
 	{
-		return $this->_data['Content']['RecordingTechnique']->getRawValue();
+		return $this->_data['Fields']['RecordingTechnique']->getRawValue();
 	}
 	public function getMediaType()
 	{
-		return $this->_data['Content']['MediaType']->getRawValue();
+		return $this->_data['Fields']['MediaType']->getRawValue();
 	}
 	public function getRecordingTitle()
 	{
-		return $this->_data['Content']['RecordingTitle']->getRawValue();
+		return $this->_data['Fields']['RecordingTitle']->getRawValue();
 	}
 	public function getVersionTitle()
 	{
-		return $this->_data['Content']['VersionTitle']->getRawValue();
+		return $this->_data['Fields']['VersionTitle']->getRawValue();
 	}
 	public function getDisplayArtist()
 	{
-		return $this->_data['Content']['DisplayArtist']->getRawValue();
+		return $this->_data['Fields']['DisplayArtist']->getRawValue();
 	}
 	public function getRecordLabel()
 	{
-		return $this->_data['Content']['RecordLabel']->getRawValue();
+		return $this->_data['Fields']['RecordLabel']->getRawValue();
 	}
 	public function getISRCValidity()
 	{
-		return $this->_data['Content']['ISRCValidity']->getRawValue();
+		return $this->_data['Fields']['ISRCValidity']->getRawValue();
 	}
 	public function getSubmitterRecordingIdentifier()
 	{
-		return $this->_data['Content']['SubmitterRecordingIdentifier']->getRawValue();
+		return $this->_data['Fields']['SubmitterRecordingIdentifier']->getRawValue();
 	}
 
 	/**

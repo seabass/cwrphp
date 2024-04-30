@@ -22,23 +22,21 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	private $TERRecords;
-
-
 	public function __construct(\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('AGR');
 
 		$this->TransactionGroup = $TransactionGroup;
-		
-		$this->TERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();
-		
+
+		// Create Records and Structures (in order of export)
+		$this->_addRecord('TERRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
 
 		// Create DataElements
 		$this->addPrefixData();
 
 
-		$this->_addContentDataElement('SubmitterAgreementNumber', [
+		$this->_addField('SubmitterAgreementNumber', [
 			"Name"			=> "Submitter Agreement Number",
 			"Start"			=> 20,
 			"Size"			=> 14,
@@ -46,7 +44,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the agreement number unique to the submitter under which this publisher has acquired the rights to this work.",
 		]);
-		$this->_addContentDataElement('InternationalStandardAgreementCode', [
+		$this->_addField('InternationalStandardAgreementCode', [
 			"Name"			=> "International Standard Agreement Code",
 			"Start"			=> 34,
 			"Size"			=> 14,
@@ -54,7 +52,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The ISAC that has been assigned to the agreement under which this publisher share is to be administered.",
 		]);
-		$this->_addContentDataElement('AgreementType', [
+		$this->_addField('AgreementType', [
 			"Name"			=> "Agreement Type",
 			"Start"			=> 48,
 			"Size"			=> 2,
@@ -63,7 +61,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Code defining the category of agreement. The values reside in the Agreement Type Table.",
 			"LookupTable"	=> "AgreementType",
 		]);
-		$this->_addContentDataElement('AgreementDateStart', [
+		$this->_addField('AgreementDateStart', [
 			"Name"			=> "Agreement Date Start",
 			"Start"			=> 50,
 			"Size"			=> 8,
@@ -71,7 +69,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date on which the transfer of rights to the acquiring party becomes effective. This field is mandatory.",
 		]);
-		$this->_addContentDataElement('AgreementDateEnd', [
+		$this->_addField('AgreementDateEnd', [
 			"Name"			=> "Agreement Date End",
 			"Start"			=> 58,
 			"Size"			=> 8,
@@ -79,7 +77,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The date on which the transfer of rights to the acquiring party ceases except for the agreed provisions concerning entitlements such as a collection.",
 		]);
-		$this->_addContentDataElement('RetentionDateEnd', [
+		$this->_addField('RetentionDateEnd', [
 			"Name"			=> "Retention Date End",
 			"Start"			=> 66,
 			"Size"			=> 8,
@@ -89,7 +87,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		]);
 
 
-		$this->_addContentDataElement('PriorRoyaltyStatus', [
+		$this->_addField('PriorRoyaltyStatus', [
 			"Name"			=> "Prior Royalty Status",
 			"Start"			=> 74,
 			"Size"			=> 1,
@@ -99,7 +97,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Indicates whether or not the acquiring party is entitled to collect monies that were accrued before the Agreement Start Date of this agreement but not yet distributed by the societies. Possible values are: <N>one, or <A>ll, or <D>ate (the latter indicating a date is entered in Prior Royalty Start Date).",
 			"LookupTable"	=> "PriorRoyaltyStatus",
 		]);
-		$this->_addContentDataElement('PriorRoyaltyStartDate', [
+		$this->_addField('PriorRoyaltyStartDate', [
 			"Name"			=> "Prior Royalty Start Date",
 			"Start"			=> 75,
 			"Size"			=> 8,
@@ -107,7 +105,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Date before the Agreement Start Date of this agreement from which royalties are accrued to which the acquiring party is entitled to collect monies not yet distributed by societies. This date must be entered if and only if the Prior Royalty Status is 'D'ate.",
 		]);
-		$this->_addContentDataElement('PostTermCollectionStatus', [
+		$this->_addField('PostTermCollectionStatus', [
 			"Name"			=> "Post-term Collection Status",
 			"Start"			=> 83,
 			"Size"			=> 1,
@@ -117,7 +115,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Number assigned to the work by the publisher submitting or receiving the file. This number must be unique for the publisher.",
 			"LookupTable"	=> "PostTermCollectionStatus",
 		]);
-		$this->_addContentDataElement('PostTermCollectionEndDate', [
+		$this->_addField('PostTermCollectionEndDate', [
 			"Name"			=> "Post-term Collection End Date",
 			"Start"			=> 84,
 			"Size"			=> 8,
@@ -125,7 +123,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The date until which the acquiring party is entitled to collect monies that were accrued before the Retention End Date (if it exists), or else the Agreement End Date but not yet distributed by the societies. This date must be after the Retention End Date (if it exists), or else the Agreement End Date. This date must be entered if and only if the Post-term Collection Status is 'D'ate.",
 		]);
-		$this->_addContentDataElement('DateOfSignatureOfAgreement', [
+		$this->_addField('DateOfSignatureOfAgreement', [
 			"Name"			=> "Date of Signature of Agreement",
 			"Start"			=> 92,
 			"Size"			=> 8,
@@ -133,7 +131,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The date when the written form of the agreement (the contract) was signed.",
 		]);
-		$this->_addContentDataElement('NumberOfWorks', [
+		$this->_addField('NumberOfWorks', [
 			"Name"			=> "Number of Works",
 			"Start"			=> 100,
 			"Size"			=> 5,
@@ -141,7 +139,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number of works registered subject to this agreement specific to this file.",
 		]);
-		$this->_addContentDataElement('SalesAndManufactureClause', [
+		$this->_addField('SalesAndManufactureClause', [
 			"Name"			=> "Sales / Manufacture Clause Date",
 			"Start"			=> 105,
 			"Size"			=> 8,
@@ -150,7 +148,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Original copyright date of the work.",
 			"LookupTable"	=> "FilesManufactureClause",
 		]);
-		$this->_addContentDataElement('CopyrightNumber', [
+		$this->_addField('CopyrightNumber', [
 			"Name"			=> "Copyright Number",
 			"Start"			=> 115,
 			"Size"			=> 12,
@@ -158,7 +156,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright number of the work.",
 		]);
-		$this->_addContentDataElement('SharesChange', [
+		$this->_addField('SharesChange', [
 			"Name"			=> "Shares change",
 			"Start"			=> 106,
 			"Size"			=> 1,
@@ -166,7 +164,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If the shares for the writer interest can change as a result of sub-publication or similar reason, set this field to “Y”. Default is “N”.",
 		]);
-		$this->_addContentDataElement('AdvanceGiven', [
+		$this->_addField('AdvanceGiven', [
 			"Name"			=> "Advance Given",
 			"Start"			=> 107,
 			"Size"			=> 1,
@@ -174,7 +172,7 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "If there is an advance paid for this agreement, set this field to “Y”. Default is “N”.",
 		]);
-		$this->_addContentDataElement('SocietyAssignedAgreementNumber', [
+		$this->_addField('SocietyAssignedAgreementNumber', [
 			"Name"			=> "Society-assigned Agreement Number",
 			"Start"			=> 108,
 			"Size"			=> 14,
@@ -194,14 +192,14 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 	public function countTERRecords()
 	{
-		return sizeof($this->TERRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['TERRecords']);
 	}
 	public function createTERRecord()
 	{
 		$TER = $this->TransactionGroup->createDetailRecord('TER', $this);
 		$TER->setTransactionSequenceNumber($this->countTERRecords() + 1);
 
-		$this->TERRecords[] = $TER;
+		$this->_data[Model::MODEL_TYPE_RECORD]['TERRecords'][] = $TER;
 		return $TER;
 	}
 
@@ -215,87 +213,87 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 	public function setSubmitterAgreementNumber($value = null)
 	{
-		$this->_data['Content']['SubmitterAgreementNumber']->setValue($value);
+		$this->_data['Fields']['SubmitterAgreementNumber']->setValue($value);
 		return $this;
 	}
 	public function setInternationalStandardAgreementCode($value = null)
 	{
-		$this->_data['Content']['InternationalStandardAgreementCode']->setValue($value);
+		$this->_data['Fields']['InternationalStandardAgreementCode']->setValue($value);
 		return $this;
 	}
 	public function setAgreementType($value = null)
 	{
-		$this->_data['Content']['AgreementType']->setValue($value);
+		$this->_data['Fields']['AgreementType']->setValue($value);
 		return $this;
 	}
 	public function setAgreementDateStart($value = null)
 	{
-		$this->_data['Content']['AgreementDateStart']->setValue($value);
+		$this->_data['Fields']['AgreementDateStart']->setValue($value);
 		return $this;
 	}
 	public function setAgreementDateEnd($value = null)
 	{
-		$this->_data['Content']['AgreementDateEnd']->setValue($value);
+		$this->_data['Fields']['AgreementDateEnd']->setValue($value);
 		return $this;
 	}
 	public function setRetentionDateEnd($value = null)
 	{
-		$this->_data['Content']['RetentionDateEnd']->setValue($value);
+		$this->_data['Fields']['RetentionDateEnd']->setValue($value);
 		return $this;
 	}
 	public function setPriorRoyaltyStatus($value = null)
 	{
-		$this->_data['Content']['PriorRoyaltyStatus']->setValue($value);
+		$this->_data['Fields']['PriorRoyaltyStatus']->setValue($value);
 		return $this;
 	}
 	public function setPriorRoyaltyStartDate($value = null)
 	{
-		$this->_data['Content']['PriorRoyaltyStartDate']->setValue($value);
+		$this->_data['Fields']['PriorRoyaltyStartDate']->setValue($value);
 		return $this;
 	}
 	public function setPostTermCollectionStatus($value = null)
 	{
-		$this->_data['Content']['PostTermCollectionStatus']->setValue($value);
+		$this->_data['Fields']['PostTermCollectionStatus']->setValue($value);
 		return $this;
 	}
 	public function setPostTermCollectionEndDate($value = null)
 	{
-		$this->_data['Content']['PostTermCollectionEndDate']->setValue($value);
+		$this->_data['Fields']['PostTermCollectionEndDate']->setValue($value);
 		return $this;
 	}
 	public function setDateOfSignatureOfAgreement($value = null)
 	{
-		$this->_data['Content']['DateOfSignatureOfAgreement']->setValue($value);
+		$this->_data['Fields']['DateOfSignatureOfAgreement']->setValue($value);
 		return $this;
 	}
 	public function setNumberOfWorks($value = null)
 	{
-		$this->_data['Content']['NumberOfWorks']->setValue($value);
+		$this->_data['Fields']['NumberOfWorks']->setValue($value);
 		return $this;
 	}
 	public function setSalesAndManufactureClause($value = null)
 	{
-		$this->_data['Content']['SalesAndManufactureClause']->setValue($value);
+		$this->_data['Fields']['SalesAndManufactureClause']->setValue($value);
 		return $this;
 	}
 	public function setCopyrightNumber($value = null)
 	{
-		$this->_data['Content']['CopyrightNumber']->setValue($value);
+		$this->_data['Fields']['CopyrightNumber']->setValue($value);
 		return $this;
 	}
 	public function setSharesChange($value = null)
 	{
-		$this->_data['Content']['SharesChange']->setValue($value);
+		$this->_data['Fields']['SharesChange']->setValue($value);
 		return $this;
 	}
 	public function setAdvanceGiven($value = null)
 	{
-		$this->_data['Content']['AdvanceGiven']->setValue($value);
+		$this->_data['Fields']['AdvanceGiven']->setValue($value);
 		return $this;
 	}
 	public function setSocietyAssignedAgreementNumber($value = null)
 	{
-		$this->_data['Content']['SocietyAssignedAgreementNumber']->setValue($value);
+		$this->_data['Fields']['SocietyAssignedAgreementNumber']->setValue($value);
 		return $this;
 	}
 
@@ -308,71 +306,71 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 	public function getSubmitterAgreementNumber()
 	{
-		return $this->_data['Content']['SubmitterAgreementNumber']->getRawValue();
+		return $this->_data['Fields']['SubmitterAgreementNumber']->getRawValue();
 	}
 	public function getInternationalStandardAgreementCode()
 	{
-		return $this->_data['Content']['InternationalStandardAgreementCode']->getRawValue();
+		return $this->_data['Fields']['InternationalStandardAgreementCode']->getRawValue();
 	}
 	public function getAgreementType()
 	{
-		return $this->_data['Content']['AgreementType']->getRawValue();
+		return $this->_data['Fields']['AgreementType']->getRawValue();
 	}
 	public function getAgreementDateStart()
 	{
-		return $this->_data['Content']['AgreementDateStart']->getRawValue();
+		return $this->_data['Fields']['AgreementDateStart']->getRawValue();
 	}
 	public function getAgreementDateEnd()
 	{
-		return $this->_data['Content']['AgreementDateEnd']->getRawValue();
+		return $this->_data['Fields']['AgreementDateEnd']->getRawValue();
 	}
 	public function getRetentionDateEnd()
 	{
-		return $this->_data['Content']['RetentionDateEnd']->getRawValue();
+		return $this->_data['Fields']['RetentionDateEnd']->getRawValue();
 	}
 	public function getPriorRoyaltyStatus()
 	{
-		return $this->_data['Content']['PriorRoyaltyStatus']->getRawValue();
+		return $this->_data['Fields']['PriorRoyaltyStatus']->getRawValue();
 	}
 	public function getPriorRoyaltyStartDate()
 	{
-		return $this->_data['Content']['PriorRoyaltyStartDate']->getRawValue();
+		return $this->_data['Fields']['PriorRoyaltyStartDate']->getRawValue();
 	}
 	public function getPostTermCollectionStatus()
 	{
-		return $this->_data['Content']['PostTermCollectionStatus']->getRawValue();
+		return $this->_data['Fields']['PostTermCollectionStatus']->getRawValue();
 	}
 	public function getPostTermCollectionEndDate()
 	{
-		return $this->_data['Content']['PostTermCollectionEndDate']->getRawValue();
+		return $this->_data['Fields']['PostTermCollectionEndDate']->getRawValue();
 	}
 	public function getDateOfSignatureOfAgreement()
 	{
-		return $this->_data['Content']['DateOfSignatureOfAgreement']->getRawValue();
+		return $this->_data['Fields']['DateOfSignatureOfAgreement']->getRawValue();
 	}
 	public function getNumberOfWorks()
 	{
-		return $this->_data['Content']['NumberOfWorks']->getRawValue();
+		return $this->_data['Fields']['NumberOfWorks']->getRawValue();
 	}
 	public function getSalesAndManufactureClause()
 	{
-		return $this->_data['Content']['SalesAndManufactureClause']->getRawValue();
+		return $this->_data['Fields']['SalesAndManufactureClause']->getRawValue();
 	}
 	public function getCopyrightNumber()
 	{
-		return $this->_data['Content']['CopyrightNumber']->getRawValue();
+		return $this->_data['Fields']['CopyrightNumber']->getRawValue();
 	}
 	public function getSharesChange()
 	{
-		return $this->_data['Content']['SharesChange']->getRawValue();
+		return $this->_data['Fields']['SharesChange']->getRawValue();
 	}
 	public function getAdvanceGiven()
 	{
-		return $this->_data['Content']['AdvanceGiven']->getRawValue();
+		return $this->_data['Fields']['AdvanceGiven']->getRawValue();
 	}
 	public function getSocietyAssignedAgreementNumber()
 	{
-		return $this->_data['Content']['SocietyAssignedAgreementNumber']->getRawValue();
+		return $this->_data['Fields']['SocietyAssignedAgreementNumber']->getRawValue();
 	}
 	
 

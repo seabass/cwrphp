@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\System;
 
+use \Cwrphp\Model;
 use \Cwrphp\Trait\ConfigTrait;
 use \Cwrphp\Formatter\TextFormatter;
 use \Cwrphp\Formatter\Formatter;
@@ -152,21 +153,6 @@ class RecordLine
 		return $Text;
 	}
 
-	public function initFromDataElements(array $DataElements = [])
-	{
-
-		if($DataElements) {
-			foreach($DataElements as $DataElement)
-			{
-				$this->length += (int) $DataElement->getSize();
-			}
-		}
-
-
-		return $this->length;
-	}
-
-
 
 	private function getColorStart(\Cwrphp\Data\DataElement $DataElement = null)
 	{
@@ -202,143 +188,109 @@ class Textadapter extends \Cwrphp\Root
 	}
 
 
-	public function collectDataFomTransmission( $Model)
-	{
-		$this->collectDataFomModel($Model);
-
-		/*
-		TODO: split into collection and parsing of collected and ordered Records
-		*/
-	}
-
-
 	/**
-	 * Collect _data from a Model
-	 * It should have Exportables. We loop through those. 
-	 * For any new instances of a Model or Collection, we cycle through
+	 * Collect _data from a Model and populates the Textadapter's Lines
+	 * Each Model should have Exportables. We loop through those. 
 	 * 
 	 * TODO: cyclical redundancy check
 	 */
-	public function collectDataFomModel( $Model)
+	public function setModel($Model)
 	{
-
-		$Model_class = get_class($Model);
-
-		/*
-		if($Data_key instanceof \Cwrphp\Model\Record) {
-			$Record_type = $Model->getRecordType();
-		}
-		*/
-
-		if(!$Model->_data) {
-			throw new Exception("Data missing for data collection in model " . $Model_class);
-		}
-
-		$Model_has_prefixes = false;
-		if(
-			isset($Model->_data['Prefix']) 
-			&& $Model->_data['Prefix']
-		) {
-			$Model_has_prefixes = true;
-		}
-
-
-		if($Model->Exportables)
+		if($Model)
 		{
-			foreach($Model->Exportables as $Exportable_key)
-			{
-				$Data_key = $Model->_data['Content'][$Exportable_key];
-				$Data_key_class = get_class($Data_key);
+			$this->processModelExportables($Model);
+		}
+	}
 
-				if(!isset($Model->_data['Content'][$Exportable_key])) {
-					throw new Exception('Bad configuration: Model ' . $Model_class . ' is missing _data for key ' . $Exportable_key);
+
+	// Loop through a model's Exportablesand collect data
+	// @param Model is explicitely provided
+	private function processModelExportables($Model)
+	{
+		if(!$Model) {
+			return false;
+		}
+
+		$Record_class = get_class($Model);
+
+
+		if(!method_exists($Model, 'getExportables'))
+		{
+			die('Model does not have getExportables fn');
+		}
+
+		$Exportables = $Model->getExportables();
+
+		if($Exportables)
+		{
+			/**
+			 * Loop through Exportables
+			 * If the Model is a Record type, process field data first (order does not matter)
+			 * THEN process Structure/Records data
+			  
+			
+				$this->Exportables = [
+					'Traversable' => [
+						[datatype, data]
+					],
+					Model::MODEL_TYPE_FIELD => ['a', 'b'],
+				];
+			 */
+
+
+			// Collect data from the CURRENT record
+			if(Model::MODEL_TYPE_RECORD == $Model->getModelType())
+			{
+				// Only models have Fields
+				$this->buildLinesFromRecordFields($Model);
+			}
+
+			// Then loop through Traversable Structure/Records
+			// These are automatically created in the base Model
+			foreach($Exportables['Traversable'] as $Exportable_item)
+			{
+				// ModelType must be [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD]
+				$ModelType = $Exportable_item[0];
+				if(!in_array($ModelType, [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD]))
+				{
+					die('bad ModelType');
+				}
+
+				// ModelName is the second element
+				$ModelName = $Exportable_item[1];
+
+				$Data_key = $Model->_data[$ModelType][$ModelName];
+
+				if(is_null($Data_key))
+				{
+					return;
 				}
 
 
 				// If it's a Collection, we parse through each item.
-				if($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection) {
-					$this->collectDataFomCollection($Data_key);
-				}
-
-				// If it's another Model, we loop back here for the Model
-				if($Data_key instanceof \Cwrphp\Model) {
-					$this->collectDataFomModel($Data_key);
-				}
-
-				// Finally, if it's a DataElement, we rescue it from the foreach loop and parse
-				if($Data_key instanceof \Cwrphp\Data\DataElement) {
-					$this->DataElements[] = $Data_key;
-
-				}
-			}
-
-
-
-			// If there are this->DataElements on the list, loop through and parse data and values
-			if($this->DataElements)
-			{
-				// If the Model has prefixes (it's a record/transaction header), we splice in extra data
-				$TransactionSequenceNumber = null;
-				$RecordSequenceNumber = null;
-
-				if($Model_has_prefixes)
+				if($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection)
 				{
-					$TransactionSequenceNumber = $Model->getTransactionSequenceNumber();
-					$RecordSequenceNumber = $Model->getRecordSequenceNumber();
-				}
 
-
-				// RecordLine is a temp object
-				$current_RecordLine = new RecordLine();
-
-				$current_RecordLine->initFromDataElements($Record->DataElements);
-
-				$Record_type = null;
-				if($Data_key instanceof \Cwrphp\Model\Record) {
-					$Record_type = $Model->getRecordType();
-				}
-				//echo sizeof($this->DataElements) . ' DataElements found ' . $Record_type  . '(' . $Data_key_class . ')'. PHP_EOL;
-
-				if(true) {
-					if($Model_has_prefixes && $Model->_data['Prefix']) {
-
-						foreach($Model->_data['Prefix'] as $DataElement)
-						{
-
-							$current_RecordLine->setDataElement($DataElement);
-						}
-					}
-
-					// Parse DataElement Data, and insert it
-					foreach($this->DataElements as $DataElement)
+					foreach($Data_key as $k => $subModel)
 					{
-						$FormattedValue = $DataElement->getFormattedValue();
-
-						if($FormattedValue)
+						if(!$subModel)
 						{
-
-							/*
-							echo '  Inserting ' 
-								. $DataElement->getName() . ' ' 
-								. '(' . $DataElement->getSize() . ') ' 
-								. ' at position ' . ($DataPosition)
-								. ' with value "' . $DataElement->getFormattedValue() . '" ' 
-
-								. PHP_EOL;
-							*/
-							
-							
-							$current_RecordLine->setDataElement($DataElement);
+							//continue;
 						}
+						$this->processModelExportables($subModel);
 					}
+				} else
+				{
+					$this->processModelExportables($Data_key);
+
 				}
 
-
-				$this->Lines[] = $current_RecordLine->getDataText();
 			}
+		} else {
+			// Nothing to export? Catch?
 		}
-	}
 
+	}
 
 	/**
 	 * Collect _data from a Model
@@ -347,12 +299,11 @@ class Textadapter extends \Cwrphp\Root
 	 * 
 	 * TODO: cyclical redundancy check
 	 */
-	//public function collectDataFomRecord(\Cwrphp\Model\Record $Record)
-	public function collectDataFomRecord($Record)
+	//public function buildLinesFromRecordFields(\Cwrphp\Model\Record $Record)
+	public function buildLinesFromRecordFields($Record)
 	{
 
 		$Record_class = get_class($Record);
-
 		/*
 		// Double check that Class and RecordType match
 		$Record_type = null;
@@ -363,30 +314,16 @@ class Textadapter extends \Cwrphp\Root
 		var_dump($Record_type);
 		*/
 
-		
-
 		if(!$Record->_data) {
 			throw new Exception("Data missing for data collection in model " . $Record_class);
 		}
 
 		// RecordLine is a temp object
 		$current_RecordLine = new RecordLine();
-		if($Record->_data['Content']) {
-			$current_RecordLine->initFromDataElements($Record->_data['Content']);
-		}
 
-		if(isset($Record->_data['Prefix']) && $Record->_data['Prefix'])
+		if(isset($Record->_data['Fields']) && $Record->_data['Fields'])
 		{
-			foreach($Record->_data['Prefix'] as $DataElement)
-			{
-
-				$current_RecordLine->setDataElement($DataElement);
-			}
-		}
-
-		if(isset($Record->_data['Content']) && $Record->_data['Content'])
-		{
-			foreach($Record->_data['Content'] as $Key => $DataElement)
+			foreach($Record->_data['Fields'] as $Key => $DataElement)
 			{
 				$FormattedValue = $DataElement->getFormattedValue();
 
@@ -447,26 +384,6 @@ class Textadapter extends \Cwrphp\Root
 		}
 
 		return $Text;
-	}
-
-
-	public function collectDataFomCollection(\Cwrphp\Model\GenericDataStructure\Collection $Collection)
-	{
-		foreach($Collection as $k => $Model)
-		{
-
-			$Model_class = get_class($Model);
-			//var_dump($Model_class);
-
-			$this->collectDataFomModel($Model);
-		}
-	}
-
-
-
-
-	private function getExportables($Model) {
-		return $Model->Exportables;
 	}
 
 

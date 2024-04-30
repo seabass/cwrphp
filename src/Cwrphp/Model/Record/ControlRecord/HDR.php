@@ -6,6 +6,7 @@ namespace Cwrphp\Model\Record\ControlRecord;
 
 use \Cwrphp\Model;
 use \Cwrphp\Data\DataElement;
+use \Cwrphp\Formatter\CwrFormatter;
 use \Cwrphp\Data\FormatData;
 use \Cwrphp\Data\RequiredData;
 
@@ -32,7 +33,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		$this->Transmission = $Transmission;
 
 		// Create DataElements
-		$this->_addContentDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
@@ -42,67 +43,91 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Value"			=> "HDR",
 			"LookupTable"	=> "RecordType",
 		]);
-		$this->_addContentDataElement('SenderType', [
+		$this->_addField('SenderType', [
 			"Name"			=> "Sender Type",
 			"Start"			=> 4,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->SendingEntity->getEntityType();
+			},
 		]);
-		$this->_addContentDataElement('SenderID', [
+		$this->_addField('SenderID', [
 			"Name"			=> "Sender ID",
 			"Start"			=> 6,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->SendingEntity->getEntityID();
+			},
 		]);
-		$this->_addContentDataElement('SenderName', [
+		$this->_addField('SenderName', [
 			"Name"			=> "Sender Name",
 			"Start"			=> 15,
 			"Size"			=> 45,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of the sender (publisher, society, agency)",
+			"DynamicValue"	=> function()
+			{
+				return $this->Transmission->SendingEntity->getEntityName();
+			},
 		]);
-		$this->_addContentDataElement('EDIStandardVersionNumber', [
+		$this->_addField('EDIStandardVersionNumber', [
 			"Name"			=> "EDI Standard Version Number",
 			"Start"			=> 60,
 			"Size"			=> 5,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
-			"DefaultValue"	=> $this->getConfig('EDI_VERSION'),
+			"DynamicValue"	=> function()
+			{
+				return $this->getConfig('EDI_VERSION');
+			},
 		]);
-		$this->_addContentDataElement('CreationDate', [
+		$this->_addField('CreationDate', [
 			"Name"			=> "Creation Date",
 			"Start"			=> 65,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was created.",
-			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT)
+			"DynamicValue"	=> function()
+			{
+				return date_format($this->getConfig('CreationDate'), self::DATE_FORMAT);
+			},
 		]);
-		$this->_addContentDataElement('CreationTime', [
+		$this->_addField('CreationTime', [
 			"Name"			=> "Creation Time",
 			"Start"			=> 73,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The time of day that this file was created.",
-			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
+			"DynamicValue"	=> function()
+			{
+				return date_format($this->getConfig('CreationDate'), self::TIME_FORMAT);
+			},
 		]);
-		$this->_addContentDataElement('TransmissionDate', [
+		$this->_addField('TransmissionDate', [
 			"Name"			=> "Transmission Date",
 			"Start"			=> 79,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
-			"DefaultValue"	=> date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
+			"DynamicValue"	=> function()
+			{
+				return date_format($this->getConfig('CreationDate'), self::DATE_FORMAT);
+			},
 		]);
-		$this->_addContentDataElement('CharacterSet', [
+		$this->_addField('CharacterSet', [
 			"Name"			=> "Character Set",
 			"Start"			=> 87,
 			"Size"			=> 15,
@@ -111,15 +136,18 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
 			"LookupTable"	=> "CharacterSet",
 		]);
-		$this->_addContentDataElement('Version', [
+		$this->_addField('Version', [
 			"Name"			=> "Version",
 			"Start"			=> 102,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr version (2.2)",
+			"DynamicValue"	=> function() {
+				return CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
+			},
 		]);
-		$this->_addContentDataElement('Revision', [
+		$this->_addField('Revision', [
 			"Name"			=> "Revision",
 			"Start"			=> 105,
 			"Size"			=> 3,
@@ -127,23 +155,27 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr revision number",
 		]);
-		$this->_addContentDataElement('SoftwarePackage', [
+		$this->_addField('SoftwarePackage', [
 			"Name"			=> "Software Package",
 			"Start"			=> 108,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the software package from which the file originated",
-			"DefaultValue"	=> self::APPLICATION_NAME,
+			"DynamicValue"	=> function() {
+				return self::APPLICATION_NAME;
+			},
 		]);
-		$this->_addContentDataElement('SoftwarePackageVersion', [
+		$this->_addField('SoftwarePackageVersion', [
 			"Name"			=> "Software Package Version",
 			"Start"			=> 138,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Version of the software package from which the file originated",
-			"DefaultValue"	=> self::APPLICATION_VERSION,
+			"DynamicValue"	=> function() {
+				return self::APPLICATION_VERSION;
+			},
 		]);
 
 		return $this;
@@ -158,49 +190,49 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 	public function setSenderType($value)
 	{
-		$this->_data['Content']['SenderType']->setValue($value);
+		$this->_data['Fields']['SenderType']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
-		$this->_data['Content']['SenderID']->setValue($value);
+		$this->_data['Fields']['SenderID']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderName($value)
 	{
-		$this->_data['Content']['SenderName']->setValue($value);
+		$this->_data['Fields']['SenderName']->setValue($value);
 		return $this;
 	}
 
 	public function setEDIStandardVersionNumber($value)
 	{
-		$this->_data['Content']['RecordType']->setValue($EDIStandardVersionNumber);
+		$this->_data['Fields']['RecordType']->setValue($EDIStandardVersionNumber);
 		return $this;
 	}
 
 	public function setCreationDate($value)
 	{
-		$this->_data['Content']['CreationDate']->setValue($value);
+		$this->_data['Fields']['CreationDate']->setValue($value);
 		return $this;
 	}
 
 	public function setCreationTime($value)
 	{
-		$this->_data['Content']['CreationTime']->setValue($value);
+		$this->_data['Fields']['CreationTime']->setValue($value);
 		return $this;
 	}
 
 	public function setTransmissionDate($value)
 	{
-		$this->_data['Content']['RecordType']->TransmissionDate($value);
+		$this->_data['Fields']['RecordType']->TransmissionDate($value);
 		return $this;
 	}
 
 	public function setCharacterSet($value)
 	{
-		$this->_data['Content']['CharacterSet']->setValue($value);
+		$this->_data['Fields']['CharacterSet']->setValue($value);
 		return $this;
 	}
 
@@ -212,40 +244,40 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 
 	public function getSenderType() {
-		return $this->_data['Content']['SenderType']->getRawValue();
+		return $this->_data['Fields']['SenderType']->getRawValue();
 	}
 	public function getSenderID() {
-		return $this->_data['Content']['SenderID']->getRawValue();
+		return $this->_data['Fields']['SenderID']->getRawValue();
 	}
 	public function getSenderName() {
-		return $this->_data['Content']['SenderName']->getRawValue();
+		return $this->_data['Fields']['SenderName']->getRawValue();
 	}
 	public function getEDIStandardVersionNumber() {
-		return $this->_data['Content']['EDIStandardVersionNumber']->getRawValue();
+		return $this->_data['Fields']['EDIStandardVersionNumber']->getRawValue();
 	}
 	public function getCreationDate() {
-		return $this->_data['Content']['CreationDate']->getRawValue();
+		return $this->_data['Fields']['CreationDate']->getRawValue();
 	}
 	public function getCreationTime() {
-		return $this->_data['Content']['CreationTime']->getRawValue();
+		return $this->_data['Fields']['CreationTime']->getRawValue();
 	}
 	public function getTransmissionDate() {
-		return $this->_data['Content']['TransmissionDate']->getRawValue();
+		return $this->_data['Fields']['TransmissionDate']->getRawValue();
 	}
 	public function getCharacterSet() {
-		return $this->_data['Content']['CharacterSet']->getRawValue();
+		return $this->_data['Fields']['CharacterSet']->getRawValue();
 	}
 	public function getVersion() {
-		return $this->_data['Content']['Version']->getRawValue();
+		return $this->_data['Fields']['Version']->getRawValue();
 	}
 	public function getRevision() {
-		return $this->_data['Content']['Revision']->getRawValue();
+		return $this->_data['Fields']['Revision']->getRawValue();
 	}
 	public function getSoftwarePackage() {
-		return $this->_data['Content']['SoftwarePackage']->getRawValue();
+		return $this->_data['Fields']['SoftwarePackage']->getRawValue();
 	}
 	public function getSoftwarePackageVersion() {
-		return $this->_data['Content']['SoftwarePackageVersion']->getRawValue();
+		return $this->_data['Fields']['SoftwarePackageVersion']->getRawValue();
 	}
 	
 

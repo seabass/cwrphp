@@ -37,7 +37,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 		
-		$this->_addContentDataElement('AlternateTitle', [
+		$this->_addField('AlternateTitle', [
 			"Name"			=> "Alternate Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -45,7 +45,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "AKA or pseudonym of the work title.",
 		]);
-		$this->_addContentDataElement('TitleType', [
+		$this->_addField('TitleType', [
 			"Name"			=> "Title Type",
 			"Start"			=> 80,
 			"Size"			=> 2,
@@ -54,7 +54,7 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Indicates the type of alternate title presented on this record. These values reside in the Title Type Table.",
 			"LookupTable"	=> "TitleType",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 82,
 			"Size"			=> 2,
@@ -76,17 +76,17 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setAlternateTitle($value  = null)
 	{
-		$this->_data['Content']['AlternateTitle']->setValue($value);
+		$this->_data['Fields']['AlternateTitle']->setValue($value);
 		return $this;
 	}
 	public function setTitleType($value  = null)
 	{
-		$this->_data['Content']['TitleType']->setValue($value);
+		$this->_data['Fields']['TitleType']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value  = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -100,15 +100,15 @@ class ALT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getAlternateTitle()
 	{
-		return $this->_data['Content']['AlternateTitle']->getRawValue();
+		return $this->_data['Fields']['AlternateTitle']->getRawValue();
 	}
 	public function getTitleType()
 	{
-		return $this->_data['Content']['TitleType']->getRawValue();
+		return $this->_data['Fields']['TitleType']->getRawValue();
 	}
 	public function getLanguageCode()
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 	
 

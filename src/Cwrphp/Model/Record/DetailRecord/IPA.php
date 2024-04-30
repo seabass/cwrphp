@@ -34,7 +34,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->addPrefixData();
 
 
-		$this->_addContentDataElement('AgreementRoleCode', [
+		$this->_addField('AgreementRoleCode', [
 			"Name"			=> "Agreement Role Code",
 			"Start"			=> 20,
 			"Size"			=> 2,
@@ -44,7 +44,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "AgreementRole",
 		]);
 
-		$this->_addContentDataElement('InterestedPartyIPINameNumber', [
+		$this->_addField('InterestedPartyIPINameNumber', [
 			"Name"			=> "Interested Party IPI Name #",
 			"Start"			=> 22,
 			"Size"			=> 11,
@@ -54,7 +54,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "PublisherIpi",
 		]);
 
-		$this->_addContentDataElement('InterestedPartyIPIBaseNumber', [
+		$this->_addField('InterestedPartyIPIBaseNumber', [
 			"Name"			=> "IPI Base Number",
 			"Start"			=> 33,
 			"Size"			=> 13,
@@ -64,7 +64,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "WriterIPIBaseNumber",
 		]);
 
-		$this->_addContentDataElement('InterestedPartyNumber', [
+		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 46,
 			"Size"			=> 9,
@@ -72,7 +72,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitter’s unique identifier for this interested party.",
 		]);
-		$this->_addContentDataElement('InterestedPartyLastName', [
+		$this->_addField('InterestedPartyLastName', [
 			"Name"			=> "Interested Party Last Name",
 			"Start"			=> 55,
 			"Size"			=> 45,
@@ -80,7 +80,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The last name of this writer or the name of the publisher. Note that if the submitter does not have the ability to split first and last names of writers, the entire name should be entered in this field in the format “Last Name, First Name” including the comma after the last name.",
 		]);
-		$this->_addContentDataElement('InterestedPartyFirstName', [
+		$this->_addField('InterestedPartyFirstName', [
 			"Name"			=> "Interested Party First Name",
 			"Start"			=> 100,
 			"Size"			=> 30,
@@ -89,7 +89,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The first name of this writer along with all qualifying and middle names. An entry is only allowed if the Agreement type is OS or OG and the Agreement Role Code is Assignor.",
 		]);
 
-		$this->_addContentDataElement('PRAffiliationSociety', [
+		$this->_addField('PRAffiliationSociety', [
 			"Name"			=> "PR Affiliation Society",
 			"Start"			=> 130,
 			"Size"			=> 3,
@@ -100,7 +100,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"DefaultValue"	=> 0,
 		]);
 
-		$this->_addContentDataElement('PRShare', [
+		$this->_addField('PRShare', [
 			"Name"			=> "PR Share",
 			"Start"			=> 133,
 			"Size"			=> 5,
@@ -109,7 +109,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Defines the percentage of the performing rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100%. The PR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers performing rights or must be 00000 if the agreement does not cover performing rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
 
-		$this->_addContentDataElement('MRAffiliationSociety', [
+		$this->_addField('MRAffiliationSociety', [
 			"Name"			=> "MR Affiliation Society",
 			"Start"			=> 138,
 			"Size"			=> 3,
@@ -120,7 +120,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"DefaultValue"	=> 0,
 		]);
 
-		$this->_addContentDataElement('MRShare', [
+		$this->_addField('MRShare', [
 			"Name"			=> "MR Share",
 			"Start"			=> 141,
 			"Size"			=> 5,
@@ -129,7 +129,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Defines the percentage of the mechanical rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100.00. The MR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers the mechanical rights or to 000.00 if the agreement does not cover the mechanical rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
 
-		$this->_addContentDataElement('SRAffiliationSociety', [
+		$this->_addField('SRAffiliationSociety', [
 			"Name"			=> "SR Affiliation Society",
 			"Start"			=> 146,
 			"Size"			=> 3,
@@ -140,7 +140,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"DefaultValue"	=> 0,
 		]);
 
-		$this->_addContentDataElement('SRShare', [
+		$this->_addField('SRShare', [
 			"Name"			=> "SR Share",
 			"Start"			=> 149,
 			"Size"			=> 5,
@@ -160,62 +160,62 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setAgreementRoleCode($value = null)
 	{
-		$this->_data['Content']['AgreementRoleCode']->setValue($value);
+		$this->_data['Fields']['AgreementRoleCode']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyIPINameNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyIPINameNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyIPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyIPIBaseNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyIPIBaseNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Content']['InterestedPartyNumber']->setValue($value);
+		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyLastName($value = null)
 	{
-		$this->_data['Content']['InterestedPartyLastName']->setValue($value);
+		$this->_data['Fields']['InterestedPartyLastName']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyFirstName($value = null)
 	{
-		$this->_data['Content']['InterestedPartyFirstName']->setValue($value);
+		$this->_data['Fields']['InterestedPartyFirstName']->setValue($value);
 		return $this;
 	}
 	public function setPRAffiliationSociety($value = null)
 	{
-		$this->_data['Content']['PRAffiliationSociety']->setValue($value);
+		$this->_data['Fields']['PRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setPRShare($value = null)
 	{
-		$this->_data['Content']['PRShare']->setValue($value);
+		$this->_data['Fields']['PRShare']->setValue($value);
 		return $this;
 	}
 	public function setMRAffiliationSociety($value = null)
 	{
-		$this->_data['Content']['MRAffiliationSociety']->setValue($value);
+		$this->_data['Fields']['MRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setMRShare($value = null)
 	{
-		$this->_data['Content']['MRShare']->setValue($value);
+		$this->_data['Fields']['MRShare']->setValue($value);
 		return $this;
 	}
 	public function setSRAffiliationSociety($value = null)
 	{
-		$this->_data['Content']['SRAffiliationSociety']->setValue($value);
+		$this->_data['Fields']['SRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setSRShare($value = null)
 	{
-		$this->_data['Content']['SRShare']->setValue($value);
+		$this->_data['Fields']['SRShare']->setValue($value);
 		return $this;
 	}
 
@@ -228,51 +228,51 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getAgreementRoleCode($value = null)
 	{
-		return $this->_data['Content']['AgreementRoleCode']->getRawValue();
+		return $this->_data['Fields']['AgreementRoleCode']->getRawValue();
 	}
 	public function getInterestedPartyIPINameNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyIPINameNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyIPINameNumber']->getRawValue();
 	}
 	public function getInterestedPartyIPIBaseNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyIPIBaseNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyIPIBaseNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyNumber']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
 	}
 	public function getInterestedPartyLastName($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyLastName']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyLastName']->getRawValue();
 	}
 	public function getInterestedPartyFirstName($value = null)
 	{
-		return $this->_data['Content']['InterestedPartyFirstName']->getRawValue();
+		return $this->_data['Fields']['InterestedPartyFirstName']->getRawValue();
 	}
 	public function getPRAffiliationSociety($value = null)
 	{
-		return $this->_data['Content']['PRAffiliationSociety']->getRawValue();
+		return $this->_data['Fields']['PRAffiliationSociety']->getRawValue();
 	}
 	public function getPRShare($value = null)
 	{
-		return $this->_data['Content']['PRShare']->getRawValue();
+		return $this->_data['Fields']['PRShare']->getRawValue();
 	}
 	public function getMRAffiliationSociety($value = null)
 	{
-		return $this->_data['Content']['MRAffiliationSociety']->getRawValue();
+		return $this->_data['Fields']['MRAffiliationSociety']->getRawValue();
 	}
 	public function getMRShare($value = null)
 	{
-		return $this->_data['Content']['MRShare']->getRawValue();
+		return $this->_data['Fields']['MRShare']->getRawValue();
 	}
 	public function getSRAffiliationSociety($value = null)
 	{
-		return $this->_data['Content']['SRAffiliationSociety']->getRawValue();
+		return $this->_data['Fields']['SRAffiliationSociety']->getRawValue();
 	}
 	public function getSRShare($value = null)
 	{
-		return $this->_data['Content']['SRShare']->getRawValue();
+		return $this->_data['Fields']['SRShare']->getRawValue();
 	}
 	
 

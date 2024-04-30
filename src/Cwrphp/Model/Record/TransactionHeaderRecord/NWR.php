@@ -22,75 +22,70 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	private $SPURecords;	// Controlled_Publisher_Info[]
-	private $OPURecords;	// Other_Publisher_Information[]
-	private $SWRRecords;	// Controlled_Writer_Information[]
-	private $OWRRecords;	// Other_Writer_Information[]
-	private $ALTRecords;	// ALT_Alternate_Title[]
-	private $NATRecord;		// NAT_Non-Roman_Alphabet_Title
-	private $EWTRecord;		// Information_for_Excerpts
-	private $VERRecord;		// Information_for_Versions
-	private $PERRecords;	// PER_Performing_Artist[]
-	private $NPRRecords;	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
-	private $RECRecords;	// REC_Recording_Information
-	private $ORNRecord;		// ORN_Work_Origin
-	private $INSRecords;	// Instrumentation_Information[]
-	private $COMRecords;	// Information_for_Components []
-	private $ARIRecords;	// ARI_Additional_Related_Information[]
-	private $XRFRecords;	// XRF_Work ID Cross Reference []
-
-
 	public function __construct(\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup)
 	{
 		parent::__construct('NWR');
 
 		$this->TransactionGroup = $TransactionGroup;
 		
-		$this->SPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Controlled_Publisher_Info[]
-		$this->OPURecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Other_Publisher_Information[]
-		$this->SWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Controlled_Writer_Information[]
-		$this->OWRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Other_Writer_Information[]
-		$this->ALTRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// ALT_Alternate_Title[]
-		$this->NATRecord = null;		// NAT_Non-Roman_Alphabet_Title
-		$this->EWTRecord = null;		// Information_for_Excerpts
-		$this->VERRecord = null;		// Information_for_Versions
-		$this->PERRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// PER_Performing_Artist[]
-		$this->NPRRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// NPR_Performing Artist_in_Non-Roman_Alphabet[]
-		$this->RECRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// REC_Recording_Information
-		$this->ORNRecord = null;		// ORN_Work_Origin
-		$this->INSRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
-		$this->COMRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Information_for_Components []
-		$this->ARIRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// ARI_Additional_Related_Information[]
-		$this->XRFRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// XRF_Work ID Cross Reference []
+
+		// Create Records and Structures (in order of export)
+		
+		// Controlled_Publisher_Info[]
+		$this->_addRecord('SPURecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// Other_Publisher_Information[]
+		$this->_addRecord('OPURecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// Controlled_Writer_Information[]
+		$this->_addRecord('SWRRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// Other_Writer_Information[]
+		$this->_addRecord('OWRRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// ALT_Alternate_Title[]
+		$this->_addRecord('ALTRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// NAT_Non-Roman_Alphabet_Title
+		$this->_addRecord('NATRecord', null);
+
+		// Information_for_Excerpts
+		$this->_addRecord('EWTRecord', null);
+
+		// Information_for_Versions
+		$this->_addRecord('VERRecord', null);
+
+		// PER_Performing_Artist[]
+		$this->_addRecord('PERRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// NPR_Performing Artist_in_Non-Roman_Alphabet[]
+		$this->_addRecord('NPRRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// REC_Recording_Information
+		$this->_addRecord('RECRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// ORN_Work_Origin
+		$this->_addRecord('ORNRecord', null);
+
+		// Instrumentation_Information[]
+		$this->_addRecord('INSRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// Information_for_Components []
+		$this->_addRecord('COMRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// ARI_Additional_Related_Information[]
+		$this->_addRecord('ARIRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
+		// XRF_Work ID Cross Reference []
+		$this->_addRecord('XRFRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
 		
 
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addPrefixDataElement('TransactionSequenceNumber', [
-			"Name"			=> "Transaction Sequence #",
-			"Start"			=> 4,
-			"Size"			=> 8,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			"DynamicValue"	=> function()
-			{
-				return $this->TransactionGroup->TransactionSequenceNumber;
-			},
-		]);
-		$this->_addPrefixDataElement('RecordSequenceNumber', [
-			"Name"			=> "Record Sequence #",
-			"Start"			=> 12,
-			"Size"			=> 8,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "For transaction headers, always set to 00000000. For detail records, set this field to the Record Sequence # of the previous record written to the file incremented by 1.",
-			//"Value"			=> "0",
-		]);
 
-
-		$this->_addContentDataElement('WorkTitle', [
+		$this->_addField('WorkTitle', [
 			"Name"			=> "Work Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -98,7 +93,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Name/Title of the work.",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 80,
 			"Size"			=> 2,
@@ -107,7 +102,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "The code representing the language of this title. These values reside in the Language Code Table.",
 			"LookupTable"	=> "Language",
 		]);
-		$this->_addContentDataElement('SubmitterWorkNumber', [
+		$this->_addField('SubmitterWorkNumber', [
 			"Name"			=> "Submitter Work #",
 			"Start"			=> 82,
 			"Size"			=> 14,
@@ -115,7 +110,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the work by the publisher submitting or receiving the file. This number must be unique for the publisher.",
 		]);
-		$this->_addContentDataElement('ISWC', [
+		$this->_addField('ISWC', [
 			"Name"			=> "ISWC",
 			"Start"			=> 96,
 			"Size"			=> 11,
@@ -123,7 +118,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The International Standard Work Code assigned to this work.",
 		]);
-		$this->_addContentDataElement('CopyrightDate', [
+		$this->_addField('CopyrightDate', [
 			"Name"			=> "Copyright Date",
 			"Start"			=> 107,
 			"Size"			=> 8,
@@ -131,7 +126,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright date of the work.",
 		]);
-		$this->_addContentDataElement('CopyrightNumber', [
+		$this->_addField('CopyrightNumber', [
 			"Name"			=> "Copyright Number",
 			"Start"			=> 115,
 			"Size"			=> 12,
@@ -139,7 +134,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Original copyright number of the work.",
 		]);
-		$this->_addContentDataElement('MusicalWorkDistribution', [
+		$this->_addField('MusicalWorkDistribution', [
 			"Name"			=> "Musical Work Distribution",
 			"Start"			=> 127,
 			"Size"			=> 3,
@@ -148,7 +143,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Describes the type of music as it applies to special distribution rules. Values for this field reside in the Musical Work Distribution Category Table.",
 			"LookupTable"	=> "MusicWorkDistributionCategory",
 		]);
-		$this->_addContentDataElement('Duration', [
+		$this->_addField('Duration', [
 			"Name"			=> "Duration",
 			"Start"			=> 130,
 			"Size"			=> 6,
@@ -156,7 +151,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Duration of the work in hours, minutes, and seconds. This field must be greater than zero if Musical Work Distribution Category is equal to SER. Note that some societies may also require duration for works where the Musical Work Distribution Category is equal to JAZ (e.g. BMI).",
 		]);
-		$this->_addContentDataElement('RecordedIndicator', [
+		$this->_addField('RecordedIndicator', [
 			"Name"			=> "Recorded Indicator",
 			"Start"			=> 136,
 			"Size"			=> 1,
@@ -164,7 +159,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates whether or not the work has ever been recorded.",
 		]);
-		$this->_addContentDataElement('TextMusicRelationship', [
+		$this->_addField('TextMusicRelationship', [
 			"Name"			=> "Text Music Relationship",
 			"Start"			=> 137,
 			"Size"			=> 3,
@@ -173,7 +168,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Indicates whether this work contains music, text, and/or both. Values reside in the Text Music Relationship Table.",
 			"LookupTable"	=> "TextMusicRelationship",
 		]);
-		$this->_addContentDataElement('CompositeType', [
+		$this->_addField('CompositeType', [
 			"Name"			=> "Composite Type",
 			"Start"			=> 140,
 			"Size"			=> 3,
@@ -182,7 +177,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "If this is a composite work, this field will indicate the type of composite. Values reside in the Composite Type Table.",
 			"LookupTable"	=> "CompositeType",
 		]);
-		$this->_addContentDataElement('VersionType', [
+		$this->_addField('VersionType', [
 			"Name"			=> "Version Type",
 			"Start"			=> 143,
 			"Size"			=> 3,
@@ -191,7 +186,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "Indicates relationships between this work and other works. Note that this field is used to indicate whether or not this work is an arrangement. Values reside in the Version Type Table.",
 			"LookupTable"	=> "VersionType",
 		]);
-		$this->_addContentDataElement('ExcerptType', [
+		$this->_addField('ExcerptType', [
 			"Name"			=> "Excerpt Type",
 			"Start"			=> 146,
 			"Size"			=> 3,
@@ -200,7 +195,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "If this is an excerpt, this field will indicate the type of excerpt. Values reside in the Excerpt Type Table.",
 			"LookupTable"	=> "ExcerptType",
 		]);
-		$this->_addContentDataElement('MusicArrangement', [
+		$this->_addField('MusicArrangement', [
 			"Name"			=> "Music Arrangement",
 			"Start"			=> 149,
 			"Size"			=> 3,
@@ -209,7 +204,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of music arrangement. Values reside in the Music Arrangement Table.",
 			"LookupTable"	=> "MusicArrangement",
 		]);
-		$this->_addContentDataElement('LyricAdaptation', [
+		$this->_addField('LyricAdaptation', [
 			"Name"			=> "Lyric Adaptation",
 			"Start"			=> 152,
 			"Size"			=> 3,
@@ -218,7 +213,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "If Version Type is equal to “MOD”, this field indicates the type of lyric adaptation. Values reside in the Lyric Adaptation Table.",
 			"LookupTable"	=> "LyricAdaptation",
 		]);
-		$this->_addContentDataElement('ContactName', [
+		$this->_addField('ContactName', [
 			"Name"			=> "Contact Name",
 			"Start"			=> 155,
 			"Size"			=> 30,
@@ -227,7 +222,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "The name of a business contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactName'),
 		]);
-		$this->_addContentDataElement('ContactID', [
+		$this->_addField('ContactID', [
 			"Name"			=> "Contact ID",
 			"Start"			=> 185,
 			"Size"			=> 10,
@@ -236,7 +231,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "An identifier associated with the contact person at the organization that originated this transaction.",
 			"DefaultValue"	=>	$this->getConfig('defaultContactID'),
 		]);
-		$this->_addContentDataElement('CWRWorkType', [
+		$this->_addField('CWRWorkType', [
 			"Name"			=> "CWR Work Type",
 			"Start"			=> 195,
 			"Size"			=> 2,
@@ -245,7 +240,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Description"	=> "These values reside in the CWR Work Type table.",
 			"LookupTable"	=> "WorkType",
 		]);
-		$this->_addContentDataElement('GrandRightsIndicator', [
+		$this->_addField('GrandRightsIndicator', [
 			"Name"			=> "Grand Rights Ind",
 			"Start"			=> 197,
 			"Size"			=> 1,
@@ -253,7 +248,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Indicates whether this work is originally intended for performance on stage. Note that this field is mandatory for registrations with the UK societies.",
 		]);
-		$this->_addContentDataElement('CompositeComponentCount', [
+		$this->_addField('CompositeComponentCount', [
 			"Name"			=> "Composite Component Count",
 			"Start"			=> 198,
 			"Size"			=> 3,
@@ -261,7 +256,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "If Composite Type is entered, this field represents the number of components contained in this composite. Note that this is required for composite works where ASCAP is represented on the work.",
 		]);
-		$this->_addContentDataElement('PrintedEditionDate', [
+		$this->_addField('PrintedEditionDate', [
 			"Name"			=> "Date of publication of printed edition",
 			"Start"			=> 201,
 			"Size"			=> 8,
@@ -269,7 +264,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "For registrations with GEMA: Indicates the date that the printed, new edition published by the submitting publisher appeared. This information is especially relevant for the notification of sub-published works by GEMA-sub-publishers.",
 		]);
-		$this->_addContentDataElement('ExceptionalClause', [
+		$this->_addField('ExceptionalClause', [
 			"Name"			=> "Exceptional Clause",
 			"Start"			=> 209,
 			"Size"			=> 1,
@@ -277,7 +272,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "For registrations with GEMA: By entering Y (Yes), the submitting GEMA-sub-publisher declares that the exceptional clause of the GEMA distribution rules with regard to printed editions applies (GEMA-Verteilungsplan A Anhang III).",
 		]);
-		$this->_addContentDataElement('OpusNumber', [
+		$this->_addField('OpusNumber', [
 			"Name"			=> "Opus Number",
 			"Start"			=> 210,
 			"Size"			=> 25,
@@ -285,7 +280,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates the number assigned to this work, usually by the composer. Part numbers are to be added with an # e.g. 28#3 (meaning Opus 28 part 3).",
 		]);
-		$this->_addContentDataElement('CatalogueNumber', [
+		$this->_addField('CatalogueNumber', [
 			"Name"			=> "Catalogue Number",
 			"Start"			=> 235,
 			"Size"			=> 25,
@@ -293,7 +288,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The work catalogue number. The abbreviated name of the catalogue is to be added (like BWV, KV), without dots. Part numbers are to be added with an # e.g. KV 297#1 (meaning Köchel Verzeichnis Nr.297 part 1).",
 		]);
-		$this->_addContentDataElement('PriorityFlag', [
+		$this->_addField('PriorityFlag', [
 			"Name"			=> "Priority Flag",
 			"Start"			=> 260,
 			"Size"			=> 1,
@@ -313,70 +308,70 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 	public function countSPURecords()
 	{
-		return sizeof($this->SPURecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['SPURecords']);
 	}
 	public function createSPURecord()
 	{
 		$SPU = $this->TransactionGroup->createDetailRecord('SPU', $this);
 		$SPU->setTransactionSequenceNumber($this->countSPURecords() + 1);
 
-		$this->SPURecords[] = $SPU;
+		$this->_data[Model::MODEL_TYPE_RECORD]['SPURecords'][] = $SPU;
 		return $SPU;
 	}
 
 
 	public function countOPURecords()
 	{
-		return sizeof($this->OPURecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['OPURecords']);
 	}
 	public function createOPURecord()
 	{
 		$OPU = $this->TransactionGroup->createDetailRecord('OPU', $this);
 		$OPU->setTransactionSequenceNumber($this->countOPURecords() + 1);
 
-		$this->OPURecords[] = $OPU;
+		$this->_data[Model::MODEL_TYPE_RECORD]['OPURecords'][] = $OPU;
 		return $OPU;
 	}
 
 
 	public function countSWRRecords()
 	{
-		return sizeof($this->SWRRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['SWRRecords']);
 	}
 	public function createSWRRecord()
 	{
 		$SWR = $this->TransactionGroup->createDetailRecord('SWR', $this);
 		$SWR->setTransactionSequenceNumber($this->countSWRRecords() + 1);
 
-		$this->SWRRecords[] = $SWR;
+		$this->_data[Model::MODEL_TYPE_RECORD]['SWRRecords'][] = $SWR;
 		return $SWR;
 	}
 
 
 	public function countOWRRecords()
 	{
-		return sizeof($this->OWRRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['OWRRecords']);
 	}
 	public function createOWRRecord()
 	{
 		$OWR = $this->TransactionGroup->createDetailRecord('OWR', $this);
 		$OWR->setTransactionSequenceNumber($this->countOWRRecords() + 1);
 
-		$this->OWRRecords[] = $OWR;
+		$this->_data[Model::MODEL_TYPE_RECORD]['OWRRecords'][] = $OWR;
 		return $OWR;
 	}
 
 
 	public function countALTRecords()
 	{
-		return sizeof($this->ALTRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['ALTRecords']);
 	}
 	public function createALTRecord()
 	{
 		$ALT = $this->TransactionGroup->createDetailRecord('ALT', $this);
 		$ALT->setTransactionSequenceNumber($this->countALTRecords() + 1);
 
-		$this->ALTRecords[] = $ALT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['ALTRecords'][] = $ALT;
 		return $ALT;
 	}
 
@@ -386,7 +381,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$NAT = $this->TransactionGroup->createDetailRecord('NAT', $this);
 		//$NAT->setTransactionSequenceNumber($this->countNATRecords() + 1);
 
-		$this->NATRecord = $NAT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NATRecord'] = $NAT;
 		return $NAT;
 	}
 
@@ -396,7 +391,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$EWT = $this->TransactionGroup->createDetailRecord('EWT', $this);
 		//$EWT->setTransactionSequenceNumber($this->countEWTRecords() + 1);
 
-		$this->EWTRecord = $EWT;
+		$this->_data[Model::MODEL_TYPE_RECORD]['EWTRecord'] = $EWT;
 		return $EWT;
 	}
 
@@ -406,49 +401,49 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$VER = $this->TransactionGroup->createDetailRecord('VER', $this);
 		//$VER->setTransactionSequenceNumber($this->countVERRecords() + 1);
 
-		$this->VERRecord = $VER;
+		$this->_data[Model::MODEL_TYPE_RECORD]['VERRecord'] = $VER;
 		return $VER;
 	}
 
 
 	public function countPERRecords()
 	{
-		return sizeof($this->PERRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['PERRecords']);
 	}
 	public function createPERRecord()
 	{
 		$PER = $this->TransactionGroup->createDetailRecord('PER', $this);
 		$PER->setTransactionSequenceNumber($this->countPERRecords() + 1);
 
-		$this->PERRecords[] = $PER;
+		$this->_data[Model::MODEL_TYPE_RECORD]['PERRecords'][] = $PER;
 		return $PER;
 	}
 
 
 	public function countNPRRecords()
 	{
-		return sizeof($this->NPRRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['NPRRecords']);
 	}
 	public function createNPRRecord()
 	{
 		$NPR = $this->TransactionGroup->createDetailRecord('NPR', $this);
 		$NPR->setTransactionSequenceNumber($this->countNPRRecords() + 1);
 
-		$this->NPRRecords[] = $NPR;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NPRRecords'][] = $NPR;
 		return $NPR;
 	}
 	
 
 	public function countRECRecords()
 	{
-		return sizeof($this->RECRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['RECRecords']);
 	}
 	public function createRECRecord()
 	{
 		$REC = $this->TransactionGroup->createDetailRecord('REC', $this);
 		$REC->setTransactionSequenceNumber($this->countRECRecords() + 1);
 
-		$this->RECRecords[] = $REC;
+		$this->_data[Model::MODEL_TYPE_RECORD]['RECRecords'][] = $REC;
 		return $REC;
 	}
 
@@ -458,63 +453,63 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$ORN = $this->TransactionGroup->createDetailRecord('ORN', $this);
 		//$ORN->setTransactionSequenceNumber($this->countORNRecords() + 1);
 
-		$this->ORNRecord = $ORN;
+		$this->_data[Model::MODEL_TYPE_RECORD]['ORNRecord'] = $ORN;
 		return $ORN;
 	}
 
 
 	public function countINSRecords()
 	{
-		return sizeof($this->INSRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['INSRecords']);
 	}
 	public function createINSRecord()
 	{
 		$INS = $this->TransactionGroup->createDetailRecord('INS', $this);
 		$INS->setTransactionSequenceNumber($this->countINSRecords() + 1);
 
-		$this->INSRecords[] = $INS;
+		$this->_data[Model::MODEL_TYPE_RECORD]['INSRecords'][] = $INS;
 		return $INS;
 	}
 
 
 	public function countCOMRecords()
 	{
-		return sizeof($this->COMRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['COMRecords']);
 	}
 	public function createCOMRecord()
 	{
 		$COM = $this->TransactionGroup->createDetailRecord('COM', $this);
 		$COM->setTransactionSequenceNumber($this->countCOMRecords() + 1);
 
-		$this->COMRecords[] = $COM;
+		$this->_data[Model::MODEL_TYPE_RECORD]['COMRecords'][] = $COM;
 		return $COM;
 	}
 
 
 	public function countARIRecords()
 	{
-		return sizeof($this->ARIRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['ARIRecords']);
 	}
 	public function createARIRecord()
 	{
 		$ARI = $this->TransactionGroup->createDetailRecord('ARI', $this);
 		$ARI->setTransactionSequenceNumber($this->countARIRecords() + 1);
 
-		$this->ARIRecords[] = $ARI;
+		$this->_data[Model::MODEL_TYPE_RECORD]['ARIRecords'][] = $ARI;
 		return $ARI;
 	}
 
 
 	public function countXRFRecords()
 	{
-		return sizeof($this->XRFRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['XRFRecords']);
 	}
 	public function createXRFRecord()
 	{
 		$XRF = $this->TransactionGroup->createDetailRecord('XRF', $this);
 		$XRF->setTransactionSequenceNumber($this->countXRFRecords() + 1);
 
-		$this->XRFRecords[] = $XRF;
+		$this->_data[Model::MODEL_TYPE_RECORD]['XRFRecords'][] = $XRF;
 		return $XRF;
 	}
 
@@ -529,151 +524,151 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 	public function setWorkTitle($value = null)
 	{
-		$this->_data['Content']['WorkTitle']->setValue($value);
+		$this->_data['Fields']['WorkTitle']->setValue($value);
 		return $this;
 	}
 
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
 	public function setSubmitterWorkNumber($value = null)
 	{
-		$this->_data['Content']['SubmitterWorkNumber']->setValue($value);
+		$this->_data['Fields']['SubmitterWorkNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setISWC($value = null)
 	{
-		$this->_data['Content']['ISWC']->setValue(IswcFormatter::formatIswc($value));
+		$this->_data['Fields']['ISWC']->setValue(IswcFormatter::formatIswc($value));
 		return $this;
 	}
 
 	public function setCopyrightDate($value = null)
 	{
-		$this->_data['Content']['CopyrightDate']->setValue($value);
+		$this->_data['Fields']['CopyrightDate']->setValue($value);
 		return $this;
 	}
 
 	public function setCopyrightNumber($value = null)
 	{
-		$this->_data['Content']['CopyrightNumber']->setValue($value);
+		$this->_data['Fields']['CopyrightNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setMusicalWorkDistribution($value = null)
 	{
-		$this->_data['Content']['MusicalWorkDistribution']->setValue($value);
+		$this->_data['Fields']['MusicalWorkDistribution']->setValue($value);
 		return $this;
 	}
 
 	public function setDuration($value = null)
 	{
-		$this->_data['Content']['Duration']->setValue($value);
+		$this->_data['Fields']['Duration']->setValue($value);
 		return $this;
 	}
 
 	public function setRecordedIndicator($value = null)
 	{
-		$this->_data['Content']['RecordedIndicator']->setValue($value);
+		$this->_data['Fields']['RecordedIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setTextMusicRelationship($value = null)
 	{
-		$this->_data['Content']['TextMusicRelationship']->setValue($value);
+		$this->_data['Fields']['TextMusicRelationship']->setValue($value);
 		return $this;
 	}
 
 	public function setCompositeType($value = null)
 	{
-		$this->_data['Content']['CompositeType']->setValue($value);
+		$this->_data['Fields']['CompositeType']->setValue($value);
 		return $this;
 	}
 
 	public function setVersionType($value = null)
 	{
-		$this->_data['Content']['VersionType']->setValue($value);
+		$this->_data['Fields']['VersionType']->setValue($value);
 		return $this;
 	}
 
 	public function setExcerptType($value = null)
 	{
-		$this->_data['Content']['ExcerptType']->setValue($value);
+		$this->_data['Fields']['ExcerptType']->setValue($value);
 		return $this;
 	}
 
 	public function setMusicArrangement($value = null)
 	{
-		$this->_data['Content']['MusicArrangement']->setValue($value);
+		$this->_data['Fields']['MusicArrangement']->setValue($value);
 		return $this;
 	}
 
 	public function setLyricAdaptation($value = null)
 	{
-		$this->_data['Content']['LyricAdaptation']->setValue($value);
+		$this->_data['Fields']['LyricAdaptation']->setValue($value);
 		return $this;
 	}
 
 	public function setContactName($value = null)
 	{
-		$this->_data['Content']['ContactName']->setValue($value);
+		$this->_data['Fields']['ContactName']->setValue($value);
 		return $this;
 	}
 
 	public function setContactID($value = null)
 	{
-		$this->_data['Content']['ContactID']->setValue($value);
+		$this->_data['Fields']['ContactID']->setValue($value);
 		return $this;
 	}
 
 	public function setCWRWorkType($value = null)
 	{
-		$this->_data['Content']['CWRWorkType']->setValue($value);
+		$this->_data['Fields']['CWRWorkType']->setValue($value);
 		return $this;
 	}
 
 	public function setGrandRightsIndicator($value = null)
 	{
-		$this->_data['Content']['GrandRightsIndicator']->setValue($value);
+		$this->_data['Fields']['GrandRightsIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setCompositeComponentCount($value = null)
 	{
-		$this->_data['Content']['CompositeComponentCount']->setValue($value);
+		$this->_data['Fields']['CompositeComponentCount']->setValue($value);
 		return $this;
 	}
 
 	public function setPrintedEditionDate($value = null)
 	{
-		$this->_data['Content']['PrintedEditionDate']->setValue($value);
+		$this->_data['Fields']['PrintedEditionDate']->setValue($value);
 		return $this;
 	}
 
 	public function setExceptionalClause($value = null)
 	{
-		$this->_data['Content']['ExceptionalClause']->setValue($value);
+		$this->_data['Fields']['ExceptionalClause']->setValue($value);
 		return $this;
 	}
 
 	public function setOpusNumber($value = null)
 	{
-		$this->_data['Content']['OpusNumber']->setValue($value);
+		$this->_data['Fields']['OpusNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setCatalogueNumber($value = null)
 	{
-		$this->_data['Content']['CatalogueNumber']->setValue($value);
+		$this->_data['Fields']['CatalogueNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setPriorityFlag($value = null)
 	{
-		$this->_data['Content']['PriorityFlag']->setValue($value);
+		$this->_data['Fields']['PriorityFlag']->setValue($value);
 		return $this;
 	}
 
@@ -685,79 +680,79 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 
 	public function getWorkTitle() {
-		return $this->_data['Content']['WorkTitle']->getRawValue();
+		return $this->_data['Fields']['WorkTitle']->getRawValue();
 	}
 	public function getLanguageCode() {
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 	public function getSubmitterWorkNumber() {
-		return $this->_data['Content']['SubmitterWorkNumber']->getRawValue();
+		return $this->_data['Fields']['SubmitterWorkNumber']->getRawValue();
 	}
 	public function getISWC() {
-		return $this->_data['Content']['ISWC']->getRawValue();
+		return $this->_data['Fields']['ISWC']->getRawValue();
 	}
 	public function getCopyrightDate() {
-		return $this->_data['Content']['CopyrightDate']->getRawValue();
+		return $this->_data['Fields']['CopyrightDate']->getRawValue();
 	}
 	public function getCopyrightNumber() {
-		return $this->_data['Content']['CopyrightNumber']->getRawValue();
+		return $this->_data['Fields']['CopyrightNumber']->getRawValue();
 	}
 	public function getMusicalWorkDistribution() {
-		return $this->_data['Content']['MusicalWorkDistribution']->getRawValue();
+		return $this->_data['Fields']['MusicalWorkDistribution']->getRawValue();
 	}
 	public function getDuration() {
-		return $this->_data['Content']['Duration']->getRawValue();
+		return $this->_data['Fields']['Duration']->getRawValue();
 	}
 	public function getRecordedIndicator() {
-		return $this->_data['Content']['RecordedIndicator']->getRawValue();
+		return $this->_data['Fields']['RecordedIndicator']->getRawValue();
 	}
 	public function getTextMusicRelationship() {
-		return $this->_data['Content']['TextMusicRelationship']->getRawValue();
+		return $this->_data['Fields']['TextMusicRelationship']->getRawValue();
 	}
 	public function getCompositeType() {
-		return $this->_data['Content']['CompositeType']->getRawValue();
+		return $this->_data['Fields']['CompositeType']->getRawValue();
 	}
 	public function getVersionType() {
-		return $this->_data['Content']['VersionType']->getRawValue();
+		return $this->_data['Fields']['VersionType']->getRawValue();
 	}
 	public function getExcerptType() {
-		return $this->_data['Content']['ExcerptType']->getRawValue();
+		return $this->_data['Fields']['ExcerptType']->getRawValue();
 	}
 	public function getMusicArrangement() {
-		return $this->_data['Content']['MusicArrangement']->getRawValue();
+		return $this->_data['Fields']['MusicArrangement']->getRawValue();
 	}
 	public function getLyricAdaptation() {
-		return $this->_data['Content']['LyricAdaptation']->getRawValue();
+		return $this->_data['Fields']['LyricAdaptation']->getRawValue();
 	}
 	public function getContactName() {
-		return $this->_data['Content']['ContactName']->getRawValue();
+		return $this->_data['Fields']['ContactName']->getRawValue();
 	}
 	public function getContactID() {
-		return $this->_data['Content']['ContactID']->getRawValue();
+		return $this->_data['Fields']['ContactID']->getRawValue();
 	}
 	public function getCWRWorkType() {
-		return $this->_data['Content']['CWRWorkType']->getRawValue();
+		return $this->_data['Fields']['CWRWorkType']->getRawValue();
 	}
 	public function getGrandRightsIndicator() {
-		return $this->_data['Content']['GrandRightsIndicator']->getRawValue();
+		return $this->_data['Fields']['GrandRightsIndicator']->getRawValue();
 	}
 	public function getCompositeComponentCount() {
-		return $this->_data['Content']['CompositeComponentCount']->getRawValue();
+		return $this->_data['Fields']['CompositeComponentCount']->getRawValue();
 	}
 	public function getPrintedEditionDate() {
-		return $this->_data['Content']['PrintedEditionDate']->getRawValue();
+		return $this->_data['Fields']['PrintedEditionDate']->getRawValue();
 	}
 	public function getExceptionalClause() {
-		return $this->_data['Content']['ExceptionalClause']->getRawValue();
+		return $this->_data['Fields']['ExceptionalClause']->getRawValue();
 	}
 	public function getOpusNumber() {
-		return $this->_data['Content']['OpusNumber']->getRawValue();
+		return $this->_data['Fields']['OpusNumber']->getRawValue();
 	}
 	public function getCatalogueNumber() {
-		return $this->_data['Content']['CatalogueNumber']->getRawValue();
+		return $this->_data['Fields']['CatalogueNumber']->getRawValue();
 	}
 	public function getPriorityFlag() {
-		return $this->_data['Content']['PriorityFlag']->getRawValue();
+		return $this->_data['Fields']['PriorityFlag']->getRawValue();
 	}
 	
 

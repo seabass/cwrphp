@@ -37,7 +37,7 @@ class NVT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 		
-		$this->_addContentDataElement('Title', [
+		$this->_addField('Title', [
 			"Name"			=> "Title",
 			"Start"			=> 20,
 			"Size"			=> 640,
@@ -45,7 +45,7 @@ class NVT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The title in non-Roman alphabet.",
 		]);
-		$this->_addContentDataElement('LanguageCode', [
+		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
 			"Start"			=> 660,
 			"Size"			=> 2,
@@ -67,12 +67,12 @@ class NVT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value  = null)
 	{
-		$this->_data['Content']['Title']->setValue($value);
+		$this->_data['Fields']['Title']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value  = null)
 	{
-		$this->_data['Content']['LanguageCode']->setValue($value);
+		$this->_data['Fields']['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -86,11 +86,11 @@ class NVT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getTitle()
 	{
-		return $this->_data['Content']['Title']->getRawValue();
+		return $this->_data['Fields']['Title']->getRawValue();
 	}
 	public function getLanguageCode()
 	{
-		return $this->_data['Content']['LanguageCode']->getRawValue();
+		return $this->_data['Fields']['LanguageCode']->getRawValue();
 	}
 	
 

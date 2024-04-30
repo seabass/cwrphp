@@ -26,20 +26,22 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR)
+		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
+	)
 	{
 		parent::__construct('INS');
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->NWR = $NWR;
 
-		$this->INDRecords = new \Cwrphp\Model\GenericDataStructure\Collection();	// Instrumentation_Information[]
-		
+		// Create Records and Structures (in order of export)
+		$this->_addRecord('INDRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
+
 
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addContentDataElement('NumberOfVoices', [
+		$this->_addField('NumberOfVoices', [
 			"Name"			=> "Number of Voices",
 			"Start"			=> 20,
 			"Size"			=> 3,
@@ -47,7 +49,7 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates the number of independent parts included in this work.",
 		]);
-		$this->_addContentDataElement('StandardInstrumentationType', [
+		$this->_addField('StandardInstrumentationType', [
 			"Name"			=> "Standard Instrumentation Type",
 			"Start"			=> 23,
 			"Size"			=> 3,
@@ -56,7 +58,7 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Describes instrumentation if standard instrumentation is used on this work. Note that this field is required if IND records are not entered and if Instrumentation Description is blank. These values reside in the Standard Instrumentation Table.",
 			"LookupTable"	=> "InstrumentCode",
 		]);
-		$this->_addContentDataElement('InstrumentationDescription', [
+		$this->_addField('InstrumentationDescription', [
 			"Name"			=> "Instrumentation Description",
 			"Start"			=> 26,
 			"Size"			=> 50,
@@ -79,7 +81,7 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function countINDRecords()
 	{
-		return sizeof($this->INDRecords);
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['INDRecords']);
 	}
 	public function createINDRecord()
 	{
@@ -98,17 +100,17 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setNumberOfVoices($value = null)
 	{
-		$this->_data['Content']['NumberOfVoices']->setValue($value);
+		$this->_data['Fields']['NumberOfVoices']->setValue($value);
 		return $this;
 	}
 	public function setStandardInstrumentationType($value = null)
 	{
-		$this->_data['Content']['StandardInstrumentationType']->setValue($value);
+		$this->_data['Fields']['StandardInstrumentationType']->setValue($value);
 		return $this;
 	}
 	public function setInstrumentationDescription($value = null)
 	{
-		$this->_data['Content']['InstrumentationDescription']->setValue($value);
+		$this->_data['Fields']['InstrumentationDescription']->setValue($value);
 		return $this;
 	}
 
@@ -121,15 +123,15 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getNumberOfVoices()
 	{
-		return $this->_data['Content']['NumberOfVoices']->getRawValue();
+		return $this->_data['Fields']['NumberOfVoices']->getRawValue();
 	}
 	public function getStandardInstrumentationType()
 	{
-		return $this->_data['Content']['StandardInstrumentationType']->getRawValue();
+		return $this->_data['Fields']['StandardInstrumentationType']->getRawValue();
 	}
 	public function getInstrumentationDescription()
 	{
-		return $this->_data['Content']['InstrumentationDescription']->getRawValue();
+		return $this->_data['Fields']['InstrumentationDescription']->getRawValue();
 	}
 	
 

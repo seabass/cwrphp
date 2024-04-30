@@ -26,7 +26,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		$this->Transmission = $Transmission;
 
 		// Create DataElements
-		$this->_addContentDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
@@ -36,7 +36,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Value"			=> "TRL",
 			"LookupTable"	=> "RecordType",
 		]);
-		$this->_addContentDataElement('GroupCount', [
+		$this->_addField('GroupCount', [
 			"Name"			=> "Group Count",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -48,7 +48,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 				return $this->Transmission->countGroups();
 			},
 		]);
-		$this->_addContentDataElement('TransactionCount', [
+		$this->_addField('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -60,7 +60,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 				return $this->Transmission->countTransactions();
 			},
 		]);
-		$this->_addContentDataElement('RecordCount', [
+		$this->_addField('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -90,13 +90,13 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 	public function getGroupCount() {
-		return $this->_data['Content']['GroupCount']->getRawValue();
+		return $this->_data['Fields']['GroupCount']->getRawValue();
 	}
 	public function getTransactionCount() {
-		return $this->_data['Content']['TransactionCount']->getRawValue();
+		return $this->_data['Fields']['TransactionCount']->getRawValue();
 	}
 	public function getRecordCount() {
-		return $this->_data['Content']['RecordCount']->getRawValue();
+		return $this->_data['Fields']['RecordCount']->getRawValue();
 	}
 
 

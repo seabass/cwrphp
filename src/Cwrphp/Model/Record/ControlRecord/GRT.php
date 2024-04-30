@@ -26,7 +26,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		$this->Group = $Group;
 
 		// Create DataElements
-		$this->_addContentDataElement('RecordType', [
+		$this->_addField('RecordType', [
 			"Name"			=> "Record Type",
 			"Start"			=> 1,
 			"Size"			=> 3,
@@ -36,7 +36,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Value"			=> "GRT",
 			"LookupTable"	=> "RecordType",
 		]);
-		$this->_addContentDataElement('GroupID', [
+		$this->_addField('GroupID', [
 			"Name"			=> "Group ID",
 			"Start"			=> 4,
 			"Size"			=> 5,
@@ -48,7 +48,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			},
 			
 		]);
-		$this->_addContentDataElement('TransactionCount', [
+		$this->_addField('TransactionCount', [
 			"Name"			=> "Transaction Count",
 			"Start"			=> 9,
 			"Size"			=> 8,
@@ -60,7 +60,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 				return $this->Group->countTransactions();
 			},
 		]);
-		$this->_addContentDataElement('RecordCount', [
+		$this->_addField('RecordCount', [
 			"Name"			=> "Record Count",
 			"Start"			=> 17,
 			"Size"			=> 8,
@@ -72,7 +72,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 				return $this->Group->countRecords();
 			},
 		]);
-		$this->_addContentDataElement('CurrencyIndicator', [
+		$this->_addField('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",
 			"Start"			=> 25,
 			"Size"			=> 3,
@@ -81,7 +81,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
 			"LookupTable"	=> "Currency",
 		]);
-		$this->_addContentDataElement('TotalMonetaryValue', [
+		$this->_addField('TotalMonetaryValue', [
 			"Name"			=> "Total monetary value",
 			"Start"			=> 25,
 			"Size"			=> 10,
@@ -101,11 +101,11 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 
 	public function setCurrencyIndicator($value) {
-		$this->_data['Content']['CurrencyIndicator']->setValue($value);
+		$this->_data['Fields']['CurrencyIndicator']->setValue($value);
 	}
 
 	public function setTotalMonetaryValue($value) {
-		$this->_data['Content']['TotalMonetaryValue']->setValue($value);
+		$this->_data['Fields']['TotalMonetaryValue']->setValue($value);
 	}
 
 
@@ -116,19 +116,19 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 	
 	public function getTransactionCount() {
-		return $this->_data['Content']['TransactionCount']->getRawValue();
+		return $this->_data['Fields']['TransactionCount']->getRawValue();
 	}
 	
 	public function getRecordCount() {
-		return $this->_data['Content']['RecordCount']->getRawValue();
+		return $this->_data['Fields']['RecordCount']->getRawValue();
 	}
 	
 	public function getCurrencyIndicator() {
-		return $this->_data['Content']['CurrencyIndicator']->getRawValue();
+		return $this->_data['Fields']['CurrencyIndicator']->getRawValue();
 	}
 	
 	public function getTotalMonetaryValue() {
-		return $this->_data['Content']['TotalMonetaryValue']->getRawValue();
+		return $this->_data['Fields']['TotalMonetaryValue']->getRawValue();
 	}
 
 

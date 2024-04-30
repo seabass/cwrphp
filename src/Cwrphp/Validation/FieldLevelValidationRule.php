@@ -73,7 +73,7 @@ class FieldLevelValidationRule
 	{
 		// We pull data from the provided model constructor -> Data -> Content -> Field -> Formatted value
 		try{
-			return $this->Record->__getContentFormattedValue($this->FieldName);
+			return $this->Record->__getFieldFormattedValue($this->FieldName);
 		} catch (Exception $e) {
 
 		}

@@ -83,22 +83,22 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setWriterLastName($value = null)
 	{
-		$this->_data['Fields']['WriterLastName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WriterLastName']->setValue($value);
 		return $this;
 	}
 	public function setWriterFirstName($value = null)
 	{
-		$this->_data['Fields']['WriterFirstName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WriterFirstName']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Fields']['LanguageCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->setValue($value);
 		return $this;
 	}
 	public function setWriterPosition($value = null)
 	{
-		$this->_data['Fields']['WriterPosition']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WriterPosition']->setValue($value);
 		return $this;
 	}
 
@@ -111,19 +111,19 @@ class NOW extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getWriterLastName($value = null)
 	{
-		return $this->_data['Fields']['WriterLastName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WriterLastName']->getRawValue();
 	}
 	public function getWriterFirstName($value = null)
 	{
-		return $this->_data['Fields']['WriterFirstName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WriterFirstName']->getRawValue();
 	}
 	public function getLanguageCode($value = null)
 	{
-		return $this->_data['Fields']['LanguageCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
 	public function getWriterPosition($value = null)
 	{
-		return $this->_data['Fields']['WriterPosition']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WriterPosition']->getRawValue();
 	}
 
 

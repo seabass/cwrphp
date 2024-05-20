@@ -224,82 +224,82 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setReleaseDate($value = null)
 	{
-		$this->_data['Fields']['ReleaseDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ReleaseDate']->setValue($value);
 		return $this;
 	}
 	public function setReleaseDuration($value = null)
 	{
-		$this->_data['Fields']['ReleaseDuration']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ReleaseDuration']->setValue($value);
 		return $this;
 	}
 	public function setAlbumTitle($value = null)
 	{
-		$this->_data['Fields']['AlbumTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AlbumTitle']->setValue($value);
 		return $this;
 	}
 	public function setAlbumLabel($value = null)
 	{
-		$this->_data['Fields']['AlbumLabel']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AlbumLabel']->setValue($value);
 		return $this;
 	}
 	public function setReleaseCatalogNumber($value = null)
 	{
-		$this->_data['Fields']['ReleaseCatalogNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ReleaseCatalogNumber']->setValue($value);
 		return $this;
 	}
 	public function setEAN($value = null)
 	{
-		$this->_data['Fields']['EAN']->setValue(EanFormatter::formatEan($value));
+		$this->_data[Model::MODEL_TYPE_FIELD]['EAN']->setValue(EanFormatter::formatEan($value));
 		return $this;
 	}
 	public function setISRC($value = null)
 	{
-		$this->_data['Fields']['ISRC']->setValue(IsrcFormatter::formatIsrc($value));
+		$this->_data[Model::MODEL_TYPE_FIELD]['ISRC']->setValue(IsrcFormatter::formatIsrc($value));
 		return $this;
 	}
 	public function setRecordingFormat($value = null)
 	{
-		$this->_data['Fields']['RecordingFormat']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordingFormat']->setValue($value);
 		return $this;
 	}
 	public function setRecordingTechnique($value = null)
 	{
-		$this->_data['Fields']['RecordingTechnique']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordingTechnique']->setValue($value);
 		return $this;
 	}
 	public function setMediaType($value = null)
 	{
-		$this->_data['Fields']['MediaType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MediaType']->setValue($value);
 		return $this;
 	}
 	public function setRecordingTitle($value = null)
 	{
-		$this->_data['Fields']['RecordingTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordingTitle']->setValue($value);
 		return $this;
 	}
 	public function setVersionTitle($value = null)
 	{
-		$this->_data['Fields']['VersionTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VersionTitle']->setValue($value);
 		return $this;
 	}
 	public function setDisplayArtist($value = null)
 	{
-		$this->_data['Fields']['DisplayArtist']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['DisplayArtist']->setValue($value);
 		return $this;
 	}
 	public function setRecordLabel($value = null)
 	{
-		$this->_data['Fields']['RecordLabel']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordLabel']->setValue($value);
 		return $this;
 	}
 	public function setISRCValidity($value = null)
 	{
-		$this->_data['Fields']['ISRCValidity']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ISRCValidity']->setValue($value);
 		return $this;
 	}
 	public function setSubmitterRecordingIdentifier($value = null)
 	{
-		$this->_data['Fields']['SubmitterRecordingIdentifier']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterRecordingIdentifier']->setValue($value);
 		return $this;
 	}
 
@@ -312,67 +312,67 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getReleaseDate()
 	{
-		return $this->_data['Fields']['ReleaseDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ReleaseDate']->getRawValue();
 	}
 	public function getReleaseDuration()
 	{
-		return $this->_data['Fields']['ReleaseDuration']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ReleaseDuration']->getRawValue();
 	}
 	public function getAlbumTitle()
 	{
-		return $this->_data['Fields']['AlbumTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AlbumTitle']->getRawValue();
 	}
 	public function getAlbumLabel()
 	{
-		return $this->_data['Fields']['AlbumLabel']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AlbumLabel']->getRawValue();
 	}
 	public function getReleaseCatalogNumber()
 	{
-		return $this->_data['Fields']['ReleaseCatalogNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ReleaseCatalogNumber']->getRawValue();
 	}
 	public function getEAN()
 	{
-		return $this->_data['Fields']['EAN']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EAN']->getRawValue();
 	}
 	public function getISRC()
 	{
-		return $this->_data['Fields']['ISRC']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ISRC']->getRawValue();
 	}
 	public function getRecordingFormat()
 	{
-		return $this->_data['Fields']['RecordingFormat']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordingFormat']->getRawValue();
 	}
 	public function getRecordingTechnique()
 	{
-		return $this->_data['Fields']['RecordingTechnique']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordingTechnique']->getRawValue();
 	}
 	public function getMediaType()
 	{
-		return $this->_data['Fields']['MediaType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MediaType']->getRawValue();
 	}
 	public function getRecordingTitle()
 	{
-		return $this->_data['Fields']['RecordingTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordingTitle']->getRawValue();
 	}
 	public function getVersionTitle()
 	{
-		return $this->_data['Fields']['VersionTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VersionTitle']->getRawValue();
 	}
 	public function getDisplayArtist()
 	{
-		return $this->_data['Fields']['DisplayArtist']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['DisplayArtist']->getRawValue();
 	}
 	public function getRecordLabel()
 	{
-		return $this->_data['Fields']['RecordLabel']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordLabel']->getRawValue();
 	}
 	public function getISRCValidity()
 	{
-		return $this->_data['Fields']['ISRCValidity']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ISRCValidity']->getRawValue();
 	}
 	public function getSubmitterRecordingIdentifier()
 	{
-		return $this->_data['Fields']['SubmitterRecordingIdentifier']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterRecordingIdentifier']->getRawValue();
 	}
 
 	/**

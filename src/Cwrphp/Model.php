@@ -14,6 +14,7 @@ namespace Cwrphp;
 use \Cwrphp\Root;
 
 use \Cwrphp\System\Textadapter;
+use \Cwrphp\Validation\FieldLevelValidationRule;
 
 use \Cwrphp\Data\DataElement as DataElement;
 
@@ -25,7 +26,7 @@ abstract class Model extends Root
 
 	public $_data;
 	protected $ModelType;
-	protected $_associated_objects;
+	//protected $_associated_objects;
 
 	protected $Exportables;
 
@@ -45,19 +46,13 @@ abstract class Model extends Root
 		];
 
 		$this->_data = [
-			'Structure'		=> [],
-			'Records'		=> [],
-			'Fields'		=> [],
+			self::MODEL_TYPE_STRUCTURE		=> [],
+			self::MODEL_TYPE_RECORD			=> [],
+			self::MODEL_TYPE_FIELD			=> [],
 
 			'FieldLevelValidationRules'		=> [],
 		];
-		$this->_associated_objects = [];
-	}
-
-
-	public function __isset($property)
-	{
-		return isset($this->_data[$property]);
+		//$this->_associated_objects = [];
 	}
 
 	public function getModelType()
@@ -65,34 +60,11 @@ abstract class Model extends Root
 		return $this->ModelType;
 	}
 
-	/*
-	public function __get($property)
-	{
-		$getter = sprintf('get%s', $property);
-
-		if (method_exists($this, $getter)) {
-			return $this->$getter();
-		}
-
-		trigger_error(sprintf("Undefined property %s::$%s.\n", __CLASS__, $property));
-	}
-
-	public function __set($property, $value)
-	{
-		$setter = sprintf('set%s', $property);
-
-		if (method_exists($this, $setter)) {
-			return $this->$setter($value);
-		}
-
-		trigger_error(sprintf("Undefined property %s::$%s.\n", __CLASS__, $property));
-	}
-	*/
 
 	public function getFlatFieldArray()
 	{
 		$DataArray = [];
-		foreach($this->_data['Fields'] as $key => $DataElement) {
+		foreach($this->_data[self::MODEL_TYPE_FIELD] as $key => $DataElement) {
 			$DataArray[$key] = $DataElement->getFormattedValue();
 		}
 		return $DataArray;
@@ -113,19 +85,19 @@ abstract class Model extends Root
 
 	protected function _addStructure(string $StructureModelName, mixed $data)
 	{
-		$this->_data[Model::MODEL_TYPE_STRUCTURE][$StructureModelName] = $data;
-		$this->Exportables['Traversable'][] = [Model::MODEL_TYPE_STRUCTURE, $StructureModelName];
+		$this->_data[self::MODEL_TYPE_STRUCTURE][$StructureModelName] = $data;
+		$this->Exportables['Traversable'][] = [self::MODEL_TYPE_STRUCTURE, $StructureModelName];
 	}
 	protected function _addRecord(string $RecordModelName, mixed $data)
 	{
-		$this->_data[Model::MODEL_TYPE_RECORD][$RecordModelName] = $data;
-		$this->Exportables['Traversable'][] = [Model::MODEL_TYPE_RECORD, $RecordModelName];
+		$this->_data[self::MODEL_TYPE_RECORD][$RecordModelName] = $data;
+		$this->Exportables['Traversable'][] = [self::MODEL_TYPE_RECORD, $RecordModelName];
 	}
 	protected function _addField(string $DataElement_key, array $data = [])
 	{
 		$data['key'] = $DataElement_key;
-		$this->_data['Fields'][$DataElement_key] = new DataElement($data);
-		$this->Exportables[Model::MODEL_TYPE_FIELD][] = $DataElement_key;
+		$this->_data[self::MODEL_TYPE_FIELD][$DataElement_key] = new DataElement($data);
+		$this->Exportables['Field'][] = $DataElement_key;
 	}
 
 
@@ -143,37 +115,43 @@ abstract class Model extends Root
 		}
 
 		$data['RuleNumber'] = $RuleNumber;
+
 		$this->_data['FieldLevelValidationRules'][$RuleNumber] = new FieldLevelValidationRule($this, $data);
 		return $this->_data['FieldLevelValidationRules'][$RuleNumber];
 	}
+
 	protected function getFieldLevelValidationRule(int $RuleNumber)
 	{
 		return array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])
 			? $this->_data['FieldLevelValidationRules'][$RuleNumber]
 			: null;
 	}
-
-
-	public function validate()
+	protected function getFieldLevelValidationRules()
 	{
+		return  $this->_data['FieldLevelValidationRules'];
+	}
 
-		$ValidationRules_list = $this->__getValidationRules();
+
+	public function getValidationResults()
+	{
+		$ValidationResult_list = [];
+
+		$ValidationRules_list = $this->getFieldLevelValidationRules();
 		if($ValidationRules_list)
 		{
-			$FlatData = $this->__getFlatDataArray();
-
-			$exceptions = [];
-
-			foreach($ValidationRules_list as $rule_name => $ValidationRule) {
+			foreach($ValidationRules_list as $rule_name => $ValidationRule)
+			{
+				$ValidationResult_list[] = $ValidationRule->get_validation_result();
+				/*
 				try {
-					$ValidationRule->validate($FlatData);
 				} catch(NestedValidationException $exception) {
 					$exceptions[$rule_name] = $exception->getMessages();
 				}
+				*/
 			}
 
 		}
-		return $exceptions;
+		return $ValidationResult_list;
 	}
 
 	/**
@@ -203,17 +181,26 @@ abstract class Model extends Root
 		return $Textadapter->toText();
 	}
 
+	public function __getStructure($StructureModelName)
+	{
+		return array_key_exists($StructureModelName, $this->_data[self::MODEL_TYPE_STRUCTURE]) ? $this->_data[self::MODEL_TYPE_STRUCTURE][$StructureModelName] : null;
+	}
+	public function __getRecord($RecordModelName)
+	{
+		return array_key_exists($RecordModelName, $this->_data[self::MODEL_TYPE_RECORD]) ? $this->_data[self::MODEL_TYPE_RECORD][$RecordModelName] : null;
+	}
+
 	public function __getFieldFormattedValue($FieldName)
 	{
-		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getFormattedValue() : null;
+		return array_key_exists($FieldName, $this->_data[self::MODEL_TYPE_FIELD]) ? $this->_data[self::MODEL_TYPE_FIELD][$FieldName]->getFormattedValue() : null;
 	}
 	public function __getFieldRawValue($FieldName)
 	{
-		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getRawValue() : null;
+		return array_key_exists($FieldName, $this->_data[self::MODEL_TYPE_FIELD]) ? $this->_data[self::MODEL_TYPE_FIELD][$FieldName]->getRawValue() : null;
 	}
 	public function __getFieldRequiredValue($FieldName)
 	{
-		return array_key_exists($FieldName, $this->_data['Fields']) ? $this->_data['Fields'][$FieldName]->getRequired() : null;
+		return array_key_exists($FieldName, $this->_data[self::MODEL_TYPE_FIELD]) ? $this->_data[self::MODEL_TYPE_FIELD][$FieldName]->getRequired() : null;
 	}
 
 

@@ -116,37 +116,37 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setRecordPrefix($value = null)
 	{
-		$this->_data['Fields']['RecordPrefix']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordPrefix']->setValue($value);
 		return $this;
 	}
 	public function setMessageType($value = null)
 	{
-		$this->_data['Fields']['MessageType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->setValue($value);
 		return $this;
 	}
 	public function setSequenceNumber($value = null)
 	{
-		$this->_data['Fields']['SequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setRecordType($value = null)
 	{
-		$this->_data['Fields']['RecordType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->setValue($value);
 		return $this;
 	}
 	public function setMessageLevel($value = null)
 	{
-		$this->_data['Fields']['MessageLevel']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MessageLevel']->setValue($value);
 		return $this;
 	}
 	public function setValidationNumber($value = null)
 	{
-		$this->_data['Fields']['ValidationNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ValidationNumber']->setValue($value);
 		return $this;
 	}
 	public function setMessageText($value = null)
 	{
-		$this->_data['Fields']['MessageText']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MessageText']->setValue($value);
 		return $this;
 	}
 
@@ -160,31 +160,31 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getRecordPrefix()
 	{
-		return $this->_data['Fields']['RecordPrefix']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordPrefix']->getRawValue();
 	}
 	public function getMessageType()
 	{
-		return $this->_data['Fields']['MessageType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->getRawValue();
 	}
 	public function getSequenceNumber()
 	{
-		return $this->_data['Fields']['SequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->getRawValue();
 	}
 	public function getRecordType()
 	{
-		return $this->_data['Fields']['RecordType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->getRawValue();
 	}
 	public function getMessageLevel()
 	{
-		return $this->_data['Fields']['MessageLevel']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MessageLevel']->getRawValue();
 	}
 	public function getValidationNumber()
 	{
-		return $this->_data['Fields']['ValidationNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ValidationNumber']->getRawValue();
 	}
 	public function getMessageText()
 	{
-		return $this->_data['Fields']['MessageText']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MessageText']->getRawValue();
 	}
 
 

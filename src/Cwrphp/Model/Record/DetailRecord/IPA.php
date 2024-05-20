@@ -160,62 +160,62 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setAgreementRoleCode($value = null)
 	{
-		$this->_data['Fields']['AgreementRoleCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AgreementRoleCode']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyIPINameNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyIPINameNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyIPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyIPIBaseNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyIPIBaseNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyLastName($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyLastName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyLastName']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyFirstName($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyFirstName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyFirstName']->setValue($value);
 		return $this;
 	}
 	public function setPRAffiliationSociety($value = null)
 	{
-		$this->_data['Fields']['PRAffiliationSociety']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setPRShare($value = null)
 	{
-		$this->_data['Fields']['PRShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PRShare']->setValue($value);
 		return $this;
 	}
 	public function setMRAffiliationSociety($value = null)
 	{
-		$this->_data['Fields']['MRAffiliationSociety']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setMRShare($value = null)
 	{
-		$this->_data['Fields']['MRShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MRShare']->setValue($value);
 		return $this;
 	}
 	public function setSRAffiliationSociety($value = null)
 	{
-		$this->_data['Fields']['SRAffiliationSociety']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SRAffiliationSociety']->setValue($value);
 		return $this;
 	}
 	public function setSRShare($value = null)
 	{
-		$this->_data['Fields']['SRShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SRShare']->setValue($value);
 		return $this;
 	}
 
@@ -228,51 +228,51 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getAgreementRoleCode($value = null)
 	{
-		return $this->_data['Fields']['AgreementRoleCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AgreementRoleCode']->getRawValue();
 	}
 	public function getInterestedPartyIPINameNumber($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyIPINameNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyIPINameNumber']->getRawValue();
 	}
 	public function getInterestedPartyIPIBaseNumber($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyIPIBaseNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyIPIBaseNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->getRawValue();
 	}
 	public function getInterestedPartyLastName($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyLastName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyLastName']->getRawValue();
 	}
 	public function getInterestedPartyFirstName($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyFirstName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyFirstName']->getRawValue();
 	}
 	public function getPRAffiliationSociety($value = null)
 	{
-		return $this->_data['Fields']['PRAffiliationSociety']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PRAffiliationSociety']->getRawValue();
 	}
 	public function getPRShare($value = null)
 	{
-		return $this->_data['Fields']['PRShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PRShare']->getRawValue();
 	}
 	public function getMRAffiliationSociety($value = null)
 	{
-		return $this->_data['Fields']['MRAffiliationSociety']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MRAffiliationSociety']->getRawValue();
 	}
 	public function getMRShare($value = null)
 	{
-		return $this->_data['Fields']['MRShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MRShare']->getRawValue();
 	}
 	public function getSRAffiliationSociety($value = null)
 	{
-		return $this->_data['Fields']['SRAffiliationSociety']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SRAffiliationSociety']->getRawValue();
 	}
 	public function getSRShare($value = null)
 	{
-		return $this->_data['Fields']['SRShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SRShare']->getRawValue();
 	}
 	
 

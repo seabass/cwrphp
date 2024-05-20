@@ -101,11 +101,11 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 
 	public function setCurrencyIndicator($value) {
-		$this->_data['Fields']['CurrencyIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->setValue($value);
 	}
 
 	public function setTotalMonetaryValue($value) {
-		$this->_data['Fields']['TotalMonetaryValue']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->setValue($value);
 	}
 
 
@@ -116,19 +116,19 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 	
 	public function getTransactionCount() {
-		return $this->_data['Fields']['TransactionCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
 	}
 	
 	public function getRecordCount() {
-		return $this->_data['Fields']['RecordCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
 	}
 	
 	public function getCurrencyIndicator() {
-		return $this->_data['Fields']['CurrencyIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->getRawValue();
 	}
 	
 	public function getTotalMonetaryValue() {
-		return $this->_data['Fields']['TotalMonetaryValue']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->getRawValue();
 	}
 
 
@@ -192,7 +192,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 
 		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
 		 */
-		if($this->__get('TotalMonetaryValue'))
+		if($this->__getFieldFormattedValue('TotalMonetaryValue'))
 		{
 			$this->addFieldLevelValidationRule(4, [
 				"FieldName"		=> "TotalMonetaryValue",

@@ -524,151 +524,151 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 	public function setWorkTitle($value = null)
 	{
-		$this->_data['Fields']['WorkTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WorkTitle']->setValue($value);
 		return $this;
 	}
 
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Fields']['LanguageCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->setValue($value);
 		return $this;
 	}
 
 	public function setSubmitterWorkNumber($value = null)
 	{
-		$this->_data['Fields']['SubmitterWorkNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterWorkNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setISWC($value = null)
 	{
-		$this->_data['Fields']['ISWC']->setValue(IswcFormatter::formatIswc($value));
+		$this->_data[Model::MODEL_TYPE_FIELD]['ISWC']->setValue(IswcFormatter::formatIswc($value));
 		return $this;
 	}
 
 	public function setCopyrightDate($value = null)
 	{
-		$this->_data['Fields']['CopyrightDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CopyrightDate']->setValue($value);
 		return $this;
 	}
 
 	public function setCopyrightNumber($value = null)
 	{
-		$this->_data['Fields']['CopyrightNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setMusicalWorkDistribution($value = null)
 	{
-		$this->_data['Fields']['MusicalWorkDistribution']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MusicalWorkDistribution']->setValue($value);
 		return $this;
 	}
 
 	public function setDuration($value = null)
 	{
-		$this->_data['Fields']['Duration']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Duration']->setValue($value);
 		return $this;
 	}
 
 	public function setRecordedIndicator($value = null)
 	{
-		$this->_data['Fields']['RecordedIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordedIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setTextMusicRelationship($value = null)
 	{
-		$this->_data['Fields']['TextMusicRelationship']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TextMusicRelationship']->setValue($value);
 		return $this;
 	}
 
 	public function setCompositeType($value = null)
 	{
-		$this->_data['Fields']['CompositeType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CompositeType']->setValue($value);
 		return $this;
 	}
 
 	public function setVersionType($value = null)
 	{
-		$this->_data['Fields']['VersionType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VersionType']->setValue($value);
 		return $this;
 	}
 
 	public function setExcerptType($value = null)
 	{
-		$this->_data['Fields']['ExcerptType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ExcerptType']->setValue($value);
 		return $this;
 	}
 
 	public function setMusicArrangement($value = null)
 	{
-		$this->_data['Fields']['MusicArrangement']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MusicArrangement']->setValue($value);
 		return $this;
 	}
 
 	public function setLyricAdaptation($value = null)
 	{
-		$this->_data['Fields']['LyricAdaptation']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LyricAdaptation']->setValue($value);
 		return $this;
 	}
 
 	public function setContactName($value = null)
 	{
-		$this->_data['Fields']['ContactName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ContactName']->setValue($value);
 		return $this;
 	}
 
 	public function setContactID($value = null)
 	{
-		$this->_data['Fields']['ContactID']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ContactID']->setValue($value);
 		return $this;
 	}
 
 	public function setCWRWorkType($value = null)
 	{
-		$this->_data['Fields']['CWRWorkType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CWRWorkType']->setValue($value);
 		return $this;
 	}
 
 	public function setGrandRightsIndicator($value = null)
 	{
-		$this->_data['Fields']['GrandRightsIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['GrandRightsIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setCompositeComponentCount($value = null)
 	{
-		$this->_data['Fields']['CompositeComponentCount']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CompositeComponentCount']->setValue($value);
 		return $this;
 	}
 
 	public function setPrintedEditionDate($value = null)
 	{
-		$this->_data['Fields']['PrintedEditionDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PrintedEditionDate']->setValue($value);
 		return $this;
 	}
 
 	public function setExceptionalClause($value = null)
 	{
-		$this->_data['Fields']['ExceptionalClause']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ExceptionalClause']->setValue($value);
 		return $this;
 	}
 
 	public function setOpusNumber($value = null)
 	{
-		$this->_data['Fields']['OpusNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['OpusNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setCatalogueNumber($value = null)
 	{
-		$this->_data['Fields']['CatalogueNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CatalogueNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setPriorityFlag($value = null)
 	{
-		$this->_data['Fields']['PriorityFlag']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PriorityFlag']->setValue($value);
 		return $this;
 	}
 
@@ -680,79 +680,79 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 
 	public function getWorkTitle() {
-		return $this->_data['Fields']['WorkTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WorkTitle']->getRawValue();
 	}
 	public function getLanguageCode() {
-		return $this->_data['Fields']['LanguageCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
 	public function getSubmitterWorkNumber() {
-		return $this->_data['Fields']['SubmitterWorkNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterWorkNumber']->getRawValue();
 	}
 	public function getISWC() {
-		return $this->_data['Fields']['ISWC']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ISWC']->getRawValue();
 	}
 	public function getCopyrightDate() {
-		return $this->_data['Fields']['CopyrightDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightDate']->getRawValue();
 	}
 	public function getCopyrightNumber() {
-		return $this->_data['Fields']['CopyrightNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->getRawValue();
 	}
 	public function getMusicalWorkDistribution() {
-		return $this->_data['Fields']['MusicalWorkDistribution']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MusicalWorkDistribution']->getRawValue();
 	}
 	public function getDuration() {
-		return $this->_data['Fields']['Duration']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Duration']->getRawValue();
 	}
 	public function getRecordedIndicator() {
-		return $this->_data['Fields']['RecordedIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordedIndicator']->getRawValue();
 	}
 	public function getTextMusicRelationship() {
-		return $this->_data['Fields']['TextMusicRelationship']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TextMusicRelationship']->getRawValue();
 	}
 	public function getCompositeType() {
-		return $this->_data['Fields']['CompositeType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CompositeType']->getRawValue();
 	}
 	public function getVersionType() {
-		return $this->_data['Fields']['VersionType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VersionType']->getRawValue();
 	}
 	public function getExcerptType() {
-		return $this->_data['Fields']['ExcerptType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ExcerptType']->getRawValue();
 	}
 	public function getMusicArrangement() {
-		return $this->_data['Fields']['MusicArrangement']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MusicArrangement']->getRawValue();
 	}
 	public function getLyricAdaptation() {
-		return $this->_data['Fields']['LyricAdaptation']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LyricAdaptation']->getRawValue();
 	}
 	public function getContactName() {
-		return $this->_data['Fields']['ContactName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ContactName']->getRawValue();
 	}
 	public function getContactID() {
-		return $this->_data['Fields']['ContactID']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ContactID']->getRawValue();
 	}
 	public function getCWRWorkType() {
-		return $this->_data['Fields']['CWRWorkType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CWRWorkType']->getRawValue();
 	}
 	public function getGrandRightsIndicator() {
-		return $this->_data['Fields']['GrandRightsIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['GrandRightsIndicator']->getRawValue();
 	}
 	public function getCompositeComponentCount() {
-		return $this->_data['Fields']['CompositeComponentCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CompositeComponentCount']->getRawValue();
 	}
 	public function getPrintedEditionDate() {
-		return $this->_data['Fields']['PrintedEditionDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PrintedEditionDate']->getRawValue();
 	}
 	public function getExceptionalClause() {
-		return $this->_data['Fields']['ExceptionalClause']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ExceptionalClause']->getRawValue();
 	}
 	public function getOpusNumber() {
-		return $this->_data['Fields']['OpusNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['OpusNumber']->getRawValue();
 	}
 	public function getCatalogueNumber() {
-		return $this->_data['Fields']['CatalogueNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CatalogueNumber']->getRawValue();
 	}
 	public function getPriorityFlag() {
-		return $this->_data['Fields']['PriorityFlag']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PriorityFlag']->getRawValue();
 	}
 	
 

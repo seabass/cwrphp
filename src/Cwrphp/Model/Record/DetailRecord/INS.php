@@ -100,17 +100,17 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setNumberOfVoices($value = null)
 	{
-		$this->_data['Fields']['NumberOfVoices']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['NumberOfVoices']->setValue($value);
 		return $this;
 	}
 	public function setStandardInstrumentationType($value = null)
 	{
-		$this->_data['Fields']['StandardInstrumentationType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['StandardInstrumentationType']->setValue($value);
 		return $this;
 	}
 	public function setInstrumentationDescription($value = null)
 	{
-		$this->_data['Fields']['InstrumentationDescription']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InstrumentationDescription']->setValue($value);
 		return $this;
 	}
 
@@ -123,15 +123,15 @@ class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getNumberOfVoices()
 	{
-		return $this->_data['Fields']['NumberOfVoices']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['NumberOfVoices']->getRawValue();
 	}
 	public function getStandardInstrumentationType()
 	{
-		return $this->_data['Fields']['StandardInstrumentationType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['StandardInstrumentationType']->getRawValue();
 	}
 	public function getInstrumentationDescription()
 	{
-		return $this->_data['Fields']['InstrumentationDescription']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InstrumentationDescription']->getRawValue();
 	}
 	
 

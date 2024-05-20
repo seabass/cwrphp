@@ -84,22 +84,22 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setPerformingArtistLastName($value = null)
 	{
-		$this->_data['Fields']['PerformingArtistLastName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistLastName']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistFirstName($value = null)
 	{
-		$this->_data['Fields']['PerformingArtistFirstName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistFirstName']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistIPI($value = null)
 	{
-		$this->_data['Fields']['PerformingArtistIPI']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistIPI']->setValue($value);
 		return $this;
 	}
 	public function setPerformingArtistIPIBaseNumber($value = null)
 	{
-		$this->_data['Fields']['PerformingArtistIPIBaseNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 
@@ -112,19 +112,19 @@ class PER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getPerformingArtistLastName()
 	{
-		return $this->_data['Fields']['PerformingArtistLastName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistLastName']->getRawValue();
 	}
 	public function getPerformingArtistFirstName()
 	{
-		return $this->_data['Fields']['PerformingArtistFirstName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistFirstName']->getRawValue();
 	}
 	public function getPerformingArtistIPI()
 	{
-		return $this->_data['Fields']['PerformingArtistIPI']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistIPI']->getRawValue();
 	}
 	public function getPerformingArtistIPIBaseNumber()
 	{
-		return $this->_data['Fields']['PerformingArtistIPIBaseNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PerformingArtistIPIBaseNumber']->getRawValue();
 	}
 
 

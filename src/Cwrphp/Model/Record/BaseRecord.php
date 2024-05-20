@@ -60,13 +60,13 @@ abstract class BaseRecord extends Model
 		// RecordType is stored in Fields for Detail Records and Transaction Headers, and in Fields for Control Records...
 		if($this->type == self::HEADER_TYPE_CONTROL_RECORD)
 		{
-			return $this->_data['Fields']['RecordType'];
+			return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType'];
 		} elseif(
 			$this->type == self::HEADER_TYPE_TRANSACTION_HEADER_RECORD
 			||
 			$this->type == self::HEADER_TYPE_DETAIL_RECORD
 		) {
-			return $this->_data['Fields']['RecordType'];
+			return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType'];
 		}
 		*/
 
@@ -74,12 +74,12 @@ abstract class BaseRecord extends Model
 
 	public function getTransactionSequenceNumber()
 	{
-		return $this->_data['Fields']['TransactionSequenceNumber'];
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionSequenceNumber'];
 	}
 	
 	public function getRecordSequenceNumber()
 	{
-		return $this->_data['Fields']['RecordSequenceNumber'];
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordSequenceNumber'];
 	}
 
 	/**
@@ -94,7 +94,7 @@ abstract class BaseRecord extends Model
 	{
 		if($value)
 		{
-			$this->_data['Fields']['TransactionSequenceNumber']->setValue((int) $value);
+			$this->_data[Model::MODEL_TYPE_FIELD]['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
@@ -103,7 +103,7 @@ abstract class BaseRecord extends Model
 	{
 		if($value)
 		{
-			$this->_data['Fields']['RecordSequenceNumber']->setValue((int) $value);
+			$this->_data[Model::MODEL_TYPE_FIELD]['RecordSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}

@@ -314,107 +314,107 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setPublisherSequenceNumber($value = null)
 	{
-		$this->_data['Fields']['PublisherSequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherName($value = null)
 	{
-		$this->_data['Fields']['PublisherName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->setValue($value);
 		return $this;
 	}
 	public function setPublisherUnknownIndicator($value = null)
 	{
-		$this->_data['Fields']['PublisherUnknownIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherUnknownIndicator']->setValue($value);
 		return $this;
 	}
 	public function setPublisherType($value = null)
 	{
-		$this->_data['Fields']['PublisherType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherType']->setValue($value);
 		return $this;
 	}
 	public function setTaxIDNumber($value = null)
 	{
-		$this->_data['Fields']['TaxIDNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TaxIDNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherIPINameNumber($value = null)
 	{
-		$this->_data['Fields']['PublisherIPINameNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setSubmitterAgreementNumber($value = null)
 	{
-		$this->_data['Fields']['SubmitterAgreementNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->setValue($value);
 		return $this;
 	}
 	public function setPRAffiliationSocietyNumber($value = null)
 	{
-		$this->_data['Fields']['PRAffiliationSocietyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PRAffiliationSocietyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPROwnershipShare($value = null)
 	{
-		$this->_data['Fields']['PROwnershipShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setMRSociety($value = null)
 	{
-		$this->_data['Fields']['MRSociety']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MRSociety']->setValue($value);
 		return $this;
 	}
 	public function setMROwnershipShare($value = null)
 	{
-		$this->_data['Fields']['MROwnershipShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setSRSociety($value = null)
 	{
-		$this->_data['Fields']['SRSociety']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SRSociety']->setValue($value);
 		return $this;
 	}
 	public function setSROwnershipShare($value = null)
 	{
-		$this->_data['Fields']['SROwnershipShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SROwnershipShare']->setValue($value);
 		return $this;
 	}
 	public function setSpecialAgreementsIndicator($value = null)
 	{
-		$this->_data['Fields']['SpecialAgreementsIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SpecialAgreementsIndicator']->setValue($value);
 		return $this;
 	}
 	public function setFirstRecordingRefusalIndicator($value = null)
 	{
-		$this->_data['Fields']['FirstRecordingRefusalIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['FirstRecordingRefusalIndicator']->setValue($value);
 		return $this;
 	}
 	public function setPublisherIPIBaseNumber($value = null)
 	{
-		$this->_data['Fields']['PublisherIPIBaseNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setInternationalStandardAgreementCode($value = null)
 	{
-		$this->_data['Fields']['InternationalStandardAgreementCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InternationalStandardAgreementCode']->setValue($value);
 		return $this;
 	}
 	public function setSocietyassignedAgreementNumber($value = null)
 	{
-		$this->_data['Fields']['SocietyassignedAgreementNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyassignedAgreementNumber']->setValue($value);
 		return $this;
 	}
 	public function setAgreementType($value = null)
 	{
-		$this->_data['Fields']['AgreementType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AgreementType']->setValue($value);
 		return $this;
 	}
 	public function setUSALicenseIndicator($value = null)
 	{
-		$this->_data['Fields']['USALicenseIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['USALicenseIndicator']->setValue($value);
 		return $this;
 	}
 
@@ -428,87 +428,87 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getPublisherSequenceNumber()
 	{
-		return $this->_data['Fields']['PublisherSequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber()
 	{
-		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPublisherName()
 	{
-		return $this->_data['Fields']['PublisherName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->getRawValue();
 	}
 	public function getPublisherUnknownIndicator()
 	{
-		return $this->_data['Fields']['PublisherUnknownIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherUnknownIndicator']->getRawValue();
 	}
 	public function getPublisherType()
 	{
-		return $this->_data['Fields']['PublisherType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherType']->getRawValue();
 	}
 	public function getTaxIDNumber()
 	{
-		return $this->_data['Fields']['TaxIDNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TaxIDNumber']->getRawValue();
 	}
 	public function getPublisherIPINameNumber()
 	{
-		return $this->_data['Fields']['PublisherIPINameNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINameNumber']->getRawValue();
 	}
 	public function getSubmitterAgreementNumber()
 	{
-		return $this->_data['Fields']['SubmitterAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->getRawValue();
 	}
 	public function getPRAffiliationSocietyNumber()
 	{
-		return $this->_data['Fields']['PRAffiliationSocietyNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PRAffiliationSocietyNumber']->getRawValue();
 	}
 	public function getPROwnershipShare()
 	{
-		return $this->_data['Fields']['PROwnershipShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PROwnershipShare']->getRawValue();
 	}
 	public function getMRSociety()
 	{
-		return $this->_data['Fields']['MRSociety']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MRSociety']->getRawValue();
 	}
 	public function getMROwnershipShare()
 	{
-		return $this->_data['Fields']['MROwnershipShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MROwnershipShare']->getRawValue();
 	}
 	public function getSRSociety()
 	{
-		return $this->_data['Fields']['SRSociety']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SRSociety']->getRawValue();
 	}
 	public function getSROwnershipShare()
 	{
-		return $this->_data['Fields']['SROwnershipShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SROwnershipShare']->getRawValue();
 	}
 	public function getSpecialAgreementsIndicator()
 	{
-		return $this->_data['Fields']['SpecialAgreementsIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SpecialAgreementsIndicator']->getRawValue();
 	}
 	public function getFirstRecordingRefusalIndicator()
 	{
-		return $this->_data['Fields']['FirstRecordingRefusalIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['FirstRecordingRefusalIndicator']->getRawValue();
 	}
 	public function getPublisherIPIBaseNumber()
 	{
-		return $this->_data['Fields']['PublisherIPIBaseNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPIBaseNumber']->getRawValue();
 	}
 	public function getInternationalStandardAgreementCode()
 	{
-		return $this->_data['Fields']['InternationalStandardAgreementCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InternationalStandardAgreementCode']->getRawValue();
 	}
 	public function getSocietyassignedAgreementNumber()
 	{
-		return $this->_data['Fields']['SocietyassignedAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SocietyassignedAgreementNumber']->getRawValue();
 	}
 	public function getAgreementType()
 	{
-		return $this->_data['Fields']['AgreementType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AgreementType']->getRawValue();
 	}
 	public function getUSALicenseIndicator()
 	{
-		return $this->_data['Fields']['USALicenseIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['USALicenseIndicator']->getRawValue();
 	}
 	
 

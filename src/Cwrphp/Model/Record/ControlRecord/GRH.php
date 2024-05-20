@@ -103,25 +103,25 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	
 	public function setTransactionType($value)
 	{
-		$this->_data['Fields']['TransactionType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TransactionType']->setValue($value);
 		return $this;
 	}
 
 	public function setTransactionVersionNumber($value)
 	{
-		$this->_data['Fields']['TransactionVersionNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TransactionVersionNumber']->setValue($value);
 		return $this;
 	}
 
 	public function setBatchRequest($value)
 	{
-		$this->_data['Fields']['BatchRequest']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['BatchRequest']->setValue($value);
 		return $this;
 	}
 
 	public function setSubmissionType($value)
 	{
-		$this->_data['Fields']['SubmissionType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmissionType']->setValue($value);
 		return $this;
 	}
 
@@ -132,16 +132,16 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 	public function getTransactionType() {
-		return $this->_data['Fields']['TransactionType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionType']->getRawValue();
 	}
 	public function getTransactionVersionNumber() {
-		return $this->_data['Fields']['TransactionVersionNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionVersionNumber']->getRawValue();
 	}
 	public function getBatchRequest() {
-		return $this->_data['Fields']['BatchRequest']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['BatchRequest']->getRawValue();
 	}
 	public function getSubmissionType() {
-		return $this->_data['Fields']['SubmissionType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmissionType']->getRawValue();
 	}
 
 
@@ -207,7 +207,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"ErrorLevel"	=> "GR",
 			"Description"	=> "For use of the Cwr version 2 as described in this document, the Version Number must be '02.20’. (GR)",
 			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals('02.20'),
+				new Rules\Equals('02.20'), 
 			),
 		]);
 

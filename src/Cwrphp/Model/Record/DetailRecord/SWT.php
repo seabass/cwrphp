@@ -122,42 +122,42 @@ class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPRCollectionShare($value = null)
 	{
-		$this->_data['Fields']['PRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setMRCollectionShare($value = null)
 	{
-		$this->_data['Fields']['MRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['MRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setSRCollectionShare($value = null)
 	{
-		$this->_data['Fields']['SRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SRCollectionShare']->setValue($value);
 		return $this;
 	}
 	public function setInclusionExclusionIndicator($value = null)
 	{
-		$this->_data['Fields']['InclusionExclusionIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->setValue($value);
 		return $this;
 	}
 	public function setTISNumericCode($value = null)
 	{
-		$this->_data['Fields']['TISNumericCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->setValue($value);
 		return $this;
 	}
 	public function setSharesChange($value = null)
 	{
-		$this->_data['Fields']['SharesChange']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->setValue($value);
 		return $this;
 	}
 	public function setSequenceNumber($value = null)
 	{
-		$this->_data['Fields']['SequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->setValue($value);
 		return $this;
 	}
 
@@ -171,35 +171,35 @@ class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getInterestedPartyNumber()
 	{
-		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPRCollectionShare()
 	{
-		return $this->_data['Fields']['PRCollectionShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PRCollectionShare']->getRawValue();
 	}
 	public function getMRCollectionShare()
 	{
-		return $this->_data['Fields']['MRCollectionShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['MRCollectionShare']->getRawValue();
 	}
 	public function getSRCollectionShare()
 	{
-		return $this->_data['Fields']['SRCollectionShare']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SRCollectionShare']->getRawValue();
 	}
 	public function getInclusionExclusionIndicator()
 	{
-		return $this->_data['Fields']['InclusionExclusionIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->getRawValue();
 	}
 	public function getTISNumericCode()
 	{
-		return $this->_data['Fields']['TISNumericCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->getRawValue();
 	}
 	public function getSharesChange()
 	{
-		return $this->_data['Fields']['SharesChange']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->getRawValue();
 	}
 	public function getSequenceNumber()
 	{
-		return $this->_data['Fields']['SequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->getRawValue();
 	}
 
 

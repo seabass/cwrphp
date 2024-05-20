@@ -97,27 +97,27 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setSocietyNumber($value = null)
 	{
-		$this->_data['Fields']['SocietyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyNumber']->setValue($value);
 		return $this;
 	}
 	public function setWorkNumber($value = null)
 	{
-		$this->_data['Fields']['WorkNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WorkNumber']->setValue($value);
 		return $this;
 	}
 	public function setTypeOfRight($value = null)
 	{
-		$this->_data['Fields']['TypeOfRight']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TypeOfRight']->setValue($value);
 		return $this;
 	}
 	public function setSubjectCode($value = null)
 	{
-		$this->_data['Fields']['SubjectCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubjectCode']->setValue($value);
 		return $this;
 	}
 	public function setNote($value = null)
 	{
-		$this->_data['Fields']['Note']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Note']->setValue($value);
 		return $this;
 	}
 
@@ -130,23 +130,23 @@ class ARI extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getSocietyNumber($value = null)
 	{
-		return $this->_data['Fields']['SocietyNumber']->getRawValue();;
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SocietyNumber']->getRawValue();;
 	}
 	public function getWorkNumber($value = null)
 	{
-		return $this->_data['Fields']['WorkNumber']->getRawValue();;
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WorkNumber']->getRawValue();;
 	}
 	public function getTypeOfRight($value = null)
 	{
-		return $this->_data['Fields']['TypeOfRight']->getRawValue();;
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TypeOfRight']->getRawValue();;
 	}
 	public function getSubjectCode($value = null)
 	{
-		return $this->_data['Fields']['SubjectCode']->getRawValue();;
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubjectCode']->getRawValue();;
 	}
 	public function getNote($value = null)
 	{
-		return $this->_data['Fields']['Note']->getRawValue();;
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Note']->getRawValue();;
 	}
 
 

@@ -213,87 +213,87 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 */
 	public function setSubmitterAgreementNumber($value = null)
 	{
-		$this->_data['Fields']['SubmitterAgreementNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->setValue($value);
 		return $this;
 	}
 	public function setInternationalStandardAgreementCode($value = null)
 	{
-		$this->_data['Fields']['InternationalStandardAgreementCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InternationalStandardAgreementCode']->setValue($value);
 		return $this;
 	}
 	public function setAgreementType($value = null)
 	{
-		$this->_data['Fields']['AgreementType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AgreementType']->setValue($value);
 		return $this;
 	}
 	public function setAgreementDateStart($value = null)
 	{
-		$this->_data['Fields']['AgreementDateStart']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AgreementDateStart']->setValue($value);
 		return $this;
 	}
 	public function setAgreementDateEnd($value = null)
 	{
-		$this->_data['Fields']['AgreementDateEnd']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AgreementDateEnd']->setValue($value);
 		return $this;
 	}
 	public function setRetentionDateEnd($value = null)
 	{
-		$this->_data['Fields']['RetentionDateEnd']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RetentionDateEnd']->setValue($value);
 		return $this;
 	}
 	public function setPriorRoyaltyStatus($value = null)
 	{
-		$this->_data['Fields']['PriorRoyaltyStatus']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PriorRoyaltyStatus']->setValue($value);
 		return $this;
 	}
 	public function setPriorRoyaltyStartDate($value = null)
 	{
-		$this->_data['Fields']['PriorRoyaltyStartDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PriorRoyaltyStartDate']->setValue($value);
 		return $this;
 	}
 	public function setPostTermCollectionStatus($value = null)
 	{
-		$this->_data['Fields']['PostTermCollectionStatus']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PostTermCollectionStatus']->setValue($value);
 		return $this;
 	}
 	public function setPostTermCollectionEndDate($value = null)
 	{
-		$this->_data['Fields']['PostTermCollectionEndDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PostTermCollectionEndDate']->setValue($value);
 		return $this;
 	}
 	public function setDateOfSignatureOfAgreement($value = null)
 	{
-		$this->_data['Fields']['DateOfSignatureOfAgreement']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['DateOfSignatureOfAgreement']->setValue($value);
 		return $this;
 	}
 	public function setNumberOfWorks($value = null)
 	{
-		$this->_data['Fields']['NumberOfWorks']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['NumberOfWorks']->setValue($value);
 		return $this;
 	}
 	public function setSalesAndManufactureClause($value = null)
 	{
-		$this->_data['Fields']['SalesAndManufactureClause']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SalesAndManufactureClause']->setValue($value);
 		return $this;
 	}
 	public function setCopyrightNumber($value = null)
 	{
-		$this->_data['Fields']['CopyrightNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->setValue($value);
 		return $this;
 	}
 	public function setSharesChange($value = null)
 	{
-		$this->_data['Fields']['SharesChange']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->setValue($value);
 		return $this;
 	}
 	public function setAdvanceGiven($value = null)
 	{
-		$this->_data['Fields']['AdvanceGiven']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AdvanceGiven']->setValue($value);
 		return $this;
 	}
 	public function setSocietyAssignedAgreementNumber($value = null)
 	{
-		$this->_data['Fields']['SocietyAssignedAgreementNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->setValue($value);
 		return $this;
 	}
 
@@ -306,71 +306,71 @@ class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 	public function getSubmitterAgreementNumber()
 	{
-		return $this->_data['Fields']['SubmitterAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->getRawValue();
 	}
 	public function getInternationalStandardAgreementCode()
 	{
-		return $this->_data['Fields']['InternationalStandardAgreementCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InternationalStandardAgreementCode']->getRawValue();
 	}
 	public function getAgreementType()
 	{
-		return $this->_data['Fields']['AgreementType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AgreementType']->getRawValue();
 	}
 	public function getAgreementDateStart()
 	{
-		return $this->_data['Fields']['AgreementDateStart']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AgreementDateStart']->getRawValue();
 	}
 	public function getAgreementDateEnd()
 	{
-		return $this->_data['Fields']['AgreementDateEnd']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AgreementDateEnd']->getRawValue();
 	}
 	public function getRetentionDateEnd()
 	{
-		return $this->_data['Fields']['RetentionDateEnd']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RetentionDateEnd']->getRawValue();
 	}
 	public function getPriorRoyaltyStatus()
 	{
-		return $this->_data['Fields']['PriorRoyaltyStatus']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PriorRoyaltyStatus']->getRawValue();
 	}
 	public function getPriorRoyaltyStartDate()
 	{
-		return $this->_data['Fields']['PriorRoyaltyStartDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PriorRoyaltyStartDate']->getRawValue();
 	}
 	public function getPostTermCollectionStatus()
 	{
-		return $this->_data['Fields']['PostTermCollectionStatus']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PostTermCollectionStatus']->getRawValue();
 	}
 	public function getPostTermCollectionEndDate()
 	{
-		return $this->_data['Fields']['PostTermCollectionEndDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PostTermCollectionEndDate']->getRawValue();
 	}
 	public function getDateOfSignatureOfAgreement()
 	{
-		return $this->_data['Fields']['DateOfSignatureOfAgreement']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['DateOfSignatureOfAgreement']->getRawValue();
 	}
 	public function getNumberOfWorks()
 	{
-		return $this->_data['Fields']['NumberOfWorks']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['NumberOfWorks']->getRawValue();
 	}
 	public function getSalesAndManufactureClause()
 	{
-		return $this->_data['Fields']['SalesAndManufactureClause']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SalesAndManufactureClause']->getRawValue();
 	}
 	public function getCopyrightNumber()
 	{
-		return $this->_data['Fields']['CopyrightNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->getRawValue();
 	}
 	public function getSharesChange()
 	{
-		return $this->_data['Fields']['SharesChange']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->getRawValue();
 	}
 	public function getAdvanceGiven()
 	{
-		return $this->_data['Fields']['AdvanceGiven']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AdvanceGiven']->getRawValue();
 	}
 	public function getSocietyAssignedAgreementNumber()
 	{
-		return $this->_data['Fields']['SocietyAssignedAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->getRawValue();
 	}
 	
 

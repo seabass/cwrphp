@@ -321,9 +321,9 @@ class Textadapter extends \Cwrphp\Root
 		// RecordLine is a temp object
 		$current_RecordLine = new RecordLine();
 
-		if(isset($Record->_data['Fields']) && $Record->_data['Fields'])
+		if(isset($Record->_data[Model::MODEL_TYPE_FIELD]) && $Record->_data[Model::MODEL_TYPE_FIELD])
 		{
-			foreach($Record->_data['Fields'] as $Key => $DataElement)
+			foreach($Record->_data[Model::MODEL_TYPE_FIELD] as $Key => $DataElement)
 			{
 				$FormattedValue = $DataElement->getFormattedValue();
 

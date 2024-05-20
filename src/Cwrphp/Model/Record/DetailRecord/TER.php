@@ -111,13 +111,13 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function setInclusionExclusionIndicator($value = null)
 	{
-		$this->_data['Fields']['InclusionExclusionIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->setValue($value);
 		return $this;
 	}
 
 	public function setTISNumericCode($value = null)
 	{
-		$this->_data['Fields']['TISNumericCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->setValue($value);
 		return $this;
 	}
 
@@ -130,11 +130,11 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 
 	public function getInclusionExclusionIndicator() {
-		return $this->_data['Fields']['InclusionExclusionIndicator']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->getRawValue();
 	}
 
 	public function getTISNumericCode() {
-		return $this->_data['Fields']['TISNumericCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->getRawValue();
 	}
 
 

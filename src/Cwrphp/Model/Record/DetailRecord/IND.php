@@ -67,12 +67,12 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setInstrumentCode($value = null)
 	{
-		$this->_data['Fields']['InstrumentCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InstrumentCode']->setValue($value);
 		return $this;
 	}
 	public function setNumberOfPlayers($value = null)
 	{
-		$this->_data['Fields']['NumberOfPlayers']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['NumberOfPlayers']->setValue($value);
 		return $this;
 	}
 
@@ -85,11 +85,11 @@ class IND extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getInstrumentCode($value = null)
 	{
-		return $this->_data['Fields']['InstrumentCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InstrumentCode']->getRawValue();
 	}
 	public function getNumberOfPlayers($value = null)
 	{
-		return $this->_data['Fields']['NumberOfPlayers']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['NumberOfPlayers']->getRawValue();
 	}
 
 

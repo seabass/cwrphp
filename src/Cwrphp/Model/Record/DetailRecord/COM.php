@@ -186,62 +186,62 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value = null)
 	{
-		$this->_data['Fields']['Title']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Title']->setValue($value);
 		return $this;
 	}
 	public function setISWCofComponent($value = null)
 	{
-		$this->_data['Fields']['ISWCofComponent']->setValue(IswcFormatter::formatIswc($value));
+		$this->_data[Model::MODEL_TYPE_FIELD]['ISWCofComponent']->setValue(IswcFormatter::formatIswc($value));
 		return $this;
 	}
 	public function setSubmitterWorkNumber($value = null)
 	{
-		$this->_data['Fields']['SubmitterWorkNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterWorkNumber']->setValue($value);
 		return $this;
 	}
 	public function setDuration($value = null)
 	{
-		$this->_data['Fields']['Duration']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Duration']->setValue($value);
 		return $this;
 	}
 	public function setWriter1LastName($value = null)
 	{
-		$this->_data['Fields']['Writer1LastName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1LastName']->setValue($value);
 		return $this;
 	}
 	public function setWriter1FirstName($value = null)
 	{
-		$this->_data['Fields']['Writer1FirstName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1FirstName']->setValue($value);
 		return $this;
 	}
 	public function setWriter1IPINameNumber($value = null)
 	{
-		$this->_data['Fields']['Writer1IPINameNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter2LastName($value = null)
 	{
-		$this->_data['Fields']['Writer2LastName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer2LastName']->setValue($value);
 		return $this;
 	}
 	public function setWriter2FirstName($value = null)
 	{
-		$this->_data['Fields']['Writer2FirstName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer2FirstName']->setValue($value);
 		return $this;
 	}
 	public function setWriter2IPINameNumber($value = null)
 	{
-		$this->_data['Fields']['Writer2IPINameNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer2IPINameNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter1IPIBaseNumber($value = null)
 	{
-		$this->_data['Fields']['Writer1IPIBaseNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPIBaseNumber']->setValue($value);
 		return $this;
 	}
 	public function setWriter2IPIBaseNumber($value = null)
 	{
-		$this->_data['Fields']['Writer2IPIBaseNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer2IPIBaseNumber']->setValue($value);
 		return $this;
 	}
 
@@ -254,51 +254,51 @@ class COM extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getTitle($value = null)
 	{
-		return $this->_data['Fields']['Title']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Title']->getRawValue();
 	}
 	public function getISWCofComponent($value = null)
 	{
-		return $this->_data['Fields']['ISWCofComponent']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ISWCofComponent']->getRawValue();
 	}
 	public function getSubmitterWorkNumber($value = null)
 	{
-		return $this->_data['Fields']['SubmitterWorkNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterWorkNumber']->getRawValue();
 	}
 	public function getDuration($value = null)
 	{
-		return $this->_data['Fields']['Duration']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Duration']->getRawValue();
 	}
 	public function getWriter1LastName($value = null)
 	{
-		return $this->_data['Fields']['Writer1LastName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer1LastName']->getRawValue();
 	}
 	public function getWriter1FirstName($value = null)
 	{
-		return $this->_data['Fields']['Writer1FirstName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer1FirstName']->getRawValue();
 	}
 	public function getWriter1IPINameNumber($value = null)
 	{
-		return $this->_data['Fields']['Writer1IPINameNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->getRawValue();
 	}
 	public function getWriter2LastName($value = null)
 	{
-		return $this->_data['Fields']['Writer2LastName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer2LastName']->getRawValue();
 	}
 	public function getWriter2FirstName($value = null)
 	{
-		return $this->_data['Fields']['Writer2FirstName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer2FirstName']->getRawValue();
 	}
 	public function getWriter2IPINameNumber($value = null)
 	{
-		return $this->_data['Fields']['Writer2IPINameNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer2IPINameNumber']->getRawValue();
 	}
 	public function getWriter1IPIBaseNumber($value = null)
 	{
-		return $this->_data['Fields']['Writer1IPIBaseNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPIBaseNumber']->getRawValue();
 	}
 	public function getWriter2IPIBaseNumber($value = null)
 	{
-		return $this->_data['Fields']['Writer2IPIBaseNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Writer2IPIBaseNumber']->getRawValue();
 	}
 
 

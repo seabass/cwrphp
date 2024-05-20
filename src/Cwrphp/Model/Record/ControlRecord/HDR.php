@@ -144,7 +144,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr version (2.2)",
 			"DynamicValue"	=> function() {
-				return CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
+				return CwrFormatter::formatCWRVersionForHDR($this->getConfig("CWR_VERSION"));
 			},
 		]);
 		$this->_addField('Revision', [
@@ -190,49 +190,49 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 	public function setSenderType($value)
 	{
-		$this->_data['Fields']['SenderType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SenderType']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
-		$this->_data['Fields']['SenderID']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SenderID']->setValue($value);
 		return $this;
 	}
 
 	public function setSenderName($value)
 	{
-		$this->_data['Fields']['SenderName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SenderName']->setValue($value);
 		return $this;
 	}
 
 	public function setEDIStandardVersionNumber($value)
 	{
-		$this->_data['Fields']['RecordType']->setValue($EDIStandardVersionNumber);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->setValue($EDIStandardVersionNumber);
 		return $this;
 	}
 
 	public function setCreationDate($value)
 	{
-		$this->_data['Fields']['CreationDate']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CreationDate']->setValue($value);
 		return $this;
 	}
 
 	public function setCreationTime($value)
 	{
-		$this->_data['Fields']['CreationTime']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CreationTime']->setValue($value);
 		return $this;
 	}
 
 	public function setTransmissionDate($value)
 	{
-		$this->_data['Fields']['RecordType']->TransmissionDate($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->TransmissionDate($value);
 		return $this;
 	}
 
 	public function setCharacterSet($value)
 	{
-		$this->_data['Fields']['CharacterSet']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CharacterSet']->setValue($value);
 		return $this;
 	}
 
@@ -244,40 +244,40 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 */
 
 	public function getSenderType() {
-		return $this->_data['Fields']['SenderType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderType']->getRawValue();
 	}
 	public function getSenderID() {
-		return $this->_data['Fields']['SenderID']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderID']->getRawValue();
 	}
 	public function getSenderName() {
-		return $this->_data['Fields']['SenderName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderName']->getRawValue();
 	}
 	public function getEDIStandardVersionNumber() {
-		return $this->_data['Fields']['EDIStandardVersionNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EDIStandardVersionNumber']->getRawValue();
 	}
 	public function getCreationDate() {
-		return $this->_data['Fields']['CreationDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CreationDate']->getRawValue();
 	}
 	public function getCreationTime() {
-		return $this->_data['Fields']['CreationTime']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CreationTime']->getRawValue();
 	}
 	public function getTransmissionDate() {
-		return $this->_data['Fields']['TransmissionDate']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransmissionDate']->getRawValue();
 	}
 	public function getCharacterSet() {
-		return $this->_data['Fields']['CharacterSet']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CharacterSet']->getRawValue();
 	}
 	public function getVersion() {
-		return $this->_data['Fields']['Version']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Version']->getRawValue();
 	}
 	public function getRevision() {
-		return $this->_data['Fields']['Revision']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Revision']->getRawValue();
 	}
 	public function getSoftwarePackage() {
-		return $this->_data['Fields']['SoftwarePackage']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SoftwarePackage']->getRawValue();
 	}
 	public function getSoftwarePackageVersion() {
-		return $this->_data['Fields']['SoftwarePackageVersion']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SoftwarePackageVersion']->getRawValue();
 	}
 	
 
@@ -336,10 +336,10 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 */
 		$LookupProcessor_SenderId = new LookupProcessor('SenderId');
 
-		if(in_array($this->__get('SenderType'), ['PB', 'WR', 'AA'])) {
+		if(in_array($this->__getFieldFormattedValue('SenderType'), ['PB', 'WR', 'AA'])) {
 
 			$expected_SenderID = null;
-			$foundValue = $LookupProcessor_SenderId->findValue($this->__get('SenderID'));
+			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
 			if($foundValue)
 			{
 				$expected_SenderID = (new Formatter($foundValue['SenderID']))->standardFormat_N(9)->getValue();
@@ -364,7 +364,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 
 		 */
 		$LookupProcessor_SocietyCode = new LookupProcessor('SocietyCode');
-		if($this->__get('SenderType') == "SO") {
+		if($this->__getFieldFormattedValue('SenderType') == "SO") {
 
 			$this->addFieldLevelValidationRule(4, [
 				"FieldName"		=> "SenderID",
@@ -382,10 +382,10 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)
 		 * 
 		 */
-		if($this->__get('SenderType') == "PB")
+		if($this->__getFieldFormattedValue('SenderType') == "PB")
 		{
 			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SenderId->findValue($this->__get('SenderID'));
+			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
 			if($foundValue)
 			{
 				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
@@ -409,10 +409,10 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 6. If Sender Type is equal to SO, Sender Name must match the name on the corresponding entry in the Society Code Table. (ER)
 		 * 
 		 */
-		if($this->__get('SenderType') == "SO")
+		if($this->__getFieldFormattedValue('SenderType') == "SO")
 		{
 			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__get('SenderID'));
+			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
 			if($foundValue)
 			{
 				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
@@ -442,10 +442,10 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 8. If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table. (ER)
 		 * 
 		 */
-		if($this->__get('SenderType') == "AA")
+		if($this->__getFieldFormattedValue('SenderType') == "AA")
 		{
 			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__get('SenderID'));
+			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
 			if($foundValue)
 			{
 				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
@@ -543,7 +543,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"ErrorLevel"	=> "ER",
 			"Description"	=> "Version if entered and must be 2.2 (ER)",
 			"Rules"			=> new Rules\AnyOf(
-				new Rules\Equals(""),
+				//new Rules\Equals(""),
 				new Rules\Equals('2.2'),
 			),
 		]);

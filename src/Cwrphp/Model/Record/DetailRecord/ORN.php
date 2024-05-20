@@ -230,97 +230,97 @@ class ORN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setIntendedPurpose($value = null)
 	{
-		$this->_data['Fields']['IntendedPurpose']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['IntendedPurpose']->setValue($value);
 		return $this;
 	}
 	public function setProductionTitle($value = null)
 	{
-		$this->_data['Fields']['ProductionTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ProductionTitle']->setValue($value);
 		return $this;
 	}
 	public function setCDIdentifier($value = null)
 	{
-		$this->_data['Fields']['CDIdentifier']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CDIdentifier']->setValue($value);
 		return $this;
 	}
 	public function setCutNumber($value = null)
 	{
-		$this->_data['Fields']['CutNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['CutNumber']->setValue($value);
 		return $this;
 	}
 	public function setLibrary($value = null)
 	{
-		$this->_data['Fields']['Library']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Library']->setValue($value);
 		return $this;
 	}
 	public function setBLTVR($value = null)
 	{
-		$this->_data['Fields']['BLTVR']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['BLTVR']->setValue($value);
 		return $this;
 	}
 	public function setProductionNumber($value = null)
 	{
-		$this->_data['Fields']['ProductionNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ProductionNumber']->setValue($value);
 		return $this;
 	}
 	public function setEpisodeTitle($value = null)
 	{
-		$this->_data['Fields']['EpisodeTitle']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['EpisodeTitle']->setValue($value);
 		return $this;
 	}
 	public function setEpisodeNumber($value = null)
 	{
-		$this->_data['Fields']['EpisodeNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['EpisodeNumber']->setValue($value);
 		return $this;
 	}
 	public function setYearofProduction($value = null)
 	{
-		$this->_data['Fields']['YearofProduction']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['YearofProduction']->setValue($value);
 		return $this;
 	}
 	public function setAVISocietyCode($value = null)
 	{
-		$this->_data['Fields']['AVISocietyCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AVISocietyCode']->setValue($value);
 		return $this;
 	}
 	public function setAudioVisualNumber($value = null)
 	{
-		$this->_data['Fields']['AudioVisualNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['AudioVisualNumber']->setValue($value);
 		return $this;
 	}
 	public function setISAN($value = null)
 	{
-		$this->_data['Fields']['ISAN']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['ISAN']->setValue($value);
 		return $this;
 	}
 	public function setVISANEpisode($value = null)
 	{
-		$this->_data['Fields']['VISANEpisode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VISANEpisode']->setValue($value);
 		return $this;
 	}
 	public function setVISANCheckDigit1($value = null)
 	{
-		$this->_data['Fields']['VISANCheckDigit1']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VISANCheckDigit1']->setValue($value);
 		return $this;
 	}
 	public function setVISANVersion($value = null)
 	{
-		$this->_data['Fields']['VISANVersion']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VISANVersion']->setValue($value);
 		return $this;
 	}
 	public function setVISANCheckDigit2($value = null)
 	{
-		$this->_data['Fields']['VISANCheckDigit2']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['VISANCheckDigit2']->setValue($value);
 		return $this;
 	}
 	public function setEIDR($value = null)
 	{
-		$this->_data['Fields']['EIDR']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['EIDR']->setValue($value);
 		return $this;
 	}
 	public function setEIDRCheckDigit($value = null)
 	{
-		$this->_data['Fields']['EIDRCheckDigit']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['EIDRCheckDigit']->setValue($value);
 		return $this;
 	}
 
@@ -333,79 +333,79 @@ class ORN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getIntendedPurpose($value = null)
 	{
-		return $this->_data['Fields']['IntendedPurpose']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['IntendedPurpose']->getRawValue();
 	}
 	public function getProductionTitle($value = null)
 	{
-		return $this->_data['Fields']['ProductionTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ProductionTitle']->getRawValue();
 	}
 	public function getCDIdentifier($value = null)
 	{
-		return $this->_data['Fields']['CDIdentifier']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CDIdentifier']->getRawValue();
 	}
 	public function getCutNumber($value = null)
 	{
-		return $this->_data['Fields']['CutNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['CutNumber']->getRawValue();
 	}
 	public function getLibrary($value = null)
 	{
-		return $this->_data['Fields']['Library']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Library']->getRawValue();
 	}
 	public function getBLTVR($value = null)
 	{
-		return $this->_data['Fields']['BLTVR']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['BLTVR']->getRawValue();
 	}
 	public function getProductionNumber($value = null)
 	{
-		return $this->_data['Fields']['ProductionNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ProductionNumber']->getRawValue();
 	}
 	public function getEpisodeTitle($value = null)
 	{
-		return $this->_data['Fields']['EpisodeTitle']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EpisodeTitle']->getRawValue();
 	}
 	public function getEpisodeNumber($value = null)
 	{
-		return $this->_data['Fields']['EpisodeNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EpisodeNumber']->getRawValue();
 	}
 	public function getYearofProduction($value = null)
 	{
-		return $this->_data['Fields']['YearofProduction']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['YearofProduction']->getRawValue();
 	}
 	public function getAVISocietyCode($value = null)
 	{
-		return $this->_data['Fields']['AVISocietyCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AVISocietyCode']->getRawValue();
 	}
 	public function getAudioVisualNumber($value = null)
 	{
-		return $this->_data['Fields']['AudioVisualNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AudioVisualNumber']->getRawValue();
 	}
 	public function getISAN($value = null)
 	{
-		return $this->_data['Fields']['ISAN']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['ISAN']->getRawValue();
 	}
 	public function getVISANEpisode($value = null)
 	{
-		return $this->_data['Fields']['VISANEpisode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VISANEpisode']->getRawValue();
 	}
 	public function getVISANCheckDigit1($value = null)
 	{
-		return $this->_data['Fields']['VISANCheckDigit1']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VISANCheckDigit1']->getRawValue();
 	}
 	public function getVISANVersion($value = null)
 	{
-		return $this->_data['Fields']['VISANVersion']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VISANVersion']->getRawValue();
 	}
 	public function getVISANCheckDigit2($value = null)
 	{
-		return $this->_data['Fields']['VISANCheckDigit2']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['VISANCheckDigit2']->getRawValue();
 	}
 	public function getEIDR($value = null)
 	{
-		return $this->_data['Fields']['EIDR']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EIDR']->getRawValue();
 	}
 	public function getEIDRCheckDigit($value = null)
 	{
-		return $this->_data['Fields']['EIDRCheckDigit']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['EIDRCheckDigit']->getRawValue();
 	}
 
 

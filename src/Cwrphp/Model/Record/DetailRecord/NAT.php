@@ -75,17 +75,17 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value  = null)
 	{
-		$this->_data['Fields']['Title']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Title']->setValue($value);
 		return $this;
 	}
 	public function setTitleType($value  = null)
 	{
-		$this->_data['Fields']['TitleType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TitleType']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value  = null)
 	{
-		$this->_data['Fields']['LanguageCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -99,15 +99,15 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function geTitle()
 	{
-		return $this->_data['Fields']['Title']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Title']->getRawValue();
 	}
 	public function getTitleType()
 	{
-		return $this->_data['Fields']['TitleType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TitleType']->getRawValue();
 	}
 	public function getLanguageCode()
 	{
-		return $this->_data['Fields']['LanguageCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
 	
 

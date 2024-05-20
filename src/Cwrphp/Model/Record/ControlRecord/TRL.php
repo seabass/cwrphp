@@ -90,13 +90,13 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 	public function getGroupCount() {
-		return $this->_data['Fields']['GroupCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['GroupCount']->getRawValue();
 	}
 	public function getTransactionCount() {
-		return $this->_data['Fields']['TransactionCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
 	}
 	public function getRecordCount() {
-		return $this->_data['Fields']['RecordCount']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
 	}
 
 

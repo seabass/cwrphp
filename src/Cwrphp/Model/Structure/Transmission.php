@@ -26,7 +26,7 @@ final class Transmission extends BaseStructure
 	TransactionGroup is a wrapper for a single Transaction
 
 	Transmission (Model\GenericStructure)
-		HDR_TransmissionHeader (Model\Record\ControlRecord\HDR)
+		HDR (Model\Record\ControlRecord\HDR)
 		Groups[] (Model\GenericDataStructure\Collection)
 
 			Group (Model\GenericStructure)
@@ -44,7 +44,7 @@ final class Transmission extends BaseStructure
 				GroupTrailer (Model\Record\ControlRecord\GRT)
 
 			...Group
-		TRL_TransmissionTrailer (Model\Record\ControlRecord\TRL)
+		TRL (Model\Record\ControlRecord\TRL)
 
 	*/
 
@@ -60,9 +60,9 @@ final class Transmission extends BaseStructure
 
 
 		// Create Records and Structures (in order of export)
-		$this->_addRecord('HDR_TransmissionHeader', new Record\ControlRecord\HDR($this));
+		$this->_addRecord('HDR', new Record\ControlRecord\HDR($this));
 		$this->_addStructure('Groups', new Collection());
-		$this->_addRecord('TRL_TransmissionTrailer', new Record\ControlRecord\TRL($this));
+		$this->_addRecord('TRL', new Record\ControlRecord\TRL($this));
 	}
 	
 
@@ -70,20 +70,20 @@ final class Transmission extends BaseStructure
 	public function setSenderName($value)
 	{
 		$this->SendingEntity->setEntityName($value);
-		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setSenderName($this->SendingEntity->getEntityName());
+		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setSenderName($this->SendingEntity->getEntityName());
 		return $this;
 	}
 	public function setSenderType($value)
 	{
 		$this->SendingEntity->setEntityType($value);
-		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setSenderType($this->SendingEntity->getEntityType());
+		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setSenderType($this->SendingEntity->getEntityType());
 		return $this;
 	}
 
 	public function setSenderID($value)
 	{
 		$this->SendingEntity->setEntityID($value);
-		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setSenderID($this->SendingEntity->getEntityID());
+		//$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setSenderID($this->SendingEntity->getEntityID());
 		return $this;
 	}
 
@@ -98,20 +98,20 @@ final class Transmission extends BaseStructure
 	public function setReceiverName($value)
 	{
 		$this->ReceivingEntity->setEntityName($value);
-		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setReceiverName($this->ReceivingEntity->getEntityName());
+		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setReceiverName($this->ReceivingEntity->getEntityName());
 		return $this;
 	}
 	public function setReceiverType($value)
 	{
 		$this->ReceivingEntity->setEntityType($value);
-		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setReceiverType($this->ReceivingEntity->getEntityType());
+		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setReceiverType($this->ReceivingEntity->getEntityType());
 		return $this;
 	}
 
 	public function setReceiverID($value)
 	{
 		$this->ReceivingEntity->setEntityID($value);
-		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR_TransmissionHeader']->setReceiverID($this->ReceivingEntity->getEntityID());
+		////$this->_data[Model::MODEL_TYPE_RECORD]['HDR']->setReceiverID($this->ReceivingEntity->getEntityID());
 		return $this;
 	}
 

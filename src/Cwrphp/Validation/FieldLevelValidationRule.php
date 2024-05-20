@@ -28,12 +28,17 @@ class FieldLevelValidationRule
 
 	private $Record;
 
-	private $RecordType;
-	private $RuleNumber;
-	private $FieldName;
-	private $Rules;
-	private $ErrorLevel;
-	private $Description;
+	protected $RecordType;
+	protected $RuleNumber;
+	protected $FieldName;
+	protected $Rules;
+	protected $ErrorLevel;
+	protected $Description;
+
+	protected $IsEnabled;
+	protected $EnabledQualifier;
+
+	const DefaultEnabledQualifier = "Enabled by Default";
 
 
 	public function __construct(
@@ -45,7 +50,7 @@ class FieldLevelValidationRule
 
 
 		// Defaults
-		$this->RecordType = $Record->RecordType;
+		$this->RecordType = $Record->__getFieldRawValue('RecordType');
 
 		
 		// Parse data
@@ -61,6 +66,10 @@ class FieldLevelValidationRule
 				}
 			}
 		}
+
+		// Enabled by default
+		$this->IsEnabled = true;
+		$this->EnabledQualifier = self::DefaultEnabledQualifier;
 	}
 
 
@@ -97,7 +106,7 @@ class FieldLevelValidationRule
 
 		// If the field is required, we ensure it's non-zero
 		$Required_validation_result = true;
-		if($this->Record->__getContentRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY)
+		if($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY)
 		{
 			// Required, cannot be blank.
 			// Chain rules together
@@ -117,6 +126,18 @@ class FieldLevelValidationRule
 			))->validate($FormattedValue);
 		}
 
+
+	}
+
+	public function get_validation_result()
+	{
+		return [
+			'RecordType'	=> $this->RecordType,
+			'RuleNumber'	=> $this->getRuleNumber(),
+			'Value'			=> $this->getFormattedValue(),
+			'ErrorLevel'	=> $this->getErrorLevel(),
+			'validated'		=> $this->validate(),
+		];
 
 	}
 

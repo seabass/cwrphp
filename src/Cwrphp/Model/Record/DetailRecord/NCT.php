@@ -67,12 +67,12 @@ class NCT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setTitle($value  = null)
 	{
-		$this->_data['Fields']['Title']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Title']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value  = null)
 	{
-		$this->_data['Fields']['LanguageCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -86,11 +86,11 @@ class NCT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getTitle()
 	{
-		return $this->_data['Fields']['Title']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Title']->getRawValue();
 	}
 	public function getLanguageCode()
 	{
-		return $this->_data['Fields']['LanguageCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
 	
 

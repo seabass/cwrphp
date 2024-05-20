@@ -25,9 +25,9 @@ class Group extends BaseStructure
 		$this->TransactionSequenceNumber = 0;
 
 
-		$this->_addRecord('GRH_GroupHeader', new Record\ControlRecord\GRH($this));
+		$this->_addRecord('GRH', new Record\ControlRecord\GRH($this));
 		$this->_addStructure('TransactionGroups', new \Cwrphp\Model\GenericDataStructure\Collection());
-		$this->_addRecord('GRT_GroupTrailer', new Record\ControlRecord\GRT($this));
+		$this->_addRecord('GRT', new Record\ControlRecord\GRT($this));
 
 		return $this;
 	}

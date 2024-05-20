@@ -1,0 +1,537 @@
+<?php
+
+/**
+ * This file is part of the CwrPHP package.
+ * 
+ * (c) Sebastian Wolff <seabass88@gmail.com>
+ * 
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+require(dirname(dirname(__FILE__)) . '/bootstrap.php');
+Cwrphp\Bootstrap::init();
+
+/**
+ * All of this goes into the second layer
+ * 
+ */ 
+use Cwrphp\TransmissionApp;
+use Cwrphp\Model;
+use Cwrphp\Trait\RecordTypeTrait;
+use \Cwrphp\LookupProcessor;
+
+
+$app = new TransmissionApp();
+
+$a = $app->setConfig([
+	'defaultContactName' => "SEBASTIAN WOLFF",
+	'defaultContactID' => 1,
+]);
+
+
+/*
+$Contact = new Cwrphp\Contact;
+$app->setDefaultContact($Contact); ?
+$Sender = new Cwrphp\Sender; // Sender is an abstraction of an interested party
+$Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interested party
+*/
+
+// Create the Transmission
+$Transmission = $app->Transmission;
+
+$Sender = (new LookupProcessor('SenderID'))->findValue("817344242");
+
+$Transmission
+	->setSenderType('PB')
+	->setSenderName($Sender['SenderName'])
+	->setSenderID($Sender['SenderID'])
+	->setSenderSocietyCode($Sender['Code'])
+	;
+
+
+/**
+ * Create an Agreement
+ */
+$AGR_Group = $Transmission->createGroup("AGR");
+$AGR_TransactionGroup = $AGR_Group->createTransactionGroup();
+
+$AGR = $AGR_TransactionGroup->getTransaction();
+$AGR
+	->setSubmitterAgreementNumber(1525)
+	->setInternationalStandardAgreementCode()
+	->setAgreementType("OS")
+	->setAgreementDateStart("2015-09-15")
+	->setAgreementDateEnd()
+	->setRetentionDateEnd()
+	->setPriorRoyaltyStatus("A")
+	->setPriorRoyaltyStartDate()
+	->setPostTermCollectionStatus("O")
+	->setPostTermCollectionEndDate()
+	->setDateOfSignatureOfAgreement()
+	->setNumberOfWorks(101)
+	->setSalesAndManufactureClause()
+	->setCopyrightNumber("SR0000784995")
+	->setSharesChange()
+	->setAdvanceGiven()
+	->setSocietyAssignedAgreementNumber()
+	;
+
+
+
+$TER_1 = $AGR->createTERRecord();
+$TER_1
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(2136)
+	;
+
+$IPA_1 = $TER_1->createIPARecord();
+$IPA_1
+	->setAgreementRoleCode("AS")
+	->setInterestedPartyIPINameNumber(858132718)
+	->setInterestedPartyIPIBaseNumber()
+	->setInterestedPartyNumber(323)
+	->setInterestedPartyLastName('FOX')
+	->setInterestedPartyFirstName("TOBY")
+	->setPRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'ASCAP'))
+	->setPRShare(100)
+	->setMRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'HFA'))
+	->setMRShare(100)
+	->setSRAffiliationSociety()
+	->setSRShare()
+	;
+
+$IPA_2 = $TER_1->createIPARecord();
+$IPA_2
+	->setAgreementRoleCode("AC")
+	->setInterestedPartyIPINameNumber(817344242)
+	->setInterestedPartyIPIBaseNumber()
+	->setInterestedPartyNumber(540)
+	->setInterestedPartyLastName('FOX')
+	->setInterestedPartyFirstName("TOBY")
+	->setPRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'ASCAP'))
+	->setPRShare(100)
+	->setMRAffiliationSociety((new LookupProcessor('SocietyCode'))->customSearch('findByCode', 'HFA'))
+	->setMRShare(100)
+	->setSRAffiliationSociety()
+	->setSRShare()
+	;
+
+
+/**
+ * Create a New Work
+ */
+$Group = $Transmission->createGroup("NWR");
+$TransactionGroup = $Group->createTransactionGroup();
+
+$NWR = $TransactionGroup->getTransaction();
+$NWR
+	->setWorkTitle("Megalovania")
+	->setLanguageCode("en")
+
+	->setSubmitterWorkNumber("MCMP-001-100")
+	->setISWC("T-924.031.300-2")
+
+	// Copyright
+	->setCopyrightDate("2017-04-27")
+	->setCopyrightNumber("SR0000784995")
+
+	// Recording
+
+	->setDuration(600)
+	->setRecordedIndicator("Y")
+
+	// Type
+	->setMusicalWorkDistribution("POP")
+	->setTextMusicRelationship("MUS")
+	->setVersionType("ORI")
+	->setMusicArrangement("ORI")
+	->setLyricAdaptation("ORI")
+
+	/* Contact override
+	->setContactName("aaaaaaaaaaaaaa")
+	->setContactID("aaaaaaaaaaaaaa")
+	*/
+
+	->setCWRWorkType("PP")
+	->setGrandRightsIndicator(FALSE)
+
+	//
+	->setExcerptType()
+	->setCompositeType()
+	->setCompositeComponentCount()
+
+	// GEMA
+	/*
+	->setPrintedEditionDate("aaaaaaaaaaaaaa")
+	->setExceptionalClause("aaaaaaaaaaaaaa")
+	*/
+
+	// Classical
+	/*
+	->setOpusNumber()
+	->setCatalogueNumber()
+	*/
+	->setPriorityFlag(true)
+	;
+
+
+$SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
+
+$SPU_1 = $NWR->createSPURecord();
+$SPU_1
+	->setPublisherSequenceNumber("00")
+	->setInterestedPartyNumber(817344242)
+	->setPublisherName("Materia Collections")
+	->setPublisherUnknownIndicator("N")
+	->setPublisherType("E")
+
+	/*
+	->setTaxIDNumber("AAAAAAAAAAAAA")
+	->setPublisherIPINameNumber("AAAAAAAAAAAAA")
+	->setSubmitterAgreementNumber("AAAAAAAAAAAAA")
+	*/
+	// Performance
+	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
+	->setPROwnershipShare(10000)
+
+	// Mechanical
+	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
+	->setMROwnershipShare(10000)
+
+	// Sync
+	->setSRSociety()
+	->setSROwnershipShare()
+
+	/*
+	->setSpecialAgreementsIndicator()
+	->setFirstRecordingRefusalIndicator()
+	*/
+
+	->setPublisherIPIBaseNumber()
+	/*
+	->setInternationalStandardAgreementCode()
+	->setSocietyassignedAgreementNumber()
+	->setAgreementType()
+	->setUSALicenseIndicator()
+	*/
+	;
+
+$NPN_1 = $SPU_1->createNPNRecord();
+$NPN_1
+	->setInterestedPartyNumber(999999999)
+	->setPublisherName('MATERIA DEUTSCHLAND')
+	->setLanguageCode('DE')
+	;
+
+
+$SPT_1 = $SPU_1->createSPTRecord();
+$SPT_1
+	->setInterestedPartyNumber(817344242)
+	->setPRCollectionShare(10000)
+	->setMRCollectionShare(10000)
+	->setSRCollectionShare(10000)
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(810)
+	//->setSharesChange()
+	;
+
+$SPT_2 = $SPU_1->createSPTRecord();
+$SPT_2
+	->setInterestedPartyNumber(817344242)
+	->setPRCollectionShare(75000)
+	->setMRCollectionShare(75000)
+	->setSRCollectionShare(75000)
+	->setInclusionExclusionIndicator("E")
+	->setTISNumericCode(276)
+	//->setSharesChange()
+	;
+
+$OPT_1 = $SPU_1->createOPTRecord();
+$OPT_1
+	->setInterestedPartyNumber(123456789)
+	->setPRCollectionShare(25000)
+	->setMRCollectionShare(25000)
+	->setSRCollectionShare(25000)
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(276)
+	//->setSharesChange()
+	;
+
+
+$SWR_1 = $NWR->createSWRRecord();
+$SWR_1
+	->setInterestedPartyNumber(858132718)
+	->setWriterLastName("Fox")
+	->setWriterFirstName("Toby")
+	->setWriterUnknownIndicator(false)
+	->setWriterDesignationCode("C")
+	->setTaxIDNumber()
+	->setWriterIPINameNumber(858132718)
+
+	// Performance
+	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
+	->setPROwnershipShare(50)
+
+	// Mechanical
+	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
+	->setMROwnershipShare(100)
+
+	// Sync
+	->setSRSociety()
+	->setSROwnershipShare()
+
+	/*
+	->setReversionaryIndicator()
+	->setFirstRecordingRefusalIndicator()
+	->setWorkForHireIndicator()
+	*/
+	;
+
+
+$NWN_1 = $SWR_1->createNWNRecord();
+$NWN_1
+	->setInterestedPartyNumber(999999999)
+	->setWriterLastName('F O X')
+	->setWriterFIRSTName('R O B E R T')
+	->setLanguageCode('DE')
+	;
+
+$SWT_1 = $SWR_1->createSWTRecord();
+$SWT_1
+	->setInterestedPartyNumber(858132718)
+	->setPRCollectionShare(10000)
+	->setMRCollectionShare(10000)
+	->setSRCollectionShare(10000)
+	->setInclusionExclusionIndicator("I")
+	->setTISNumericCode(810)
+	//->setSharesChange()
+	;
+
+
+
+$ALT_1 = $NWR->createALTRecord();
+$ALT_1
+	->setAlternateTitle('MEGALOVANIA (FR UNDERTALE)')
+	->setTitleType('AT')
+	//->setLanguageCode()
+	;
+$ALT_2 = $NWR->createALTRecord();
+$ALT_2
+	->setAlternateTitle('UNDERTALE')
+	->setTitleType('ET')
+	//->setLanguageCode()
+	;
+$ALT_3 = $NWR->createALTRecord();
+$ALT_3
+	->setAlternateTitle('DAS MEGALOVANIA')
+	->setTitleType('OL')
+	->setLanguageCode("DE")
+	;
+$NAT = $NWR->createNATRecord();
+$NAT
+	->setTitle('Megarobania')
+	->setTitleType('OL')
+	->setLanguageCode("JA")
+	;
+
+
+$EWT_1 = $NWR->createEWTRecord();
+$EWT_1
+	->setWorkTitle("MEGALOVANIA")
+	->setISWC("T-924.031.300-2")
+	->setLanguageCode('EN')
+	->setWriter1LastName('TOBY')
+	->setWriter1FirstName('FOX')
+	->setSource('UNDERTALE')
+	->setWriter1IPINameNumber('999999999')
+	/*
+	->setWriter1IPIBaseNumber()
+	->setWriter2LastName()
+	->setWriter2FirstName()
+	->setWriter2IPINameNumber()
+	->setWriter2IPIBaseNumber()
+	*/
+	->setSubmitterWorkNumber(3)	;
+
+
+// EWT>NET
+// EWT>NOW
+
+$EWT = $NWR->createEWTRecord();
+$EWT
+	->setWorkTitle("MEGALOVANIA")
+	->setISWC("T-924.031.300-2")
+	->setLanguageCode('EN')
+	->setWriter1LastName('TOBY')
+	->setWriter1FirstName('FOX')
+	->setSource('UNDERTALE')
+	->setWriter1IPINameNumber('999999999')
+	/*
+	->setWriter1IPIBaseNumber()
+	->setWriter2LastName()
+	->setWriter2FirstName()
+	->setWriter2IPINameNumber()
+	->setWriter2IPIBaseNumber()
+	*/
+	->setSubmitterWorkNumber(3)	;
+
+// VER
+
+// PER
+$PER_1 = $NWR->createPERRecord();
+$PER_1
+	->setPerformingArtistLastName('Fox')
+	->setPerformingArtistFirstName('Toby')
+	->setPerformingArtistIPI()
+	->setPerformingArtistIPIBaseNumber()
+	;
+
+
+// REC
+$REC_1 = $NWR->createRECRecord();
+$REC_1
+	->setReleaseDate('2008-11-01')
+	->setReleaseDuration(119)
+	->setAlbumTitle("Megalovania")
+	->setAlbumLabel("Toby Fox")
+	->setReleaseCatalogNumber()
+	->setEAN()
+	->setISRC()
+	->setRecordingFormat('A')
+	->setRecordingTechnique('D')
+	->setMediaType('DW')
+	->setRecordingTitle('Megalovania')
+	->setVersionTitle()
+	->setDisplayArtist('Toby Fox')
+	->setRecordLabel('Toby Fox')
+	->setISRCValidity('')
+	//->setSubmitterRecordingIdentifier('R1000000000100')
+	;
+
+$REC_2 = $NWR->createRECRecord();
+$REC_2
+	->setReleaseDate('2015-09-15')
+	->setReleaseDuration(216)
+	->setAlbumTitle("undertale soundtrack")
+	->setAlbumLabel("Materia collective")
+	->setReleaseCatalogNumber("MCOL-0004")
+	->setEAN("0-08-41787-18153-3")
+	->setISRC("US-E83-15-69698")
+	->setRecordingFormat('A')
+	->setRecordingTechnique('D')
+	->setMediaType('DW')
+	->setRecordingTitle('Megalovania')
+	->setVersionTitle()
+	->setDisplayArtist('Toby Fox')
+	->setRecordLabel('Materia Collective')
+	->setISRCValidity('Y')
+	->setSubmitterRecordingIdentifier('R1000000000100')
+	;
+
+
+
+// ORN
+$ORN = $NWR->createORNRecord();
+$ORN
+	->setIntendedPurpose('MUL')
+	->setProductionTitle('UNDERTALE')
+	->setCDIdentifier()
+	->setCutNumber()
+	->setLibrary()
+	->setBLTVR()
+	->setProductionNumber()
+	->setEpisodeTitle()
+	->setEpisodeNumber()
+	->setYearofProduction()
+	->setAVISocietyCode()
+	->setAudioVisualNumber()
+	->setISAN()
+	->setVISANEpisode()
+	->setVISANCheckDigit1()
+	->setVISANVersion()
+	->setVISANCheckDigit2()
+	->setEIDR()
+	->setEIDRCheckDigit()
+	;
+
+// INS
+$INS_1 = $NWR->createINSRecord();
+$INS_1
+	->setStandardInstrumentationType('Com')
+	->setInstrumentationDescription('puter')
+	;
+
+// IND
+$IND_1 = $INS_1->createINDRecord();
+$IND_1
+	->setInstrumentCode('Com')
+	->setNumberOfPlayers('1')
+	;
+
+// COM
+
+
+// ARI
+$ARI_1 = $NWR->createARIRecord();
+$ARI_1
+	->setSocietyNumber("000")
+	->setWorkNumber("")
+	->setTypeOfRight("ALL")
+	->setSubjectCode("DL")
+	->setNote("You're gonna have a bad time at infO@materiamusicpub.com")
+;
+$ARI_2 = $NWR->createARIRecord();
+$ARI_2
+	->setSocietyNumber("000")
+	->setWorkNumber("")
+	->setTypeOfRight("ALL")
+	->setSubjectCode("DW")
+	->setNote("Disambiguation notice")
+;
+
+
+$XRF_1 = $NWR->createXRFRecord();
+$XRF_1
+	->setOrganisationCode("000")
+	->setIdentifier("")
+	->setIdentifierType("W")
+	->setValidity("Y")
+;
+
+
+
+// cli export
+//echo $Transmission->toColorString();
+
+
+
+// Validation testing
+
+$HDR = $Transmission->__getRecord('HDR');
+
+$HDR->setFieldLevelValidationRules();
+$ValidationRules = $HDR->getFieldLevelValidationRules();
+
+
+foreach($HDR->getValidationResults() as $ValidationResult)
+{
+	if(!$ValidationResult['validated'])
+	{
+		print_r($ValidationResult);
+	}
+
+
+	/*
+	echo 'Validating ' 
+		. $ValidationRule->getRecord()->__getFieldRawValue('RecordType')
+		. ' Field Level Rule ' . $ValidationRule->getRuleNumber()
+		. ': ' . $ValidationRule->getDescription()
+		. ' for value "' . $ValidationRule->getFormattedValue() . '"'
+		. ': '
+		. '  ' . ($ValidationRule->validate() ? 'true' : 'false') 
+		. PHP_EOL
+		;
+		*/
+}
+

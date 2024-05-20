@@ -84,22 +84,22 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setPublisherSequenceNumber($value = null)
 	{
-		$this->_data['Fields']['PublisherSequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setInterestedPartyNumber($value = null)
 	{
-		$this->_data['Fields']['InterestedPartyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherName($value = null)
 	{
-		$this->_data['Fields']['PublisherName']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->setValue($value);
 		return $this;
 	}
 	public function setLanguageCode($value = null)
 	{
-		$this->_data['Fields']['LanguageCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->setValue($value);
 		return $this;
 	}
 
@@ -113,19 +113,19 @@ class NPN extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 	public function getPublisherSequenceNumber($value = null)
 	{
-		return $this->_data['Fields']['PublisherSequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->getRawValue();
 	}
 	public function getInterestedPartyNumber($value = null)
 	{
-		return $this->_data['Fields']['InterestedPartyNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->getRawValue();
 	}
 	public function getPublisherName($value = null)
 	{
-		return $this->_data['Fields']['PublisherName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->getRawValue();
 	}
 	public function getLanguageCode($value = null)
 	{
-		return $this->_data['Fields']['LanguageCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
 
 

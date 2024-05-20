@@ -87,22 +87,22 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function setOrganisationCode($value = null)
 	{
-		$this->_data['Fields']['OrganisationCode']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['OrganisationCode']->setValue($value);
 		return $this;
 	}
 	public function setIdentifier($value = null)
 	{
-		$this->_data['Fields']['Identifier']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Identifier']->setValue($value);
 		return $this;
 	}
 	public function setIdentifierType($value = null)
 	{
-		$this->_data['Fields']['IdentifierType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['IdentifierType']->setValue($value);
 		return $this;
 	}
 	public function setValidity($value = null)
 	{
-		$this->_data['Fields']['Validity']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Validity']->setValue($value);
 		return $this;
 	}
 
@@ -114,19 +114,19 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function getOrganisationCode($value = null)
 	{
-		return $this->_data['Fields']['OrganisationCode']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['OrganisationCode']->getRawValue();
 	}
 	public function getIdentifier($value = null)
 	{
-		return $this->_data['Fields']['Identifier']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Identifier']->getRawValue();
 	}
 	public function getIdentifierType($value = null)
 	{
-		return $this->_data['Fields']['IdentifierType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['IdentifierType']->getRawValue();
 	}
 	public function getValidity($value = null)
 	{
-		return $this->_data['Fields']['Validity']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['Validity']->getRawValue();
 	}
 
 

@@ -50,7 +50,7 @@ class Composer extends \Cwrphp\Root
 	}
 
 
-	public function toString()
+	public function getLines()
 	{
 		if(!$this->Transmission instanceof \Cwrphp\Model\Structure\Transmission) {
 			throw new Exception("Invalid Transmission loaded");
@@ -59,15 +59,6 @@ class Composer extends \Cwrphp\Root
 		$Textadapter = new Textadapter;
 		$Textadapter->setModel($this->Transmission);
 		
-		print_r($Textadapter->getLines());
-		exit;
-		
-		return join(
-			$this->getConfig('LINE_ENDING'),
-			$Textadapter->getLines(),
-		);
-
+		return $Textadapter->getLines();
 	}
-
-
 }

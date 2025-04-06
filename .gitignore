@@ -1,0 +1,16 @@
+# Use sample index for environments
+vendor
+
+# Testing
+tests/generated/*
+
+#thumnails
+*thumb_*
+
+
+# Sublime
+*.sublime-project
+*.sublime-workspace
+
+# Windows crap
+.DS_Store

@@ -354,10 +354,10 @@ class Textadapter extends \Cwrphp\Root
 
 
 
-	public function toText()
+	public function getFormattedText()
 	{
 		$Text = "";
-		foreach($this->Lines as $RecordLine)
+		foreach($this->getLines() as $RecordLine)
 		{
 			$Text .= ""
 				. $RecordLine->getDataText() 
@@ -367,12 +367,12 @@ class Textadapter extends \Cwrphp\Root
 		return $Text;
 	}
 
-	public function toColorString()
+	public function getFormattedTextColored()
 	{
 
 
 		$Text = "";
-		foreach($this->Lines as $RecordLine)
+		foreach($this->getLines() as $RecordLine)
 		{
 			$RecordLine->setPrefixCallbackFn('getColorStart');
 			$RecordLine->setSuffixCallbackFn('getColorEnd');

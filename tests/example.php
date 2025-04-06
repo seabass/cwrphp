@@ -12,15 +12,19 @@
 require(dirname(dirname(__FILE__)) . '/bootstrap.php');
 Cwrphp\Bootstrap::init();
 
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+
 /**
  * All of this goes into the second layer
  * 
  */ 
-use Cwrphp\TransmissionApp;
-use Cwrphp\Model\TransmissionGroup;
-use Cwrphp\Model\Record;
-use Cwrphp\Trait\RecordTypeTrait;
+use \Cwrphp\TransmissionApp;
+use \Cwrphp\Model\TransmissionGroup;
+use \Cwrphp\Model\Record;
+use \Cwrphp\Trait\RecordTypeTrait;
 use \Cwrphp\LookupProcessor;
+use \Cwrphp\System\FileInterface;
 
 
 $app = new TransmissionApp();
@@ -504,7 +508,33 @@ $XRF_1
 
 // cli export
 echo ''
-	. $Transmission->toColorString();
+	//. $Transmission->getFormattedText();
+	//. $Transmission->getFormattedTextColored()
+	;
+
+
+// File handling
+$FileInterface = new FileInterface();
+$FileInterface->loadTransmission($Transmission);
+$FileInterface->setSequenceNumber(1);
+
+
+// Save locally
+$adapter = new League\Flysystem\Local\LocalFilesystemAdapter(
+	__DIR__ . 'generated_files' . DIRECTORY_SEPARATOR
+);
+$filesystem = new Filesystem($adapter);
+
+
+$file_path = 'fly://' . $FileInterface->getFileName();
+if (file_put_contents($file_path, $Transmission->getFormattedText())) {
+	echo 'File saved';
+}
+
+
+// Record entry in database
+
+
 
 exit;
 

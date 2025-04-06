@@ -122,6 +122,57 @@ final class Transmission extends BaseStructure
 	}
 
 
+
+
+	// Getters
+
+
+	// Sender
+	public function getSenderName()
+	{
+		return $this->SendingEntity->getEntityName();
+	}
+	public function getSenderType()
+	{
+		return $this->SendingEntity->getEntityType();
+	}
+
+	public function getSenderID()
+	{
+		return $this->SendingEntity->getEntityID();
+	}
+
+	public function getSenderSocietyCode()
+	{
+		return $this->SendingEntity->getEntitySocietyCode();
+	}
+
+
+	// Receiver
+	public function getReceiverName()
+	{
+		return $this->ReceivingEntity->getEntityName();
+	}
+	public function getReceiverType()
+	{
+		return $this->ReceivingEntity->getEntityType();
+	}
+
+	public function getReceiverID()
+	{
+		return $this->ReceivingEntity->getEntityID();
+	}
+
+	public function getReceiverSocietyCode()
+	{
+		return $this->ReceivingEntity->getEntitySocietyCode();
+	}
+
+
+
+
+
+
 	public function createGroup($TransactionType)
 	{
 		// TODO: verify $TransactionType, should be AGR | NWR | REV | | ISW | ACK
@@ -179,30 +230,6 @@ final class Transmission extends BaseStructure
 
 
 	public function finalizeTransmission() {
-
-	}
-
-
-	public function toString() {
-		// Safety and preflight
-		$this->finalizeTransmission();
-
-		// Load Composer model
-		$Composer = new \Cwrphp\System\Composer;
-
-		$config = [
-			'CWR_VERSION' => $this->getConfig('CWR_VERSION'),
-			'EDI_VERSION' => $this->getConfig('EDI_VERSION'),
-		];
-
-		$Composer->init($config);
-		$Composer->loadTransmission($this);
-
-		// Validation?
-
-		$response = $Composer->toString();
-
-		return $response;
 
 	}
 }

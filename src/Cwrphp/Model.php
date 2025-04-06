@@ -164,21 +164,21 @@ abstract class Model extends Root
 	//public function output(\Cwrphp\Output\OutputAdapter) {}
 
 	// cli
-	public function toColorString()
+	public function getFormattedText()
 	{
 		$Textadapter = new Textadapter;
 		$Textadapter->setModel($this);
-		return $Textadapter->toColorString();
+		return $Textadapter->getFormattedText();
 
 	}
 
 	// OutputConstructor, ValuePrinter?
-	public function toString()
+	public function getFormattedTextColored()
 	{
 
 		$Textadapter = new Textadapter;
 		$Textadapter->setModel($this);
-		return $Textadapter->toText();
+		return $Textadapter->getFormattedTextColored();
 	}
 
 	public function __getStructure($StructureModelName)

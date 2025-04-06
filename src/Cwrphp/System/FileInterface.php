@@ -3,21 +3,18 @@
 declare(strict_types=1);
 
 namespace Cwrphp\System;
+use \Cwrphp\Trait\ConfigTrait;
 
-class FileInterface extends Root
+class FileInterface extends \Cwrphp\Root
 {
-	private $Transmission;
+	use ConfigTrait;
 
-	public $file_version
-	public $creation_date
-	public $submitter_code;
-	public $receiver_society;
+	private $Transmission;
+	private $SequenceNumber;
 
 	public function __construct()
 	{
 		parent::__construct();
-
-		$this->file_version = 1;
 	}
 
 
@@ -26,37 +23,79 @@ class FileInterface extends Root
 	{
 		$this->Transmission = $Transmission;
 
-		// Update creation_date from Transmission
 	}
 
 
 
-	public function setFileContents(string $FileContents)
+	public function setSequenceNumber(int $SequenceNumber)
 	{
-		$this->$FileContents = $FileContents;
+		$this->SequenceNumber = $SequenceNumber;
+	}
+	
 
+	public function getFileBaseName()
+	{
+		if(!$this->Transmission)
+		{
+			return false;
+		}
+
+		/*
+		CWyynnnnsss_rrr.Vxx
+
+		CW – identifies a CWR file
+		yy – identifies the year
+		nnnn – is the sequence # assigned by the publisher
+		sss – is the sender (2 or 3 char code for publisher, or the 3 digit code for society)
+		rrr – is the receiver (2 or 3 char code for publisher, or the 3 digit code for society)
+		Vxx – is the version
+		*/
+
+
+
+		$HDR_Record = $this->Transmission->__getRecord('HDR');
+		$Year_2d = substr($HDR_Record->__getFieldFormattedValue('CreationDate'), 2, 2);
+
+		$SendingEntityID = $this->Transmission->getSenderSocietyCode();
+		$ReceivingEntityID = $this->Transmission->getReceiverSocietyCode();
+
+		return sprintf(
+			"CW%s%04d%s_%03d",
+			$Year_2d,
+			$this->SequenceNumber,
+			$SendingEntityID,
+			$ReceivingEntityID
+		);
 	}
 
-	public function getFilename()
+	public function getFileExtension()
+	{
+		if(!$this->Transmission)
+		{
+			return false;
+		}
+
+		$Version = $this->getConfig('CWR_VERSION');
+
+		return sprintf(
+			"V%02d",
+			str_replace(".", "", (string)$Version)
+		);
+	}
+
+	public function getFileName()
 	{
 
 		/*
 		CWyynnnnsss_rrr.Vxx
 
-		CW: Header indicating it is a CWR file.
-		yy: Year.
-		nnnn: Sequence.
-		sss: Sender. 2 or 3 digits.
-		rrr: Receiver. 2 or 3 digits.
-		xx: Version of the CWR standard (version x.x).
+		CW – identifies a CWR file
+		yy – identifies the year
+		nnnn – is the sequence # assigned by the publisher
+		sss – is the sender (2 or 3 char code for publisher, or the 3 digit code for society)
+		rrr – is the receiver (2 or 3 char code for publisher, or the 3 digit code for society)
+		Vxx – is the version
 		*/
-		return sprintf(
-			"CW%s%04d%s_%03d.V%02d",
-			substr($this->creation_date, 2, 2),
-			$this->file_version,
-			$this->submitter_code,
-			$this->receiver_society,
-			str_replace(".", "", $this->getConfig('CWR_Version'))
-		);
+		return $this->getFileBaseName() . '.' . $this->getFileExtension();
 	}
 }

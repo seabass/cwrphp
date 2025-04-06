@@ -14,6 +14,15 @@ Cwrphp\Bootstrap::init();
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\ZipArchive\ZipArchiveAdapter;
+use League\Flysystem\ZipArchive\FilesystemZipArchiveProvider;
+/*
+// sftp
+use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
+use League\Flysystem\PhpseclibV3\SftpAdapter;
+use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+*/
+
 
 /**
  * All of this goes into the second layer
@@ -513,28 +522,58 @@ echo ''
 	;
 
 
-// File handling
+
+
+/**
+ * =================================================================
+ * File handling
+ * =================================================================
+ * 
+ * We recommend using Flysystem for any file handling
+ * .v22 and zip example below
+ * 
+ * SFTP: https://flysystem.thephpleague.com/docs/adapter/sftp-v3/
+ * FTP: https://flysystem.thephpleague.com/docs/adapter/ftp/
+ * 
+ * */
+
 $FileInterface = new FileInterface();
 $FileInterface->loadTransmission($Transmission);
 $FileInterface->setSequenceNumber(1);
 
 
-// Save locally
-$adapter = new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__ . 'generated_files' . DIRECTORY_SEPARATOR
+// File Handling
+$FormattedText = $Transmission->getFormattedText();
+
+$cwr_filename = $FileInterface->getFileName();
+
+
+// Write regular file
+$LocalFilesystemAdapter = new League\Flysystem\Local\LocalFilesystemAdapter(
+	__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR
 );
-$filesystem = new Filesystem($adapter);
-
-
-$file_path = 'fly://' . $FileInterface->getFileName();
-if (file_put_contents($file_path, $Transmission->getFormattedText())) {
-	echo 'File saved';
+$LocalFilesystemAdapterFilesystem = new Filesystem($LocalFilesystemAdapter);
+try {
+	$LocalFilesystemAdapterFilesystem->write($cwr_filename, $FormattedText);
+} catch (FilesystemException | UnableToWriteFile $exception) {
+	die($exception);
 }
 
 
-// Record entry in database
 
 
+// Write ZIP file
+$ZipArchiveAdapter = new League\Flysystem\ZipArchive\ZipArchiveAdapter(
+	new FilesystemZipArchiveProvider(
+		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFileBaseName() . '.zip'
+	)
+);
+$ZipArchiveAdapterFilesystem = new Filesystem($ZipArchiveAdapter);
+try {
+	$ZipArchiveAdapterFilesystem->write($cwr_filename, $FormattedText);
+} catch (FilesystemException | UnableToWriteFile $exception) {
+	die($exception);
+}
 
 exit;
 

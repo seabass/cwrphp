@@ -45,9 +45,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->SendingEntity->getEntityType();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityType(),
 		]);
 		$this->_addField('SenderID', [
 			"Name"			=> "Sender ID",
@@ -56,9 +54,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->SendingEntity->getEntityID();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityID(),
 		]);
 		$this->_addField('SenderName', [
 			"Name"			=> "Sender Name",
@@ -67,9 +63,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The name of the sender (publisher, society, agency)",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->SendingEntity->getEntityName();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityName(),
 		]);
 		$this->_addField('EDIStandardVersionNumber', [
 			"Name"			=> "EDI Standard Version Number",
@@ -78,9 +72,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
-			"DynamicValue"	=> function () {
-				return $this->getConfig('EDI_VERSION');
-			},
+			"DynamicValue"	=> fn() => $this->getConfig('EDI_VERSION'),
 		]);
 		$this->_addField('CreationDate', [
 			"Name"			=> "Creation Date",
@@ -89,9 +81,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was created.",
-			"DynamicValue"	=> function () {
-				return date_format($this->getConfig('CreationDate'), self::DATE_FORMAT);
-			},
+			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
 		$this->_addField('CreationTime', [
 			"Name"			=> "Creation Time",
@@ -100,9 +90,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The time of day that this file was created.",
-			"DynamicValue"	=> function () {
-				return date_format($this->getConfig('CreationDate'), self::TIME_FORMAT);
-			},
+			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
 		]);
 		$this->_addField('TransmissionDate', [
 			"Name"			=> "Transmission Date",
@@ -111,9 +99,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
-			"DynamicValue"	=> function () {
-				return date_format($this->getConfig('CreationDate'), self::DATE_FORMAT);
-			},
+			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
 		]);
 		$this->_addField('CharacterSet', [
 			"Name"			=> "Character Set",
@@ -131,9 +117,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr version (2.2)",
-			"DynamicValue"	=> function () {
-				return CwrFormatter::formatCWRVersionForHDR($this->getConfig("CWR_VERSION"));
-			},
+			"DynamicValue"	=> fn() => CwrFormatter::formatCWRVersionForHDR($this->getConfig("CWR_VERSION")),
 		]);
 		$this->_addField('Revision', [
 			"Name"			=> "Revision",
@@ -150,9 +134,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Name of the software package from which the file originated",
-			"DynamicValue"	=> function () {
-				return self::APPLICATION_NAME;
-			},
+			"DynamicValue"	=> fn() => self::APPLICATION_NAME,
 		]);
 		$this->_addField('SoftwarePackageVersion', [
 			"Name"			=> "Software Package Version",
@@ -161,9 +143,7 @@ class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Version of the software package from which the file originated",
-			"DynamicValue"	=> function () {
-				return self::APPLICATION_VERSION;
-			},
+			"DynamicValue"	=> fn() => self::APPLICATION_VERSION,
 		]);
 
 		return $this;

@@ -15,7 +15,6 @@ use Cwrphp\Output\DataElementColorFormatter;
 
 class RecordLine
 {
-	private $length;
 	private $_data;
 
 	private $PrefixCallbackFn;
@@ -24,7 +23,6 @@ class RecordLine
 	public function __construct()
 	{
 		$this->_data = [];
-		$this->length = 0;
 	}
 
 	public function setDataElement(\Cwrphp\Data\DataElement $DataElement)
@@ -160,7 +158,7 @@ class RecordLine
 		return $DataElementColorFormatter->formatDataElement($DataElement);
 
 	}
-	private function getColorEnd($DataElement)
+	private function getColorEnd()
 	{
 		return Color::RESET . Color::NORMAL;
 	}
@@ -210,8 +208,6 @@ class Textadapter extends \Cwrphp\Root
 			return false;
 		}
 
-		$Record_class = get_class($Model);
-
 
 		if (!method_exists($Model, 'getExportables')) {
 			die('Model does not have getExportables fn');
@@ -258,7 +254,7 @@ class Textadapter extends \Cwrphp\Root
 				// If it's a Collection, we parse through each item.
 				if ($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection) {
 
-					foreach ($Data_key as $k => $subModel) {
+					foreach ($Data_key as $subModel) {
 						if (!$subModel) {
 							//continue;
 						}

@@ -43,9 +43,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
 			"LookupTable"	=> 'TransactionType',
-			"DynamicValue"	=> function () {
-				return $this->Group->getTransactionType();
-			},
+			"DynamicValue"	=> fn() => $this->Group->getTransactionType(),
 		]);
 		$this->_addField('GroupID', [
 			"Name"			=> "Group ID",
@@ -54,9 +52,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
-			"DynamicValue"	=> function () {
-				return $this->Group->getGroupID();
-			},
+			"DynamicValue"	=> fn() => $this->Group->getGroupID(),
 		]);
 
 		$this->_addField('VersionNumber', [
@@ -66,9 +62,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
-			"DynamicValue"	=> function () {
-				return CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
-			},
+			"DynamicValue"	=> fn() => CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
 		]);
 		$this->_addField('BatchRequest', [
 			"Name"			=> "Batch request",
@@ -165,7 +159,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		 * 1. Transaction Type must be entered and must match an entry in the Transaction Type table. (GR)
 		 */
 
-		$LookupProcessor_CharacterSet = new LookupProcessor('TransactionType');
+		new LookupProcessor('TransactionType');
 
 		$this->addFieldLevelValidationRule(1, [
 			"FieldName"		=> "TransactionType",

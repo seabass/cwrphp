@@ -39,9 +39,7 @@ trait PrefixHeader
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			"DynamicValue"	=> function () {
-				return $this->TransactionGroup->TransactionSequenceNumber;
-			},
+			"DynamicValue"	=> fn() => $this->TransactionGroup->TransactionSequenceNumber,
 		]);
 		$this->_addField('RecordSequenceNumber', [
 			"Name"			=> "Record Sequence #",

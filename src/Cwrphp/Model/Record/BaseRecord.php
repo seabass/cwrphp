@@ -15,8 +15,6 @@ use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class BaseRecord extends Model
 {
-	private $data;
-
 	protected $HeaderType; // [ControlRecord,TransactionHeaderRecord,DetailRecord]
 	protected $RecordType; // HDR, GRH, GRT, TRL, NWR...
 

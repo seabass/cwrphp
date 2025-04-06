@@ -90,7 +90,7 @@ class DataElementColorFormatter
 			'MRAffiliationSociety',
 			'SRAffiliationSociety',
 		])) {
-			return Color::bold_green(true);
+			return Color::bold_green();
 		}
 		if (in_array($DataElement->key, [
 			'PublisherName',
@@ -119,7 +119,7 @@ class DataElementColorFormatter
 			return Color::bold_magenta();
 		}
 		if (in_array($DataElement->key, ['CopyrightNumber'])) {
-			return Color::bold_red(true);
+			return Color::bold_red();
 		}
 
 
@@ -128,25 +128,17 @@ class DataElementColorFormatter
 		switch ($DataElement->getFormat()) {
 			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
 				return Color::light_gray();
-				break;
 			case FormatData::FORMAT_TYPE_BOOLEAN:
 				return Color::bold_yellow();
-				break;
 			case FormatData::FORMAT_TYPE_FLAG:
 				return Color::bg_red(true);
-				break;
 			case FormatData::FORMAT_TYPE_DATE:
-				return Color::bg_magenta();
-				break;
-			case FormatData::FORMAT_TYPE_NUMERIC:
-				return Color::bg_blue();
-				break;
 			case FormatData::FORMAT_TYPE_TIME:
 				return Color::bg_magenta();
-				break;
+			case FormatData::FORMAT_TYPE_NUMERIC:
+				return Color::bg_blue();
 			case FormatData::FORMAT_TYPE_LOOKUP:
 				return '';
-				break;
 		}
 	}
 }

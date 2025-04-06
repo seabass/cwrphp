@@ -6,8 +6,6 @@ namespace Cwrphp\Formatter;
 
 class IsrcFormatter
 {
-	public function __construct() {}
-
 	public static function formatIsrc($isrc)
 	{
 		if (!$isrc) {

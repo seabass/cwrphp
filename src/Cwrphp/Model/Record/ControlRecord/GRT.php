@@ -41,9 +41,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
-			"DynamicValue"	=> function () {
-				return $this->Group->getGroupID();
-			},
+			"DynamicValue"	=> fn() => $this->Group->getGroupID(),
 
 		]);
 		$this->_addField('TransactionCount', [
@@ -53,9 +51,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
-			"DynamicValue"	=> function () {
-				return $this->Group->countTransactions();
-			},
+			"DynamicValue"	=> fn() => $this->Group->countTransactions(),
 		]);
 		$this->_addField('RecordCount', [
 			"Name"			=> "Record Count",
@@ -64,9 +60,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
-			"DynamicValue"	=> function () {
-				return $this->Group->countRecords();
-			},
+			"DynamicValue"	=> fn() => $this->Group->countRecords(),
 		]);
 		$this->_addField('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",

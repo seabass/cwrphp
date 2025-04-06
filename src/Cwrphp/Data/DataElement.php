@@ -94,27 +94,27 @@ class DataElement
 	 */
 	public function setName(string $value)
 	{
-		$this->Name = trim((string) $value);
+		$this->Name = trim($value);
 	}
 
 	public function setStart(int $value)
 	{
-		$this->Start = (int) $value;
+		$this->Start = $value;
 	}
 
 	public function setSize(int $value)
 	{
-		$this->Size = (int) $value;
+		$this->Size = $value;
 	}
 
 	public function setDescription(string $value)
 	{
-		$this->Description = trim((string) $value);
+		$this->Description = trim($value);
 	}
 
 	public function setDefaultValue(string $value)
 	{
-		$this->DefaultValue = $this->parseValue((string) $value);
+		$this->DefaultValue = $this->parseValue($value);
 	}
 
 	public function setLookupTable(string $value)

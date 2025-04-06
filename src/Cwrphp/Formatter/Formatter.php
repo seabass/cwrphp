@@ -9,9 +9,7 @@ use Cwrphp\Formatter\TextFormatter;
 // This is a formatter for line output for CWR text. Rename for specificity
 class Formatter
 {
-	private $value = null;
-
-	private const PERMITTED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<>#`~•— ";
+	private $value;
 	private const ENFORCED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<> ";
 
 	private const DATE_FORMAT = "Ymd"; //YYYYMMDD.
@@ -115,7 +113,7 @@ class Formatter
 			if (!$Time_in_sections) {
 				$Time_in_sections = 0;
 			}
-			$this->value = (string) gmdate(self::TIME_FORMAT, $Time_in_sections);
+			$this->value = gmdate(self::TIME_FORMAT, $Time_in_sections);
 		}
 
 		return $this;
@@ -156,7 +154,7 @@ class Formatter
 	public function trim()
 	{
 		if ($this->value) {
-			$this->value = (string) trim((string) $this->value);
+			$this->value = trim((string) $this->value);
 		}
 
 		return $this;

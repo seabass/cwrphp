@@ -134,7 +134,7 @@ abstract class Model extends Root
 
 		$ValidationRules_list = $this->getFieldLevelValidationRules();
 		if ($ValidationRules_list) {
-			foreach ($ValidationRules_list as $rule_name => $ValidationRule) {
+			foreach ($ValidationRules_list as $ValidationRule) {
 				$ValidationResult_list[] = $ValidationRule->get_validation_result();
 				/*
 				try {

@@ -8,8 +8,6 @@ use Cwrphp\Formatter\TextFormatter;
 
 class CwrFormatter
 {
-	public function __construct() {}
-
 	// v is float like 2.1
 	public static function formatCWRVersionForGRH($v = "")
 	{

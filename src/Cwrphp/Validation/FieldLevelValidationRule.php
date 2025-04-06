@@ -97,10 +97,7 @@ class FieldLevelValidationRule
 		$FormattedValue = $this->getFormattedValue();
 
 		// We run validation for provided Rules
-		$Value_Validation_result = $this->Rules->validate($FormattedValue);
-
-		// If the field is required, we ensure it's non-zero
-		$Required_validation_result = true;
+		$this->Rules->validate($FormattedValue);
 		if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
 			// Required, cannot be blank.
 			// Chain rules together

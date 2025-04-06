@@ -41,9 +41,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of groups included within this file.",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->countGroups();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->countGroups(),
 		]);
 		$this->_addField('TransactionCount', [
 			"Name"			=> "Transaction Count",
@@ -52,9 +50,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->countTransactions();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->countTransactions(),
 		]);
 		$this->_addField('RecordCount', [
 			"Name"			=> "Record Count",
@@ -63,9 +59,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
-			"DynamicValue"	=> function () {
-				return $this->Transmission->countRecords();
-			},
+			"DynamicValue"	=> fn() => $this->Transmission->countRecords(),
 		]);
 
 		return $this;

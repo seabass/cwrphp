@@ -49,7 +49,6 @@ trait RequiredParameterTrait
 
 				default:
 					die('bad Required');
-					break;
 			}
 		}
 	}

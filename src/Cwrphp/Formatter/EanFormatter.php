@@ -6,8 +6,6 @@ namespace Cwrphp\Formatter;
 
 class EanFormatter
 {
-	public function __construct() {}
-
 	public static function formatEan($Ean)
 	{
 		if (!$Ean) {

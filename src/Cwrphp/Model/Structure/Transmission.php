@@ -231,7 +231,4 @@ final class Transmission extends BaseStructure
 	{
 		return $this->RecordSequenceNumber++;
 	}
-
-
-	public function finalizeTransmission() {}
 }

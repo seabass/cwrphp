@@ -10,8 +10,6 @@ use Cwrphp\Model\GenericDataStructure\Collection;
 
 class Group extends BaseStructure
 {
-	private $Transmission;
-
 	private $GroupID;
 	private $TransactionType;
 	public $TransactionSequenceNumber; // This is unique per GROUP
@@ -19,8 +17,6 @@ class Group extends BaseStructure
 	public function __construct(\Cwrphp\Model\Structure\Transmission $Transmission, $TransactionType)
 	{
 		parent::__construct();
-
-		$this->Transmission = $Transmission;
 		$this->TransactionType = $TransactionType;
 		$this->TransactionSequenceNumber = 0;
 

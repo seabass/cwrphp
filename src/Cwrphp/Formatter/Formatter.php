@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Formatter;
 
-use \Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\TextFormatter;
 
 // This is a formatter for line output for CWR text. Rename for specificity
 class Formatter
@@ -23,7 +23,8 @@ class Formatter
 		return $this;
 	}
 
-	public function getValue() {
+	public function getValue()
+	{
 		return $this->value;
 	}
 
@@ -53,7 +54,7 @@ class Formatter
 			->stripSpecialCharacters()
 			->truncate($FieldLength)
 			->padWhitespace($FieldLength)
-			;
+		;
 
 		return $this;
 	}
@@ -61,9 +62,8 @@ class Formatter
 
 	public function standardFormat_B()
 	{
-		if($this->value)
-		{
-			if($this->value == "Y" || $this->value === true || intval($this->value) == 1) {
+		if ($this->value) {
+			if ($this->value == "Y" || $this->value === true || intval($this->value) == 1) {
 				$this->value = "Y";
 			} else {
 				$this->value = "N";
@@ -75,11 +75,10 @@ class Formatter
 
 	public function standardFormat_F()
 	{
-		if($this->value)
-		{
-			if($this->value === "Y" || intval($this->value) == 1) {
+		if ($this->value) {
+			if ($this->value === "Y" || intval($this->value) == 1) {
 				$response = "Y"; // Yes
-			} elseif($this->value == "U") {
+			} elseif ($this->value == "U") {
 				$response = "U"; // Unknown
 			} else {
 				$response = "N"; // No
@@ -91,10 +90,8 @@ class Formatter
 
 	public function standardFormat_D()
 	{
-		if($this->value)
-		{
-			if(!is_a($this->value, 'DateTime'))
-			{
+		if ($this->value) {
+			if (!is_a($this->value, 'DateTime')) {
 				$this->value = date_create($this->value);
 			}
 			$this->value = date_format($this->value, self::DATE_FORMAT);
@@ -105,19 +102,17 @@ class Formatter
 	public function standardFormat_N($FieldLength)
 	{
 		$this->padZero($FieldLength);
-		
+
 		return $this;
 	}
 
 	public function standardFormat_T()
 	{
 
-		if($this->value)
-		{
+		if ($this->value) {
 			$Time_in_sections = (int) $this->value;
 
-			if(!$Time_in_sections)
-			{
+			if (!$Time_in_sections) {
 				$Time_in_sections = 0;
 			}
 			$this->value = (string) gmdate(self::TIME_FORMAT, $Time_in_sections);
@@ -132,9 +127,8 @@ class Formatter
 
 	public function transliterate()
 	{
-		if($this->value)
-		{
-			$this->value = iconv('ISO-8859-1','ASCII//TRANSLIT', $this->value);
+		if ($this->value) {
+			$this->value = iconv('ISO-8859-1', 'ASCII//TRANSLIT', $this->value);
 		}
 		return $this;
 	}
@@ -144,10 +138,10 @@ class Formatter
 		//guhhhhhhhhhhhhgrh, use chr/character sets instead
 		$value = $this->value;
 
-		if($value) {
+		if ($value) {
 			$allowed = str_split(self::ENFORCED_ASCII_CHARS);
-			array_walk($allowed, function(&$value){
-			    $value = preg_quote($value, '#');
+			array_walk($allowed, function (&$value) {
+				$value = preg_quote($value, '#');
 			});
 			$pattern = '#' . join('|', $allowed) . '#iu';
 
@@ -161,8 +155,7 @@ class Formatter
 
 	public function trim()
 	{
-		if($this->value)
-		{
+		if ($this->value) {
 			$this->value = (string) trim((string) $this->value);
 		}
 
@@ -173,8 +166,7 @@ class Formatter
 	// Casing
 	public function convertToUppercase()
 	{
-		if($this->value)
-		{
+		if ($this->value) {
 			$this->value = (string) strtoupper($this->value);
 		}
 
@@ -186,7 +178,7 @@ class Formatter
 	// Field size handling
 	public function padWhitespace(int $length = null)
 	{
-		if($length && $this->value) {
+		if ($length && $this->value) {
 			$this->value = TextFormatter::padWhitespace((string) $this->value, $length);
 		}
 
@@ -195,7 +187,7 @@ class Formatter
 
 	public function padZero(int $length = null)
 	{
-		if($length) {
+		if ($length) {
 			$this->value = TextFormatter::zerofill((string) $this->value, $length, STR_PAD_LEFT);
 		}
 		return $this;
@@ -203,8 +195,7 @@ class Formatter
 
 	public function truncate(int $length = null)
 	{
-		if($this->value)
-		{
+		if ($this->value) {
 			$this->value = TextFormatter::truncate($this->value, $length);
 		}
 		return $this;

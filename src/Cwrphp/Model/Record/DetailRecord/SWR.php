@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as SWR or OWR
@@ -27,8 +26,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
-	)
-	{
+	) {
 		parent::__construct('SWR');
 
 		$this->TransactionGroup = $TransactionGroup;
@@ -40,7 +38,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		$this->_addRecord('SWTRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
 		$this->_addRecord('OWTRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
 
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -248,7 +246,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		return $OWT;
 	}
-	
+
 	public function createNWNRecord()
 	{
 		$NWN = $this->TransactionGroup->createDetailRecord('NWN', $this);
@@ -416,7 +414,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['WorkForHireIndicator']->getRawValue();
 	}
-	
+
 
 
 	/**
@@ -428,7 +426,7 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -445,5 +443,5 @@ class SWR extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

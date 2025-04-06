@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
@@ -32,13 +30,13 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->ACK = $ACK;
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
 
 		$this->_addField('RecordPrefix', [
-			"Name"			=> "Record Prefix"
+			"Name"			=> "Record Prefix",
 			"Start"			=> 1,
 			"Size"			=> 19,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -47,7 +45,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('MessageType', [
-			"Name"			=> "Message Type"
+			"Name"			=> "Message Type",
 			"Start"			=> 20,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
@@ -57,7 +55,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('SequenceNumber', [
-			"Name"			=> "Original Record Sequence #"
+			"Name"			=> "Original Record Sequence #",
 			"Start"			=> 21,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
@@ -66,7 +64,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('RecordType', [
-			"Name"			=> "Record Type"
+			"Name"			=> "Record Type",
 			"Start"			=> 29,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -75,7 +73,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('MessageLevel', [
-			"Name"			=> "Message Level"
+			"Name"			=> "Message Level",
 			"Start"			=> 31,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
@@ -85,7 +83,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('ValidationNumber', [
-			"Name"			=> "Validation Number"
+			"Name"			=> "Validation Number",
 			"Start"			=> 33,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -94,7 +92,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('MessageText', [
-			"Name"			=> "Message Text"
+			"Name"			=> "Message Text",
 			"Start"			=> 36,
 			"Size"			=> 150,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -197,7 +195,7 @@ class MSG extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 

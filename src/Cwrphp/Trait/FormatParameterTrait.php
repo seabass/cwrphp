@@ -2,26 +2,25 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
 namespace Cwrphp\Trait;
 
-use \Cwrphp\Data\FormatData;
+use Cwrphp\Data\FormatData;
 
 trait FormatParameterTrait
 {
-
 	public $Format;
 	public function setFormat(mixed $value = '')
 	{
 		$value = strtoupper((string) $value);
 
-		if(in_array($value, [
+		if (in_array($value, [
 			FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			FormatData::FORMAT_TYPE_BOOLEAN,
 			FormatData::FORMAT_TYPE_FLAG,

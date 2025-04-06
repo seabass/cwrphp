@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use \Cwrphp\Root;
-use \Cwrphp\LookupTable;
+use Cwrphp\Root;
+use Cwrphp\LookupTable;
 
 class TransactionType extends BaseLookupTable
 {
@@ -15,7 +15,7 @@ class TransactionType extends BaseLookupTable
 
 		/**
 		 * Valid Transaction Types:
-		 * 
+		 *
 		 * ACK: Acknowledgment of Transaction
 		 * AGR: Agreement supporting Work Registration
 		 * EXC: Existing work which is in conflict with a work registration
@@ -31,7 +31,7 @@ class TransactionType extends BaseLookupTable
 			'ISW',
 			'NWR',
 			'REV',
-			
+
 			//'COP',
 		]);
 	}

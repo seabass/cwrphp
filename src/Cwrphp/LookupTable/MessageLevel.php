@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use \Cwrphp\Root;
-use \Cwrphp\LookupTable;
+use Cwrphp\Root;
+use Cwrphp\LookupTable;
 
 class MessageLevel extends BaseLookupTable
 {
@@ -19,6 +19,6 @@ class MessageLevel extends BaseLookupTable
 			'G' => "Group",
 			'R' => "Record",
 			'T' => "Transaction",
-		]); => ""
+		]);
 	}
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\TransactionHeaderRecord;
 
-use \Cwrphp\Model\Record;
+use Cwrphp\Model\Record;
 
 abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\Record\BaseRecord
 {

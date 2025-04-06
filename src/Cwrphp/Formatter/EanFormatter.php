@@ -6,12 +6,11 @@ namespace Cwrphp\Formatter;
 
 class EanFormatter
 {
-
 	public function __construct() {}
-	
+
 	public static function formatEan($Ean)
 	{
-		if(!$Ean) {
+		if (!$Ean) {
 			return null;
 		}
 		// TODO: verify check-digit

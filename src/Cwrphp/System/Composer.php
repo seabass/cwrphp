@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 namespace Cwrphp\System;
-use \Cwrphp\Trait\ConfigTrait;
-use \Cwrphp\System\Textadapter;
+
+use Cwrphp\Trait\ConfigTrait;
+use Cwrphp\System\Textadapter;
 
 class Composer extends \Cwrphp\Root
 {
@@ -20,7 +21,7 @@ class Composer extends \Cwrphp\Root
 
 		],
 		'SUPPRESSED_ERRORS' => [
-			
+
 		],
 	];
 
@@ -36,7 +37,7 @@ class Composer extends \Cwrphp\Root
 
 	public function init(array $config = [])
 	{
-		if($config) {
+		if ($config) {
 			$this->setConfig($config);
 		}
 
@@ -52,13 +53,13 @@ class Composer extends \Cwrphp\Root
 
 	public function getLines()
 	{
-		if(!$this->Transmission instanceof \Cwrphp\Model\Structure\Transmission) {
+		if (!$this->Transmission instanceof \Cwrphp\Model\Structure\Transmission) {
 			throw new Exception("Invalid Transmission loaded");
 		}
 
-		$Textadapter = new Textadapter;
+		$Textadapter = new Textadapter();
 		$Textadapter->setModel($this->Transmission);
-		
+
 		return $Textadapter->getLines();
 	}
 }

@@ -6,12 +6,11 @@ namespace Cwrphp\Formatter;
 
 class TextFormatter
 {
-
 	public function __construct() {}
 
 	public static function formatNumber($n, $field_length)
 	{
-		if($field_length) {
+		if ($field_length) {
 			return (string) $this->zerofill($n, $field_length);
 		} else {
 			return (string) $n;

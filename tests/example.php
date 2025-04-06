@@ -2,9 +2,9 @@
 
 /**
  * This file is part of the CwrPHP package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -26,15 +26,13 @@ use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 
 /**
  * All of this goes into the second layer
- * 
- */ 
-use \Cwrphp\TransmissionApp;
-use \Cwrphp\Model\TransmissionGroup;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Trait\RecordTypeTrait;
-use \Cwrphp\LookupProcessor;
-use \Cwrphp\System\FileInterface;
-
+ */
+use Cwrphp\TransmissionApp;
+use Cwrphp\Model\TransmissionGroup;
+use Cwrphp\Model\Record;
+use Cwrphp\Trait\RecordTypeTrait;
+use Cwrphp\LookupProcessor;
+use Cwrphp\System\FileInterface;
 
 $app = new TransmissionApp();
 
@@ -61,7 +59,7 @@ $Transmission
 	->setSenderName($Sender['SenderName'])
 	->setSenderID($Sender['SenderID'])
 	->setSenderSocietyCode($Sender['Code'])
-	;
+;
 
 
 /**
@@ -89,7 +87,7 @@ $AGR
 	->setSharesChange()
 	->setAdvanceGiven()
 	->setSocietyAssignedAgreementNumber()
-	;
+;
 
 
 
@@ -97,7 +95,7 @@ $TER_1 = $AGR->createTERRecord();
 $TER_1
 	->setInclusionExclusionIndicator("I")
 	->setTISNumericCode(2136)
-	;
+;
 
 $IPA_1 = $TER_1->createIPARecord();
 $IPA_1
@@ -113,7 +111,7 @@ $IPA_1
 	->setMRShare(100)
 	->setSRAffiliationSociety()
 	->setSRShare()
-	;
+;
 
 $IPA_2 = $TER_1->createIPARecord();
 $IPA_2
@@ -129,7 +127,7 @@ $IPA_2
 	->setMRShare(100)
 	->setSRAffiliationSociety()
 	->setSRShare()
-	;
+;
 
 
 /**
@@ -168,7 +166,7 @@ $NWR
 	*/
 
 	->setCWRWorkType("PP")
-	->setGrandRightsIndicator(FALSE)
+	->setGrandRightsIndicator(false)
 
 	//
 	->setExcerptType()
@@ -187,7 +185,7 @@ $NWR
 	->setCatalogueNumber()
 	*/
 	->setPriorityFlag(true)
-	;
+;
 
 
 $SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
@@ -229,14 +227,14 @@ $SPU_1
 	->setAgreementType()
 	->setUSALicenseIndicator()
 	*/
-	;
+;
 
 $NPN_1 = $SPU_1->createNPNRecord();
 $NPN_1
 	->setInterestedPartyNumber(999999999)
 	->setPublisherName('MATERIA DEUTSCHLAND')
 	->setLanguageCode('DE')
-	;
+;
 
 
 $SPT_1 = $SPU_1->createSPTRecord();
@@ -248,7 +246,7 @@ $SPT_1
 	->setInclusionExclusionIndicator("I")
 	->setTISNumericCode(810)
 	//->setSharesChange()
-	;
+;
 
 $SPT_2 = $SPU_1->createSPTRecord();
 $SPT_2
@@ -259,7 +257,7 @@ $SPT_2
 	->setInclusionExclusionIndicator("E")
 	->setTISNumericCode(276)
 	//->setSharesChange()
-	;
+;
 
 $OPT_1 = $SPU_1->createOPTRecord();
 $OPT_1
@@ -270,7 +268,7 @@ $OPT_1
 	->setInclusionExclusionIndicator("I")
 	->setTISNumericCode(276)
 	//->setSharesChange()
-	;
+;
 
 
 $SWR_1 = $NWR->createSWRRecord();
@@ -300,7 +298,7 @@ $SWR_1
 	->setFirstRecordingRefusalIndicator()
 	->setWorkForHireIndicator()
 	*/
-	;
+;
 
 
 $NWN_1 = $SWR_1->createNWNRecord();
@@ -309,7 +307,7 @@ $NWN_1
 	->setWriterLastName('F O X')
 	->setWriterFIRSTName('R O B E R T')
 	->setLanguageCode('DE')
-	;
+;
 
 $SWT_1 = $SWR_1->createSWTRecord();
 $SWT_1
@@ -320,7 +318,7 @@ $SWT_1
 	->setInclusionExclusionIndicator("I")
 	->setTISNumericCode(810)
 	//->setSharesChange()
-	;
+;
 
 
 
@@ -329,25 +327,25 @@ $ALT_1
 	->setAlternateTitle('MEGALOVANIA (FR UNDERTALE)')
 	->setTitleType('AT')
 	//->setLanguageCode()
-	;
+;
 $ALT_2 = $NWR->createALTRecord();
 $ALT_2
 	->setAlternateTitle('UNDERTALE')
 	->setTitleType('ET')
 	//->setLanguageCode()
-	;
+;
 $ALT_3 = $NWR->createALTRecord();
 $ALT_3
 	->setAlternateTitle('DAS MEGALOVANIA')
 	->setTitleType('OL')
 	->setLanguageCode("DE")
-	;
+;
 $NAT = $NWR->createNATRecord();
 $NAT
 	->setTitle('Megarobania')
 	->setTitleType('OL')
 	->setLanguageCode("JA")
-	;
+;
 
 
 $EWT_1 = $NWR->createEWTRecord();
@@ -366,7 +364,7 @@ $EWT_1
 	->setWriter2IPINameNumber()
 	->setWriter2IPIBaseNumber()
 	*/
-	->setSubmitterWorkNumber(3)	;
+	->setSubmitterWorkNumber(3);
 
 
 // EWT>NET
@@ -388,7 +386,7 @@ $EWT
 	->setWriter2IPINameNumber()
 	->setWriter2IPIBaseNumber()
 	*/
-	->setSubmitterWorkNumber(3)	;
+	->setSubmitterWorkNumber(3);
 
 // VER
 
@@ -399,7 +397,7 @@ $PER_1
 	->setPerformingArtistFirstName('Toby')
 	->setPerformingArtistIPI()
 	->setPerformingArtistIPIBaseNumber()
-	;
+;
 
 
 // REC
@@ -421,7 +419,7 @@ $REC_1
 	->setRecordLabel('Toby Fox')
 	->setISRCValidity('')
 	//->setSubmitterRecordingIdentifier('R1000000000100')
-	;
+;
 
 $REC_2 = $NWR->createRECRecord();
 $REC_2
@@ -441,7 +439,7 @@ $REC_2
 	->setRecordLabel('Materia Collective')
 	->setISRCValidity('Y')
 	->setSubmitterRecordingIdentifier('R1000000000100')
-	;
+;
 
 
 
@@ -467,21 +465,21 @@ $ORN
 	->setVISANCheckDigit2()
 	->setEIDR()
 	->setEIDRCheckDigit()
-	;
+;
 
 // INS
 $INS_1 = $NWR->createINSRecord();
 $INS_1
 	->setStandardInstrumentationType('Com')
 	->setInstrumentationDescription('puter')
-	;
+;
 
 // IND
 $IND_1 = $INS_1->createINDRecord();
 $IND_1
 	->setInstrumentCode('Com')
 	->setNumberOfPlayers('1')
-	;
+;
 
 // COM
 
@@ -518,8 +516,9 @@ $XRF_1
 // cli export
 echo ''
 	//. $Transmission->getFormattedText();
-	//. $Transmission->getFormattedTextColored()
-	;
+	. $Transmission->getFormattedTextColored()
+;
+exit;
 
 
 
@@ -528,13 +527,13 @@ echo ''
  * =================================================================
  * File handling
  * =================================================================
- * 
+ *
  * We recommend using Flysystem for any file handling
  * .v22 and zip example below
- * 
+ *
  * SFTP: https://flysystem.thephpleague.com/docs/adapter/sftp-v3/
  * FTP: https://flysystem.thephpleague.com/docs/adapter/ftp/
- * 
+ *
  * */
 
 $FileInterface = new FileInterface();
@@ -550,7 +549,7 @@ $cwr_filename = $FileInterface->getFileName();
 
 // Write regular file
 $LocalFilesystemAdapter = new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR
+	__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR,
 );
 $LocalFilesystemAdapterFilesystem = new Filesystem($LocalFilesystemAdapter);
 try {
@@ -565,8 +564,8 @@ try {
 // Write ZIP file
 $ZipArchiveAdapter = new League\Flysystem\ZipArchive\ZipArchiveAdapter(
 	new FilesystemZipArchiveProvider(
-		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFileBaseName() . '.zip'
-	)
+		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFileBaseName() . '.zip',
+	),
 );
 $ZipArchiveAdapterFilesystem = new Filesystem($ZipArchiveAdapter);
 try {
@@ -609,10 +608,10 @@ echo ''
 		. $ARI_1->toColorString()
 		. $ARI_2->toColorString()
 		. $XRF_1->toColorString()
-	
+
 	. $Transmission->_data['Structure']['Groups'][0]->_data['Records']['GRT_GroupTrailer']->toColorString()
 	. $Transmission->_data['Records']['TRL_TransmissionTrailer']->toColorString()
-	;
+;
 //exit;
 
 
@@ -626,16 +625,15 @@ $ValidationRules = $Transmission->_data['Content']['HDR_TransmissionHeader']->ge
 
 var_dump($Transmission->_data['Content']['HDR_TransmissionHeader']->__getContentFormattedValue('Version'));
 
-foreach($ValidationRules as $ValidationRule)
-{
-	echo 'Validating ' 
+foreach ($ValidationRules as $ValidationRule) {
+	echo 'Validating '
 		. $ValidationRule->getRecord()->RecordType
 		. ' Rule ' . $ValidationRule->getRuleNumber()
 		. ': ' . $ValidationRule->getDescription()
 		. ' for value "' . $ValidationRule->getFormattedValue() . '"'
 		. ':' . PHP_EOL
 		. '  ' . ($ValidationRule->validate() ? 'true' : 'false') . PHP_EOL
-		;
+	;
 }
 
 
@@ -670,8 +668,7 @@ exit;
 
 /**
  * Public interface, third layer
- * 
- */ 
+ */
 /*
 $WorkRegistration = new Cwrphp\Common\WriteCWRInterface;
 
@@ -686,7 +683,7 @@ $WorkRegistration
 	->setSenderID(817344242)
 	->setSenderSocietyCode('MTC')
 
-	
+
 	;
 
 // foreach database pulled works

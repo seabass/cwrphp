@@ -34,6 +34,9 @@
         "phpunit/phpunit": "^7.5.20 || ^8.5.26 || ^9.5.20",
         "squizlabs/php_codesniffer": "^3.0",
 
+        "rector/rector": "^1.0",
+        "symplify/easy-coding-standard": "^12.1",
+
         "league/flysystem": "^3.19",
         "league/flysystem-ziparchive": "^3.19",
         "league/flysystem-sftp-v3": "^3.19"
@@ -51,7 +54,15 @@
     "scripts": {
         "test": "phpunit",
         "check-style": "phpcs src tests",
-        "fix-style": "phpcbf src tests"
+        "fix-style": "phpcbf src tests",
+
+        "ecs": "./vendor/bin/ecs",
+        "ecs:fix": "./vendor/bin/ecs --fix",
+
+        "rector": "./vendor/bin/rector process --dry-run --debug --ansi",
+        "rector:fix": "./vendor/bin/rector process --debug --ansi",
+
+        "phpstan": "./vendor/bin/phpstan analyze"
     },
     "extra": {
         "branch-alias": {

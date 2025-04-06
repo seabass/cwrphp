@@ -1,19 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Cwrphp\Model\Structure;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record as Record;
-use \Cwrphp\Model\GenericDataStructure\Collection;
-
-use \Cwrphp\Model\Structure\Group;
-use \Cwrphp\Model\Entity;
-use \Cwrphp\System\Composer;
+use Cwrphp\Model;
+use Cwrphp\Model\Record as Record;
+use Cwrphp\Model\GenericDataStructure\Collection;
+use Cwrphp\Model\Structure\Group;
+use Cwrphp\Model\Entity;
+use Cwrphp\System\Composer;
 
 final class Transmission extends BaseStructure
 {
-
 	private $currentGroupID;
 
 	public $SendingEntity;
@@ -64,7 +63,7 @@ final class Transmission extends BaseStructure
 		$this->_addStructure('Groups', new Collection());
 		$this->_addRecord('TRL', new Record\ControlRecord\TRL($this));
 	}
-	
+
 
 	// Set up Sender
 	public function setSenderName($value)
@@ -187,12 +186,14 @@ final class Transmission extends BaseStructure
 	}
 
 
-	private function iterateGroupID() {
+	private function iterateGroupID()
+	{
 		return $this->currentGroupID++;
 	}
 
 
-	public function countGroups() {
+	public function countGroups()
+	{
 		return sizeof($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups']);
 	}
 
@@ -200,9 +201,10 @@ final class Transmission extends BaseStructure
 
 
 	// Deep count: we return the total number of TransactionGroups in all Groups
-	public function countTransactions() {
+	public function countTransactions()
+	{
 		$total_Transactions = 0;
-		foreach($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups'] as $Group) {
+		foreach ($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups'] as $Group) {
 			//$total_Transactions += 2; // Count GRH and GRT for each Group? unclear, TODO
 			$total_Transactions += $Group->countTransactions();
 		}
@@ -210,9 +212,10 @@ final class Transmission extends BaseStructure
 	}
 
 	// Deep count: we return the total number of Records in all TransactionGroups in all Groups
-	public function countRecords() {
+	public function countRecords()
+	{
 		$total_Records = 0;
-		foreach($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups'] as $Group) {
+		foreach ($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups'] as $Group) {
 			$total_Records += 2; // Count GRH and GRT for each Group
 			$total_Records += $Group->countRecords();
 		}
@@ -224,12 +227,11 @@ final class Transmission extends BaseStructure
 	}
 
 
-	protected function iterateRecordSequenceNumber() {
+	protected function iterateRecordSequenceNumber()
+	{
 		return $this->RecordSequenceNumber++;
 	}
 
 
-	public function finalizeTransmission() {
-
-	}
+	public function finalizeTransmission() {}
 }

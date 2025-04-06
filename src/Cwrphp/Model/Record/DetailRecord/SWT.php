@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as SWT or OWT
@@ -32,11 +31,11 @@ class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->SWR = $SWR;
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
-		
+
 		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 20,
@@ -212,18 +211,13 @@ class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
-	public function setFieldLevelValidationRules()
-	{
 
-
-
-	}
+	public function setFieldLevelValidationRules() {}
 
 	/**
 	 * ==============================================
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

@@ -2,9 +2,9 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -26,7 +26,7 @@ trait ConfigTrait
 	{
 		$this->config = array_replace_recursive(
 			self::$_config_defaults,
-			$config
+			$config,
 		);
 		return $this->config;
 	}

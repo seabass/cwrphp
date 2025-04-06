@@ -2,9 +2,9 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -12,13 +12,12 @@
 namespace Cwrphp\Trait;
 
 use Cwr;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
 
 trait PrefixHeader
 {
-
 	private function addPrefixData()
 	{
 
@@ -32,7 +31,7 @@ trait PrefixHeader
 			"Description"	=> null,
 			"Value"			=> $this->RecordType,
 		]);
-		
+
 		$this->_addField('TransactionSequenceNumber', [
 			"Name"			=> "Transaction Sequence #",
 			"Start"			=> 4,
@@ -40,8 +39,7 @@ trait PrefixHeader
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If this is the first transaction within a group, the Transaction Sequence # must be equal to 00000000. Otherwise, for transaction headers, the Transaction Sequence # must be equal to the previous transaction header’s Transaction Sequence # incremented by 1. For detail records, the Transaction Sequence # must be equal to the Transaction Sequence # of the previous transaction header.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->TransactionGroup->TransactionSequenceNumber;
 			},
 		]);

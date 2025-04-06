@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-
-use \Cwrphp\System\Textadapter;
-
-use \Cwrphp\Trait\PrefixHeader;
-
-use \Cwrphp\Validation\FieldLevelValidationRule;
-
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\System\Textadapter;
+use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Validation\FieldLevelValidationRule;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
-
 
 abstract class BaseRecord extends Model
 {
@@ -27,7 +21,7 @@ abstract class BaseRecord extends Model
 	protected $RecordType; // HDR, GRH, GRT, TRL, NWR...
 
 	/*
-	Header Types are 
+	Header Types are
 	Record Types are Record Names
 	*/
 
@@ -49,14 +43,14 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 * GETTERS
 	 * ==============================================
-	 */ 
+	 */
 
 
 	public function getRecordType()
 	{
 		return $this->RecordType;
 		/*
-		
+
 		// RecordType is stored in Fields for Detail Records and Transaction Headers, and in Fields for Control Records...
 		if($this->type == self::HEADER_TYPE_CONTROL_RECORD)
 		{
@@ -76,7 +70,7 @@ abstract class BaseRecord extends Model
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionSequenceNumber'];
 	}
-	
+
 	public function getRecordSequenceNumber()
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordSequenceNumber'];
@@ -85,24 +79,22 @@ abstract class BaseRecord extends Model
 	/**
 	 * ==============================================
 	 * SETTERS
-	 * 
+	 *
 	 * These access and set Model data
 	 * ==============================================
-	 */ 
+	 */
 
 	public function setTransactionSequenceNumber($value)
 	{
-		if($value)
-		{
+		if ($value) {
 			$this->_data[Model::MODEL_TYPE_FIELD]['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
-	
+
 	public function setRecordSequenceNumber($value)
 	{
-		if($value)
-		{
+		if ($value) {
 			$this->_data[Model::MODEL_TYPE_FIELD]['RecordSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
@@ -113,7 +105,7 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 * HELPERS
 	 * ==============================================
-	 */ 
+	 */
 
 
 

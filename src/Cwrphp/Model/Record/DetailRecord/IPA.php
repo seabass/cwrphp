@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
@@ -28,7 +26,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		parent::__construct('IPA');
 
 		$this->TransactionGroup = $TransactionGroup;
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -148,7 +146,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Defines the percentage of the synchronization rights to the work, claimed by this interested party. Within an individual IPA record, this value can range from 0 to 100.00. The SR-shares of all IPA records within an AGR transaction must add up to 100.00 if the agreement covers the synchronization rights or to 000.00 if the agreement does not cover the synchronization rights. At least one of PR share, MR share, or SR share must be greater than 0.",
 		]);
- 
+
 		return $this;
 	}
 
@@ -274,7 +272,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['SRShare']->getRawValue();
 	}
-	
+
 
 	/**
 	 * ==============================================
@@ -285,7 +283,7 @@ class IPA extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 

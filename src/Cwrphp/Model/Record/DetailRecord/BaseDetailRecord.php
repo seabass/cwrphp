@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model\Record;
+use Cwrphp\Model\Record;
 
 abstract class BaseDetailRecord extends \Cwrphp\Model\Record\BaseRecord
 {

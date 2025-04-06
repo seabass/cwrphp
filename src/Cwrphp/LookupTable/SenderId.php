@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use \Cwrphp\Root;
-use \Cwrphp\LookupTable;
+use Cwrphp\Root;
+use Cwrphp\LookupTable;
 
 class SenderId extends BaseLookupTable
 {
@@ -7861,7 +7861,7 @@ class SenderId extends BaseLookupTable
 				"SenderName" =>  "Zyx Uk Publishing Limited",
 				"SenderID" => "673827312",
 				"Code"	=> "ZYX",
-			]
+			],
 		]);
 	}
 }

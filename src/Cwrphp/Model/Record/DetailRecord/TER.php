@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
@@ -31,7 +29,6 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		\Cwrphp\Model\Record\DetailRecord\AGR
 		\Cwrphp\Model\Record\DetailRecord\TER
 		*/
-
 	) {
 		parent::__construct('TER');
 
@@ -40,7 +37,7 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		$this->_addRecord('IPARecords', new \Cwrphp\Model\GenericDataStructure\Collection());
 		$this->_addRecord('TERRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -129,11 +126,13 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function getInclusionExclusionIndicator() {
+	public function getInclusionExclusionIndicator()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->getRawValue();
 	}
 
-	public function getTISNumericCode() {
+	public function getTISNumericCode()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->getRawValue();
 	}
 
@@ -147,13 +146,8 @@ class TER extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
-	public function setFieldLevelValidationRules()
-	{
 
-
-
-	}
+	public function setFieldLevelValidationRules() {}
 
 	/**
 	 * ==============================================

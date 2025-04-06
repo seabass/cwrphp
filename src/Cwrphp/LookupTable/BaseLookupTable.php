@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use \Cwrphp\Root;
+use Cwrphp\Root;
 
 abstract class BaseLookupTable extends Root
 {
@@ -32,15 +32,17 @@ abstract class BaseLookupTable extends Root
 
 	public function findValue($key = null)
 	{
-		if(!$key) return false;
+		if (!$key) {
+			return false;
+		}
 
 		// keyed array
-		if(array_key_exists($key, $this->_data)) {
+		if (array_key_exists($key, $this->_data)) {
 			return $this->_data[$key];
 		}
 
 		// flat array
-		if(in_array($key, $this->_data)) {
+		if (in_array($key, $this->_data)) {
 			return $key;
 		}
 		return false;

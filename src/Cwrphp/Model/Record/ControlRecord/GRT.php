@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
@@ -43,10 +41,10 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
-			"DynamicValue"	=> function() {
+			"DynamicValue"	=> function () {
 				return $this->Group->getGroupID();
 			},
-			
+
 		]);
 		$this->_addField('TransactionCount', [
 			"Name"			=> "Transaction Count",
@@ -55,8 +53,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->Group->countTransactions();
 			},
 		]);
@@ -67,8 +64,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->Group->countRecords();
 			},
 		]);
@@ -100,11 +96,13 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * ==============================================
 	 */
 
-	public function setCurrencyIndicator($value) {
+	public function setCurrencyIndicator($value)
+	{
 		$this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->setValue($value);
 	}
 
-	public function setTotalMonetaryValue($value) {
+	public function setTotalMonetaryValue($value)
+	{
 		$this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->setValue($value);
 	}
 
@@ -114,20 +112,24 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-	
-	public function getTransactionCount() {
+
+	public function getTransactionCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
 	}
-	
-	public function getRecordCount() {
+
+	public function getRecordCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
 	}
-	
-	public function getCurrencyIndicator() {
+
+	public function getCurrencyIndicator()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->getRawValue();
 	}
-	
-	public function getTotalMonetaryValue() {
+
+	public function getTotalMonetaryValue()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->getRawValue();
 	}
 
@@ -142,7 +144,7 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 		/**
@@ -189,11 +191,10 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 		/**
 		 * 4. Currency Indicator is mandatory if Total Monetary Value is provided (GR).
-		 * 
+		 *
 		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
 		 */
-		if($this->__getFieldFormattedValue('TotalMonetaryValue'))
-		{
+		if ($this->__getFieldFormattedValue('TotalMonetaryValue')) {
 			$this->addFieldLevelValidationRule(4, [
 				"FieldName"		=> "TotalMonetaryValue",
 				"ErrorLevel"	=> "GR",
@@ -212,7 +213,6 @@ class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	public function finalizeTransmission() {
-	}
+	public function finalizeTransmission() {}
 
 }

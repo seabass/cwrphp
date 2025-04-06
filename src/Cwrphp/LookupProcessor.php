@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp;
 
 //use \Cwrphp\Root;
-use \Cwrphp\LookupTable;
+use Cwrphp\LookupTable;
 
 class LookupProcessor
 {
@@ -31,8 +31,7 @@ class LookupProcessor
 
 	public function customSearch($method_name, $query)
 	{
-		if(method_exists($this->LookupTable, $method_name))
-		{
+		if (method_exists($this->LookupTable, $method_name)) {
 			return call_user_func([$this->LookupTable, $method_name], $query);
 		} else {
 			throw new Exception("Bad customSearch called on LookupProcessor, method [{$method_name}]");
@@ -43,5 +42,5 @@ class LookupProcessor
 	{
 		return $this->LookupTable->getDataKeys();
 	}
-	
+
 }

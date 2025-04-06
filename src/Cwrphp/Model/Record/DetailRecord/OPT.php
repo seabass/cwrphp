@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as OPT or OPT
@@ -27,17 +26,16 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\DetailRecord\SPU $SPU,
-	)
-	{
+	) {
 		parent::__construct('OPT');
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->SPU = $SPU;
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
-		
+
 		$this->_addField('InterestedPartyNumber', [
 			"Name"			=> "Interested Party #",
 			"Start"			=> 20,
@@ -222,18 +220,13 @@ class OPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
-	public function setFieldLevelValidationRules()
-	{
 
-
-
-	}
+	public function setFieldLevelValidationRules() {}
 
 	/**
 	 * ==============================================
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

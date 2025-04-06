@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Entity;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Entity;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Entity;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class SendingEntity extends BaseEntity
 {

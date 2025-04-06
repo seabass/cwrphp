@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Structure;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record as Record;
-use \Cwrphp\Model\GenericDataStructure\Collection;
+use Cwrphp\Model;
+use Cwrphp\Model\Record as Record;
+use Cwrphp\Model\GenericDataStructure\Collection;
 
 class Group extends BaseStructure
 {
@@ -64,20 +64,23 @@ class Group extends BaseStructure
 	}
 
 
-	private function iterateTransactionSequenceNumber() {
+	private function iterateTransactionSequenceNumber()
+	{
 		return $this->TransactionSequenceNumber++;
 	}
 
 
-	public function countTransactions() {
+	public function countTransactions()
+	{
 		return sizeof($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']);
 	}
 
 
 	// Deep count: we return the total number of Records in all TransactionGroupsf
-	public function countRecords() {
+	public function countRecords()
+	{
 		$total_Records = 0;
-		foreach($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'] as $TransactionGroup) {
+		foreach ($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'] as $TransactionGroup) {
 			$total_Records += $TransactionGroup->countRecords();
 		}
 		return $total_Records;

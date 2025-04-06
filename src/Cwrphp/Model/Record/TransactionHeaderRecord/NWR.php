@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\TransactionHeaderRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
@@ -27,10 +26,10 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		parent::__construct('NWR');
 
 		$this->TransactionGroup = $TransactionGroup;
-		
+
 
 		// Create Records and Structures (in order of export)
-		
+
 		// Controlled_Publisher_Info[]
 		$this->_addRecord('SPURecords', new \Cwrphp\Model\GenericDataStructure\Collection());
 
@@ -79,7 +78,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		// XRF_Work ID Cross Reference []
 		$this->_addRecord('XRFRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
 
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -432,7 +431,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 		$this->_data[Model::MODEL_TYPE_RECORD]['NPRRecords'][] = $NPR;
 		return $NPR;
 	}
-	
+
 
 	public function countRECRecords()
 	{
@@ -679,82 +678,107 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 * ==============================================
 	 */
 
-	public function getWorkTitle() {
+	public function getWorkTitle()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['WorkTitle']->getRawValue();
 	}
-	public function getLanguageCode() {
+	public function getLanguageCode()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
-	public function getSubmitterWorkNumber() {
+	public function getSubmitterWorkNumber()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterWorkNumber']->getRawValue();
 	}
-	public function getISWC() {
+	public function getISWC()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['ISWC']->getRawValue();
 	}
-	public function getCopyrightDate() {
+	public function getCopyrightDate()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightDate']->getRawValue();
 	}
-	public function getCopyrightNumber() {
+	public function getCopyrightNumber()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->getRawValue();
 	}
-	public function getMusicalWorkDistribution() {
+	public function getMusicalWorkDistribution()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['MusicalWorkDistribution']->getRawValue();
 	}
-	public function getDuration() {
+	public function getDuration()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['Duration']->getRawValue();
 	}
-	public function getRecordedIndicator() {
+	public function getRecordedIndicator()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordedIndicator']->getRawValue();
 	}
-	public function getTextMusicRelationship() {
+	public function getTextMusicRelationship()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TextMusicRelationship']->getRawValue();
 	}
-	public function getCompositeType() {
+	public function getCompositeType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CompositeType']->getRawValue();
 	}
-	public function getVersionType() {
+	public function getVersionType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['VersionType']->getRawValue();
 	}
-	public function getExcerptType() {
+	public function getExcerptType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['ExcerptType']->getRawValue();
 	}
-	public function getMusicArrangement() {
+	public function getMusicArrangement()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['MusicArrangement']->getRawValue();
 	}
-	public function getLyricAdaptation() {
+	public function getLyricAdaptation()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['LyricAdaptation']->getRawValue();
 	}
-	public function getContactName() {
+	public function getContactName()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['ContactName']->getRawValue();
 	}
-	public function getContactID() {
+	public function getContactID()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['ContactID']->getRawValue();
 	}
-	public function getCWRWorkType() {
+	public function getCWRWorkType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CWRWorkType']->getRawValue();
 	}
-	public function getGrandRightsIndicator() {
+	public function getGrandRightsIndicator()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['GrandRightsIndicator']->getRawValue();
 	}
-	public function getCompositeComponentCount() {
+	public function getCompositeComponentCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CompositeComponentCount']->getRawValue();
 	}
-	public function getPrintedEditionDate() {
+	public function getPrintedEditionDate()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['PrintedEditionDate']->getRawValue();
 	}
-	public function getExceptionalClause() {
+	public function getExceptionalClause()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['ExceptionalClause']->getRawValue();
 	}
-	public function getOpusNumber() {
+	public function getOpusNumber()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['OpusNumber']->getRawValue();
 	}
-	public function getCatalogueNumber() {
+	public function getCatalogueNumber()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['CatalogueNumber']->getRawValue();
 	}
-	public function getPriorityFlag() {
+	public function getPriorityFlag()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['PriorityFlag']->getRawValue();
 	}
-	
+
 
 
 	/**
@@ -766,7 +790,7 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -908,10 +932,10 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 
 		/**
 		 * 27. For performing rights: Within each chain of title, the sum of Collection Shares for any group of SPT records within a territory must equal the total of Ownership shares on the preceding Original Publisher and Acquirer SPU records provided:
-		 * 
+		 *
 		 * 		 • The Shares Changed when sub-published is ‘N’
 		 * 		 • There is no interested party (SPU/POP/SWR/OWR) with a role code of ‘PA’ (income participant)
-		 * 
+		 *
 		 * 		 Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
 		 */
 
@@ -1055,5 +1079,5 @@ class NWR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHe
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

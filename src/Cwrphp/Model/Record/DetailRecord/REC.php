@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Formatter\IsrcFormatter;
-use \Cwrphp\Formatter\EanFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Formatter\IsrcFormatter;
+use Cwrphp\Formatter\EanFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
@@ -28,17 +27,16 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
-	)
-	{
+	) {
 		parent::__construct('REC');
 
 		$this->TransactionGroup = $TransactionGroup;
 		$this->NWR = $NWR;
-		
+
 
 		// Create DataElements
 		$this->addPrefixData();
-		
+
 		$this->_addField('ReleaseDate', [
 			"Name"			=> "Release Date",
 			"Start"			=> 20,
@@ -384,7 +382,7 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -495,5 +493,5 @@ class REC extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

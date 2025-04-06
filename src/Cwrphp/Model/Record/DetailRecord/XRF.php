@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
@@ -26,8 +25,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
-	)
-	{
+	) {
 		parent::__construct('XRF');
 
 		$this->TransactionGroup = $TransactionGroup;
@@ -139,7 +137,7 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -147,15 +145,15 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		// TODO: Validation suppression
 
 		//Field Level Validation
-		
+
 		/**
 		 * 1. Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)
 		 */
-		
+
 		/**
 		 * 2. Identifier Type must be entered and must be equal to W, R, or P. (RR)
 		 */
-		
+
 		/**
 		 * 3. Validity Indicator must be entered and must be equal to Y, N or U. (RR)
 		 */
@@ -171,5 +169,5 @@ class XRF extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\CwrFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\CwrFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
@@ -45,7 +43,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the type of transactions included in this group. Values for this field reside in the Transaction Type table.",
 			"LookupTable"	=> 'TransactionType',
-			"DynamicValue"	=> function() {
+			"DynamicValue"	=> function () {
 				return $this->Group->getTransactionType();
 			},
 		]);
@@ -56,7 +54,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A unique sequential number for this group within this file. Group ID should start at 00001.",
-			"DynamicValue"	=> function() {
+			"DynamicValue"	=> function () {
 				return $this->Group->getGroupID();
 			},
 		]);
@@ -68,7 +66,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For Cwr version 2.1, set to 02.10",
-			"DynamicValue"	=> function() {
+			"DynamicValue"	=> function () {
 				return CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION"));
 			},
 		]);
@@ -100,7 +98,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-	
+
 	public function setTransactionType($value)
 	{
 		$this->_data[Model::MODEL_TYPE_FIELD]['TransactionType']->setValue($value);
@@ -131,16 +129,20 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-	public function getTransactionType() {
+	public function getTransactionType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionType']->getRawValue();
 	}
-	public function getTransactionVersionNumber() {
+	public function getTransactionVersionNumber()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionVersionNumber']->getRawValue();
 	}
-	public function getBatchRequest() {
+	public function getBatchRequest()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['BatchRequest']->getRawValue();
 	}
-	public function getSubmissionType() {
+	public function getSubmissionType()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmissionType']->getRawValue();
 	}
 
@@ -155,7 +157,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -207,7 +209,7 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"ErrorLevel"	=> "GR",
 			"Description"	=> "For use of the Cwr version 2 as described in this document, the Version Number must be '02.20’. (GR)",
 			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals('02.20'), 
+				new Rules\Equals('02.20'),
 			),
 		]);
 
@@ -231,6 +233,6 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 
 }

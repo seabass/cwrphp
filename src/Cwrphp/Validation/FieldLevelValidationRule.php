@@ -2,9 +2,9 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -12,20 +12,17 @@
 namespace Cwrphp\Validation;
 
 use Cwr;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
+use Cwrphp\Data\DataElement;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
 use Respect\Validation\Validator as Validator;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
-
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\ValidationException;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class FieldLevelValidationRule
 {
-
 	private $Record;
 
 	protected $RecordType;
@@ -38,7 +35,7 @@ class FieldLevelValidationRule
 	protected $IsEnabled;
 	protected $EnabledQualifier;
 
-	const DefaultEnabledQualifier = "Enabled by Default";
+	public const DefaultEnabledQualifier = "Enabled by Default";
 
 
 	public function __construct(
@@ -52,16 +49,14 @@ class FieldLevelValidationRule
 		// Defaults
 		$this->RecordType = $Record->__getFieldRawValue('RecordType');
 
-		
+
 		// Parse data
 		$fields = ['RuleNumber', 'FieldName', 'Rules', 'ErrorLevel', 'Description'];
 
-		foreach($data as $key => $value)
-		{
-			if(in_array($key, $fields))
-			{
+		foreach ($data as $key => $value) {
+			if (in_array($key, $fields)) {
 				$func = 'set' . $key;
-				if($value) {
+				if ($value) {
 					call_user_func([$this, $func], $value);
 				}
 			}
@@ -81,7 +76,7 @@ class FieldLevelValidationRule
 	public function getFormattedValue()
 	{
 		// We pull data from the provided model constructor -> Data -> Content -> Field -> Formatted value
-		try{
+		try {
 			return $this->Record->__getFieldFormattedValue($this->FieldName);
 		} catch (Exception $e) {
 
@@ -106,8 +101,7 @@ class FieldLevelValidationRule
 
 		// If the field is required, we ensure it's non-zero
 		$Required_validation_result = true;
-		if($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY)
-		{
+		if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
 			// Required, cannot be blank.
 			// Chain rules together
 			return (new Rules\AllOf(

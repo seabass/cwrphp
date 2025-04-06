@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\ControlRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
@@ -43,8 +41,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of groups included within this file.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->Transmission->countGroups();
 			},
 		]);
@@ -55,8 +52,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of transactions included within this file.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->Transmission->countTransactions();
 			},
 		]);
@@ -67,8 +63,7 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
-			"DynamicValue"	=> function()
-			{
+			"DynamicValue"	=> function () {
 				return $this->Transmission->countRecords();
 			},
 		]);
@@ -89,13 +84,16 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-	public function getGroupCount() {
+	public function getGroupCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['GroupCount']->getRawValue();
 	}
-	public function getTransactionCount() {
+	public function getTransactionCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
 	}
-	public function getRecordCount() {
+	public function getRecordCount()
+	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
 	}
 
@@ -110,14 +108,14 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
 
 		/**
-		  * 1. Group Count must be equal to the number of groups within the entire file. (ER)
-		  */
+		 * 1. Group Count must be equal to the number of groups within the entire file. (ER)
+		 */
 		$this->addFieldLevelValidationRule(1, [
 			"FieldName"		=> "GroupCount",
 			"ErrorLevel"	=> "ER",
@@ -130,8 +128,8 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 
 		/**
-		  * 2. Transaction count must be equal to the number of transactions within the entire file. (ER)
-		  */
+		 * 2. Transaction count must be equal to the number of transactions within the entire file. (ER)
+		 */
 		$this->addFieldLevelValidationRule(2, [
 			"FieldName"		=> "TransactionCount",
 			"ErrorLevel"	=> "ER",
@@ -143,8 +141,8 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 
 
 		/**
-		  * 3. Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)
-		  */
+		 * 3. Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)
+		 */
 		$this->addFieldLevelValidationRule(3, [
 			"FieldName"		=> "RecordCount",
 			"ErrorLevel"	=> "ER",
@@ -155,6 +153,6 @@ class TRL extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 		]);
 
 
-	}	
+	}
 
 }

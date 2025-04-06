@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as SPU or OPU
@@ -27,8 +26,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
-	)
-	{
+	) {
 		parent::__construct('SPU');
 
 		$this->TransactionGroup = $TransactionGroup;
@@ -43,7 +41,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		// Create DataElements
 		$this->addPrefixData();
-		
+
 		$this->_addField('PublisherSequenceNumber', [
 			"Name"			=> "Publisher Sequence #",
 			"Start"			=> 20,
@@ -296,7 +294,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 
 		return $OPT;
 	}
-	
+
 	public function createNPNRecord()
 	{
 		$NPN = $this->TransactionGroup->createDetailRecord('NPN', $this);
@@ -510,7 +508,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['USALicenseIndicator']->getRawValue();
 	}
-	
+
 
 
 	/**
@@ -522,7 +520,7 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -539,5 +537,5 @@ class SPU extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

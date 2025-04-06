@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Record\DetailRecord;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\IswcFormatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\IswcFormatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
@@ -26,16 +25,15 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	public function __construct(
 		\Cwrphp\Model\Structure\TransactionGroup $TransactionGroup,
 		\Cwrphp\Model\Record\TransactionHeaderRecord\NWR $NWR,
-	)
-	{
+	) {
 		parent::__construct('NAT');
 
 		$this->TransactionGroup = $TransactionGroup;
-		$this->NWR = $NWR;		
+		$this->NWR = $NWR;
 
 		// Create DataElements
 		$this->addPrefixData();
-		
+
 		$this->_addField('Title', [
 			"Name"			=> "Title",
 			"Start"			=> 20,
@@ -109,7 +107,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['LanguageCode']->getRawValue();
 	}
-	
+
 
 
 	/**
@@ -121,7 +119,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data['FieldLevelValidationRules'];
 	}
-	
+
 	public function setFieldLevelValidationRules()
 	{
 
@@ -135,7 +133,7 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 2. Title Type must be entered and must match an entry in the Title Type table other than “OT” (Original Title). (FR - default to Alternative Title)
 		 */
-		
+
 		/**
 		 * 3. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
 		 */
@@ -143,11 +141,11 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 4. The Alternate Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set unless the Title Type is equal to “OL” or “AL”. (RR)
 		 */
-		
+
 		/**
 		 * 5. If the Title Type is equal to “OL” or “AL”, the Alternate Title must contain only valid ASCII characters from within the “CWR National Titles” section of the allowed CIS character set. (RR).
 		 */
-		
+
 		/**
 		 * 6. If the Title Type is equal to “OL” or “AL”, Language Code must be entered. (RR)
 		 */
@@ -162,5 +160,5 @@ class NAT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 	 * HELPERS
 	 * ==============================================
 	 */
-	
+
 }

@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 namespace Cwrphp\System;
-use \Cwrphp\Trait\ConfigTrait;
+
+use Cwrphp\Trait\ConfigTrait;
 
 class FileInterface extends \Cwrphp\Root
 {
@@ -31,12 +32,11 @@ class FileInterface extends \Cwrphp\Root
 	{
 		$this->SequenceNumber = $SequenceNumber;
 	}
-	
+
 
 	public function getFileBaseName()
 	{
-		if(!$this->Transmission)
-		{
+		if (!$this->Transmission) {
 			return false;
 		}
 
@@ -64,14 +64,13 @@ class FileInterface extends \Cwrphp\Root
 			$Year_2d,
 			$this->SequenceNumber,
 			$SendingEntityID,
-			$ReceivingEntityID
+			$ReceivingEntityID,
 		);
 	}
 
 	public function getFileExtension()
 	{
-		if(!$this->Transmission)
-		{
+		if (!$this->Transmission) {
 			return false;
 		}
 
@@ -79,7 +78,7 @@ class FileInterface extends \Cwrphp\Root
 
 		return sprintf(
 			"V%02d",
-			str_replace(".", "", (string)$Version)
+			str_replace(".", "", (string) $Version),
 		);
 	}
 

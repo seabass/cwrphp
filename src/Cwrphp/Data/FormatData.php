@@ -2,9 +2,9 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -14,14 +14,14 @@ namespace Cwrphp\Data;
 use Cwr;
 
 class FormatData
-{	
+{
 	/**
 	 * A
 	 * Alpha or Alphanumeric
 	 * Default size: None
 	 * Any string containing valid ASCII text. Note that nulls are not acceptable and all alphabetic characters must be in upper case. If there is no data to be entered in an alpha field, blanks must be entered.
 	 */
-	const FORMAT_TYPE_ALPHANUMERIC = "A";
+	public const FORMAT_TYPE_ALPHANUMERIC = "A";
 
 
 	/**
@@ -29,10 +29,10 @@ class FormatData
 	 * Boolean
 	 * Default size: 1
 	 * Field must be equal to <Y>es or <N>o
-	 * 
+	 *
 	 * Internally cast as bool
 	 */
-	const FORMAT_TYPE_BOOLEAN = "B";
+	public const FORMAT_TYPE_BOOLEAN = "B";
 
 
 	/**
@@ -41,17 +41,17 @@ class FormatData
 	 * Default size: 1
 	 * Field must be equal to <Y>es, <N>o, or <U>nknown. Note that the difference between Boolean and Flag is the allowance of an unknown condition for all fields declared as Flag.
 	 */
-	const FORMAT_TYPE_FLAG = "F";
+	public const FORMAT_TYPE_FLAG = "F";
 
 	/**
 	 * D
 	 * Date
 	 * Default size: 8
 	 * Dates are all formatted as YYYYMMDD. If there is no data to be entered in a date field, zeroes must be entered.
-	 * 
+	 *
 	 * Stored internally as php date
 	 */
-	const FORMAT_TYPE_DATE = "D";
+	public const FORMAT_TYPE_DATE = "D";
 
 
 	/**
@@ -60,7 +60,7 @@ class FormatData
 	 * Default size: None
 	 * Numeric fields are to be right justified and zero filled. If there is an implied decimal point, it will be defined in the record layout. If there is no data to be entered in a numeric field, zeroes must be entered.
 	 */
-	const FORMAT_TYPE_NUMERIC = "N";
+	public const FORMAT_TYPE_NUMERIC = "N";
 
 
 	/**
@@ -69,7 +69,7 @@ class FormatData
 	 * Default size: 6
 	 * Time/Duration fields are all formatted as HHMMSS. Time of day is to be expressed in 24 hour format, otherwise known as military time. If there is no data to be entered in a time or duration field, zeroes must be entered.
 	 */
-	const FORMAT_TYPE_TIME = "T";
+	public const FORMAT_TYPE_TIME = "T";
 
 
 	/**
@@ -78,5 +78,5 @@ class FormatData
 	 * Default size: None
 	 * The valid entries for these fields come from a list in the field description or a table. Note that the values for these tables are to be found in the Lookup Table document.
 	 */
-	const FORMAT_TYPE_LOOKUP = "L";
+	public const FORMAT_TYPE_LOOKUP = "L";
 }

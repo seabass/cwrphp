@@ -2,21 +2,21 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
 namespace Cwrphp\Data;
 
-use \Cwrphp\Trait\RequiredParameterTrait;
-use \Cwrphp\Trait\FormatParameterTrait;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-use \Cwrphp\Formatter\Formatter;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\Trait\RequiredParameterTrait;
+use Cwrphp\Trait\FormatParameterTrait;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Formatter\Formatter;
+use Cwrphp\LookupProcessor;
 
 class DataElement
 {
@@ -39,8 +39,7 @@ class DataElement
 
 	public function __construct(
 		array $data = [],
-	)
-	{
+	) {
 		// Defaults
 		$this->Start = 1;
 		$this->Size = 1;
@@ -53,18 +52,16 @@ class DataElement
 
 		// non-data
 		$this->key = $data['key'];
-		
+
 		// Parse data
 		// LookupTable must come before Value to ensure validation pass
 		// We populate everything except DefaultValue
 		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
-		foreach($data as $key => $value)
-		{
-			if(in_array($key, $fields))
-			{
+		foreach ($data as $key => $value) {
+			if (in_array($key, $fields)) {
 				$func = 'set' . $key;
-				if($value) {
+				if ($value) {
 					call_user_func([$this, $func], $value);
 				}
 			}
@@ -73,7 +70,7 @@ class DataElement
 
 		// DefaultValue is populated and propagated to Value ONLY if this is a required field
 		// TODO test
-		if(
+		if (
 			array_key_exists('DefaultValue', $data)
 			&& array_key_exists('Required', $data)
 			&& $data['DefaultValue']
@@ -83,7 +80,7 @@ class DataElement
 		}
 
 		// Ensure DefaultValue is populated
-		if($this->DefaultValue) {
+		if ($this->DefaultValue) {
 			$this->Value = $this->DefaultValue;
 		}
 	}
@@ -99,12 +96,12 @@ class DataElement
 	{
 		$this->Name = trim((string) $value);
 	}
-	
+
 	public function setStart(int $value)
 	{
 		$this->Start = (int) $value;
 	}
-	
+
 	public function setSize(int $value)
 	{
 		$this->Size = (int) $value;
@@ -122,13 +119,13 @@ class DataElement
 
 	public function setLookupTable(string $value)
 	{
-		if($value) {
+		if ($value) {
 			$this->LookupTable = new LookupProcessor($value);
 		} else {
 			die('bad implementation of LookupTable');
 		}
 	}
-	
+
 	public function setValue($value)
 	{
 
@@ -136,11 +133,11 @@ class DataElement
 			TODO:
 				warnings/errors if field exceeds length
 				formatting based on field type
-		*/
+		 */
 
 		$this->Value = $this->parseValue($value);
 	}
-	
+
 	public function setDynamicValue($DynamicValue)
 	{
 		$this->DynamicValue = $DynamicValue;
@@ -156,65 +153,63 @@ class DataElement
 				break;
 
 			case FormatData::FORMAT_TYPE_BOOLEAN:
-				if($value == "Y" || $value === true || intval($value) == 1) {
+				if ($value == "Y" || $value === true || intval($value) == 1) {
 					$response = true;
 				} else {
 					$response = false;
 				}
 				break;
-			
+
 
 			case FormatData::FORMAT_TYPE_FLAG:
-				if($value == "Y" || $value === true || intval($value) == 1) {
+				if ($value == "Y" || $value === true || intval($value) == 1) {
 					$response = "Y"; // Yes
-				} elseif($value == "U") {
+				} elseif ($value == "U") {
 					$response = "U"; // Unknown
 				} else {
 					$response = "N"; // No
 				}
 				break;
-			
+
 
 			case FormatData::FORMAT_TYPE_DATE:
-				if($value) {
+				if ($value) {
 					try {
 						//date_create_from_format('Y-m-d', $value);
 						// Dates are communicated as Y-m-d
 
 						// If it's already a DateTime, great
-						if(is_a($value, 'DateTime'))
-						{
+						if (is_a($value, 'DateTime')) {
 							$response = $value;
 						} else {
 							$response = date_create($value);
 						}
-					} catch (Exception $e) {}
+					} catch (Exception $e) {
+					}
 				}
 				break;
-			
+
 			case FormatData::FORMAT_TYPE_NUMERIC:
-				if($value) {
+				if ($value) {
 					$response = (int) $value;
 				}
 				break;
 
 			case FormatData::FORMAT_TYPE_TIME:
-				if($value) {
+				if ($value) {
 					$Time_in_sections = (int) $value;
 					$response = $Time_in_sections;
 				}
 				break;
 
 			case FormatData::FORMAT_TYPE_LOOKUP:
-				if($value) {
-					if($this->LookupTable && $this->LookupTable instanceof \Cwrphp\LookupProcessor)
-					{
+				if ($value) {
+					if ($this->LookupTable && $this->LookupTable instanceof \Cwrphp\LookupProcessor) {
 						// standardize first for lookup
 						$valueKey = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
 
 						$foundValue = $this->LookupTable->findValue($valueKey);
-						if($foundValue)
-						{
+						if ($foundValue) {
 							// debug
 							//print_r($foundValue);
 
@@ -226,7 +221,7 @@ class DataElement
 					}
 				}
 				break;
-			
+
 			default:
 				// code...
 				break;
@@ -244,23 +239,26 @@ class DataElement
 	 * ==============================================
 	 */
 
-	public function getName() {
+	public function getName()
+	{
 		return (string) $this->Name;
 	}
-	public function getStart() {
+	public function getStart()
+	{
 		return (int) $this->Start;
 	}
-	public function getSize() {
+	public function getSize()
+	{
 		return (int) $this->Size;
 	}
-	public function getDescription() {
+	public function getDescription()
+	{
 		return (string) $this->Description;
 	}
 
 	public function getRawValue()
 	{
-		if($this->DynamicValue && is_callable($this->DynamicValue))
-		{
+		if ($this->DynamicValue && is_callable($this->DynamicValue)) {
 			$fn = $this->DynamicValue;
 			return $fn();
 		} else {
@@ -288,11 +286,11 @@ class DataElement
 			case FormatData::FORMAT_TYPE_FLAG:
 				$response = (new Formatter($value))->standardFormat_F()->getValue();
 				break;
-			
+
 			case FormatData::FORMAT_TYPE_DATE:
 				$response = (new Formatter($value))->standardFormat_D()->getValue();
 				break;
-			
+
 			case FormatData::FORMAT_TYPE_NUMERIC:
 				$response = (new Formatter($value))->standardFormat_N($this->getSize())->getValue();
 				break;
@@ -306,7 +304,7 @@ class DataElement
 				// Formatting not neccesary; standardized/formatted on set
 				//$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
 				break;
-			
+
 			default:
 				// code...
 				break;

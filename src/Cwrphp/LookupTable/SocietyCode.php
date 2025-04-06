@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cwrphp\LookupTable;
 
-use \Cwrphp\Root;
-use \Cwrphp\LookupTable;
+use Cwrphp\Root;
+use Cwrphp\LookupTable;
 
 class SocietyCode extends BaseLookupTable
 {
@@ -14,9 +14,8 @@ class SocietyCode extends BaseLookupTable
 
 	public function findByCode($code)
 	{
-		foreach($this->getData() as $key => $item)
-		{
-			if($item['code'] == $code) {
+		foreach ($this->getData() as $key => $item) {
+			if ($item['code'] == $code) {
 				return $key;
 			}
 		}

@@ -2,37 +2,33 @@
 
 /**
  * This file is part of the Cwrphp package.
- * 
+ *
  * (c) Sebastian Wolff <seabass88@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
 namespace Cwrphp;
 
-use \Cwrphp\Root;
-
-use \Cwrphp\System\Textadapter;
-use \Cwrphp\Validation\FieldLevelValidationRule;
-
-use \Cwrphp\Data\DataElement as DataElement;
-
+use Cwrphp\Root;
+use Cwrphp\System\Textadapter;
+use Cwrphp\Validation\FieldLevelValidationRule;
+use Cwrphp\Data\DataElement as DataElement;
 
 abstract class Model extends Root
-//abstract class Model implements \JsonSerializable, \ArrayAccess
-//abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
+	//abstract class Model implements \JsonSerializable, \ArrayAccess
+	//abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
 {
-
 	public $_data;
 	protected $ModelType;
 	//protected $_associated_objects;
 
 	protected $Exportables;
 
-	const MODEL_TYPE_STRUCTURE = "STRUCTURE";
-	const MODEL_TYPE_RECORD = "RECORD";
-	const MODEL_TYPE_FIELD = "FIELD";
+	public const MODEL_TYPE_STRUCTURE = "STRUCTURE";
+	public const MODEL_TYPE_RECORD = "RECORD";
+	public const MODEL_TYPE_FIELD = "FIELD";
 
 	public function __construct($ModelType)
 	{
@@ -64,7 +60,7 @@ abstract class Model extends Root
 	public function getFlatFieldArray()
 	{
 		$DataArray = [];
-		foreach($this->_data[self::MODEL_TYPE_FIELD] as $key => $DataElement) {
+		foreach ($this->_data[self::MODEL_TYPE_FIELD] as $key => $DataElement) {
 			$DataArray[$key] = $DataElement->getFormattedValue();
 		}
 		return $DataArray;
@@ -110,7 +106,7 @@ abstract class Model extends Root
 
 	protected function addFieldLevelValidationRule(int $RuleNumber, array $data = [])
 	{
-		if(array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
+		if (array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
 			die('duplicate rule ' . $RuleNumber);
 		}
 
@@ -137,10 +133,8 @@ abstract class Model extends Root
 		$ValidationResult_list = [];
 
 		$ValidationRules_list = $this->getFieldLevelValidationRules();
-		if($ValidationRules_list)
-		{
-			foreach($ValidationRules_list as $rule_name => $ValidationRule)
-			{
+		if ($ValidationRules_list) {
+			foreach ($ValidationRules_list as $rule_name => $ValidationRule) {
 				$ValidationResult_list[] = $ValidationRule->get_validation_result();
 				/*
 				try {
@@ -158,7 +152,7 @@ abstract class Model extends Root
 	 * ==============================================
 	 * VALUE ACCESSORS
 	 * ==============================================
-	 */ 
+	 */
 
 
 	//public function output(\Cwrphp\Output\OutputAdapter) {}
@@ -166,7 +160,7 @@ abstract class Model extends Root
 	// cli
 	public function getFormattedText()
 	{
-		$Textadapter = new Textadapter;
+		$Textadapter = new Textadapter();
 		$Textadapter->setModel($this);
 		return $Textadapter->getFormattedText();
 
@@ -176,7 +170,7 @@ abstract class Model extends Root
 	public function getFormattedTextColored()
 	{
 
-		$Textadapter = new Textadapter;
+		$Textadapter = new Textadapter();
 		$Textadapter->setModel($this);
 		return $Textadapter->getFormattedTextColored();
 	}

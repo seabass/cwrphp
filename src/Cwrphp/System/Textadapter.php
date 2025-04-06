@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Cwrphp\System;
 
-use \Cwrphp\Model;
-use \Cwrphp\Trait\ConfigTrait;
-use \Cwrphp\Formatter\TextFormatter;
-use \Cwrphp\Formatter\Formatter;
-use \Cwrphp\Data\FormatData;
-use \Cwrphp\Data\RequiredData;
-
+use Cwrphp\Model;
+use Cwrphp\Trait\ConfigTrait;
+use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Formatter\Formatter;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
 use Codedungeon\PHPCliColors\Color;
-use \Cwrphp\Output\DataElementColorFormatter;
+use Cwrphp\Output\DataElementColorFormatter;
 
 class RecordLine
 {
@@ -39,7 +38,7 @@ class RecordLine
 		);
 		*/
 
-		$text_position = ($DataElement->getStart())-1;
+		$text_position = ($DataElement->getStart()) - 1;
 		$this->_data[$text_position] = $DataElement;
 	}
 
@@ -51,8 +50,7 @@ class RecordLine
 
 	public function setPrefixCallbackFn(string $PrefixCallbackFn = null)
 	{
-		if(method_exists($this, $PrefixCallbackFn))
-		{
+		if (method_exists($this, $PrefixCallbackFn)) {
 			$this->PrefixCallbackFn = $PrefixCallbackFn;
 		} else {
 			die("Bad PrefixCallbackFn called on RecordLine, method [{$PrefixCallbackFn}]");
@@ -61,8 +59,7 @@ class RecordLine
 
 	public function setSuffixCallbackFn(string $SuffixCallbackFn = null)
 	{
-		if(method_exists($this, $SuffixCallbackFn))
-		{
+		if (method_exists($this, $SuffixCallbackFn)) {
 			$this->SuffixCallbackFn = $SuffixCallbackFn;
 		} else {
 			die("Bad SuffixCallbackFn called on RecordLine, method [{$SuffixCallbackFn}]");
@@ -71,12 +68,16 @@ class RecordLine
 
 	public function getPrefixText(\Cwrphp\Data\DataElement $DataElement)
 	{
-		if(!$this->PrefixCallbackFn) return null;
+		if (!$this->PrefixCallbackFn) {
+			return null;
+		}
 		return call_user_func([$this, $this->PrefixCallbackFn], $DataElement);
 	}
 	public function getSuffixText(\Cwrphp\Data\DataElement $DataElement)
 	{
-		if(!$this->SuffixCallbackFn) return null;
+		if (!$this->SuffixCallbackFn) {
+			return null;
+		}
 		return call_user_func([$this, $this->SuffixCallbackFn], $DataElement);
 	}
 
@@ -93,8 +94,7 @@ class RecordLine
 		$text_position_offset = 0;
 
 
-		foreach($this->_data as $text_position => $DataElement)
-		{
+		foreach ($this->_data as $text_position => $DataElement) {
 			$Value = $DataElement->getFormattedValue();
 
 			// Use prefix/suffix functions to call on each data element
@@ -113,10 +113,10 @@ class RecordLine
 				+ $prefixText_length
 				+ $DataElement->getSize()
 				+ $suffixText_length
-				;
+			;
 
 			// substr_replace fails if start position is larger than string. Backfill whitespace to prevent
-			if($new_length > strlen($Text)) {
+			if ($new_length > strlen($Text)) {
 				$delta = $new_length - strlen($Text);
 				$Text .= Textformatter::whitespacefill($delta);
 			}
@@ -129,7 +129,7 @@ class RecordLine
 
 				// Replacement string: prefix, formatted value, suffix
 				(
-					$prefixText 
+					$prefixText
 					. $Value
 					. $suffixText
 				),
@@ -147,7 +147,7 @@ class RecordLine
 			//$ANSI_escape_count = preg_match('#\\x1b[[][^A-Za-z]*[A-Za-z]#', $Text);
 			$text_position_offset += $prefixText_length + $suffixText_length;
 
-			
+
 		}
 
 		return $Text;
@@ -156,7 +156,7 @@ class RecordLine
 
 	private function getColorStart(\Cwrphp\Data\DataElement $DataElement = null)
 	{
-		$DataElementColorFormatter = new \Cwrphp\Output\DataElementColorFormatter;
+		$DataElementColorFormatter = new \Cwrphp\Output\DataElementColorFormatter();
 		return $DataElementColorFormatter->formatDataElement($DataElement);
 
 	}
@@ -182,7 +182,7 @@ class Textadapter extends \Cwrphp\Root
 		$this->config = static::$_config_defaults;
 	}
 
-	function getLines()
+	public function getLines()
 	{
 		return $this->Lines;
 	}
@@ -190,14 +190,13 @@ class Textadapter extends \Cwrphp\Root
 
 	/**
 	 * Collect _data from a Model and populates the Textadapter's Lines
-	 * Each Model should have Exportables. We loop through those. 
-	 * 
+	 * Each Model should have Exportables. We loop through those.
+	 *
 	 * TODO: cyclical redundancy check
 	 */
 	public function setModel($Model)
 	{
-		if($Model)
-		{
+		if ($Model) {
 			$this->processModelExportables($Model);
 		}
 	}
@@ -207,52 +206,42 @@ class Textadapter extends \Cwrphp\Root
 	// @param Model is explicitely provided
 	private function processModelExportables($Model)
 	{
-		if(!$Model) {
+		if (!$Model) {
 			return false;
 		}
 
 		$Record_class = get_class($Model);
 
 
-		if(!method_exists($Model, 'getExportables'))
-		{
+		if (!method_exists($Model, 'getExportables')) {
 			die('Model does not have getExportables fn');
 		}
 
 		$Exportables = $Model->getExportables();
 
-		if($Exportables)
-		{
+		if ($Exportables) {
 			/**
 			 * Loop through Exportables
 			 * If the Model is a Record type, process field data first (order does not matter)
 			 * THEN process Structure/Records data
-			  
-			
-				$this->Exportables = [
-					'Traversable' => [
-						[datatype, data]
-					],
-					Model::MODEL_TYPE_FIELD => ['a', 'b'],
+
+
 				];
 			 */
 
 
 			// Collect data from the CURRENT record
-			if(Model::MODEL_TYPE_RECORD == $Model->getModelType())
-			{
+			if (Model::MODEL_TYPE_RECORD == $Model->getModelType()) {
 				// Only models have Fields
 				$this->buildLinesFromRecordFields($Model);
 			}
 
 			// Then loop through Traversable Structure/Records
 			// These are automatically created in the base Model
-			foreach($Exportables['Traversable'] as $Exportable_item)
-			{
+			foreach ($Exportables['Traversable'] as $Exportable_item) {
 				// ModelType must be [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD]
 				$ModelType = $Exportable_item[0];
-				if(!in_array($ModelType, [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD]))
-				{
+				if (!in_array($ModelType, [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD])) {
 					die('bad ModelType');
 				}
 
@@ -261,26 +250,21 @@ class Textadapter extends \Cwrphp\Root
 
 				$Data_key = $Model->_data[$ModelType][$ModelName];
 
-				if(is_null($Data_key))
-				{
+				if (is_null($Data_key)) {
 					return;
 				}
 
 
 				// If it's a Collection, we parse through each item.
-				if($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection)
-				{
+				if ($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection) {
 
-					foreach($Data_key as $k => $subModel)
-					{
-						if(!$subModel)
-						{
+					foreach ($Data_key as $k => $subModel) {
+						if (!$subModel) {
 							//continue;
 						}
 						$this->processModelExportables($subModel);
 					}
-				} else
-				{
+				} else {
 					$this->processModelExportables($Data_key);
 
 				}
@@ -294,9 +278,9 @@ class Textadapter extends \Cwrphp\Root
 
 	/**
 	 * Collect _data from a Model
-	 * It should have Exportables. We loop through those. 
+	 * It should have Exportables. We loop through those.
 	 * For any new instances of a Model or Collection, we cycle through
-	 * 
+	 *
 	 * TODO: cyclical redundancy check
 	 */
 	//public function buildLinesFromRecordFields(\Cwrphp\Model\Record $Record)
@@ -314,33 +298,30 @@ class Textadapter extends \Cwrphp\Root
 		var_dump($Record_type);
 		*/
 
-		if(!$Record->_data) {
+		if (!$Record->_data) {
 			throw new Exception("Data missing for data collection in model " . $Record_class);
 		}
 
 		// RecordLine is a temp object
 		$current_RecordLine = new RecordLine();
 
-		if(isset($Record->_data[Model::MODEL_TYPE_FIELD]) && $Record->_data[Model::MODEL_TYPE_FIELD])
-		{
-			foreach($Record->_data[Model::MODEL_TYPE_FIELD] as $Key => $DataElement)
-			{
+		if (isset($Record->_data[Model::MODEL_TYPE_FIELD]) && $Record->_data[Model::MODEL_TYPE_FIELD]) {
+			foreach ($Record->_data[Model::MODEL_TYPE_FIELD] as $Key => $DataElement) {
 				$FormattedValue = $DataElement->getFormattedValue();
 
-				if($FormattedValue)
-				{
+				if ($FormattedValue) {
 
 					/*
-					echo '  Inserting ' 
-						. $DataElement->getName() . ' ' 
-						. '(' . $DataElement->getSize() . ') ' 
+					echo '  Inserting '
+						. $DataElement->getName() . ' '
+						. '(' . $DataElement->getSize() . ') '
 						. ' at position ' . ($DataPosition)
-						. ' with value "' . $DataElement->getFormattedValue() . '" ' 
+						. ' with value "' . $DataElement->getFormattedValue() . '" '
 
 						. PHP_EOL;
 					*/
-					
-					if($Key != 'RecordPrefix') {
+
+					if ($Key != 'RecordPrefix') {
 						$current_RecordLine->setDataElement($DataElement);
 					}
 				}
@@ -348,7 +329,7 @@ class Textadapter extends \Cwrphp\Root
 		}
 
 
-		
+
 		$this->Lines[] = $current_RecordLine;
 	}
 
@@ -357,12 +338,11 @@ class Textadapter extends \Cwrphp\Root
 	public function getFormattedText()
 	{
 		$Text = "";
-		foreach($this->getLines() as $RecordLine)
-		{
+		foreach ($this->getLines() as $RecordLine) {
 			$Text .= ""
-				. $RecordLine->getDataText() 
+				. $RecordLine->getDataText()
 				. PHP_EOL
-				;
+			;
 		}
 		return $Text;
 	}
@@ -372,15 +352,14 @@ class Textadapter extends \Cwrphp\Root
 
 
 		$Text = "";
-		foreach($this->getLines() as $RecordLine)
-		{
+		foreach ($this->getLines() as $RecordLine) {
 			$RecordLine->setPrefixCallbackFn('getColorStart');
 			$RecordLine->setSuffixCallbackFn('getColorEnd');
 
 			$Text .= ""
-				. $RecordLine->getDataText() 
+				. $RecordLine->getDataText()
 				. PHP_EOL
-				;
+			;
 		}
 
 		return $Text;

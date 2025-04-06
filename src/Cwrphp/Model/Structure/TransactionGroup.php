@@ -1,14 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Cwrphp\Model\Structure;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\Record;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Model\Record;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 final class TransactionGroup extends BaseStructure
@@ -33,7 +34,7 @@ final class TransactionGroup extends BaseStructure
 		// Create Records and Structures (in order of export)
 		$this->_addRecord('Transaction', new $fqcn($this));
 		$this->_addRecord('DetailRecords', new \Cwrphp\Model\GenericDataStructure\Collection());
-		
+
 		return $this;
 	}
 
@@ -51,7 +52,8 @@ final class TransactionGroup extends BaseStructure
 
 	}
 
-	protected function iterateRecordSequenceNumber() {
+	protected function iterateRecordSequenceNumber()
+	{
 		return $this->RecordSequenceNumber++;
 	}
 
@@ -59,12 +61,11 @@ final class TransactionGroup extends BaseStructure
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['Transaction'];
 	}
-	
+
 
 	public function setTransactionSequenceNumber(int $value)
 	{
-		if($value)
-		{
+		if ($value) {
 			$this->TransactionSequenceNumber = $value;
 			//$this->_data[Model::MODEL_TYPE_RECORD]['TransactionSequenceNumber']->setValue((int) $value);
 		}
@@ -72,7 +73,8 @@ final class TransactionGroup extends BaseStructure
 	}
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
-	public function countRecords() {
+	public function countRecords()
+	{
 		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords']);
 		/*
 		$total_Records = 0;

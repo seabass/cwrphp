@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Entity;
 
-use \Cwrphp\Model;
-use \Cwrphp\Data\DataElement;
-use \Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Model;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Trait\PrefixHeader;
 use Respect\Validation\Rules;
-use \Cwrphp\LookupProcessor;
+use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
-
 
 class BaseEntity
 {
@@ -36,27 +35,33 @@ class BaseEntity
 	 * GETTERS
 	 * ==============================================
 	 */
-	public function getEntityType() {
+	public function getEntityType()
+	{
 		return $this->EntityType;
 	}
 
-	public function getEntityName() {
+	public function getEntityName()
+	{
 		return $this->EntityName;
 	}
 
-	public function getEntityID() {
+	public function getEntityID()
+	{
 		return $this->EntityID;
 	}
 
-	public function getEntitySocietyCode() {
+	public function getEntitySocietyCode()
+	{
 		return $this->EntitySocietyCode;
 	}
 
-	public function getContactName() {
+	public function getContactName()
+	{
 		return $this->ContactName;
 	}
 
-	public function getContactID() {
+	public function getContactID()
+	{
 		return $this->ContactID;
 	}
 
@@ -73,11 +78,9 @@ class BaseEntity
 		$EntityType = strtoupper((string) $EntityType);
 
 		$foundValue = $LookupProcessor->findValue($EntityType);
-		if($foundValue)
-		{
+		if ($foundValue) {
 			$this->EntityType = strtoupper((string) $EntityType);
-		} else
-		{
+		} else {
 			// throw stuff around
 		}
 	}

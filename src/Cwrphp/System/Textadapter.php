@@ -168,7 +168,7 @@ class Textadapter extends \Cwrphp\Root
 {
 	use ConfigTrait;
 
-	protected static $_config_defaults = [];
+	//protected static $_config_defaults = [];
 
 	private $Lines = [];
 	private $DataElements = [];
@@ -177,7 +177,6 @@ class Textadapter extends \Cwrphp\Root
 	{
 		parent::__construct();
 
-		$this->config = static::$_config_defaults;
 	}
 
 	public function getLines()
@@ -253,7 +252,8 @@ class Textadapter extends \Cwrphp\Root
 
 
 				// If it's a Collection, we parse through each item.
-				if ($Data_key instanceof \Cwrphp\Model\GenericDataStructure\Collection) {
+				$Collection_class = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\GenericDataStructure\\Collection';
+				if ($Data_key instanceof $Collection_class) {
 
 					foreach ($Data_key as $subModel) {
 						if (!$subModel) {

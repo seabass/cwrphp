@@ -25,7 +25,7 @@ class Root
 	public const DATE_FORMAT = "Ymd"; //YYYYMMDD.
 	public const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
 
-	private const SUPPORTED_CWR_VERSIONS = [2.1, 2.2];
+	private const SUPPORTED_CWR_VERSIONS = [2.2];
 
 	//private static $instance;
 	private static $_config_defaults = [

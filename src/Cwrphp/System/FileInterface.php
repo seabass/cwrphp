@@ -12,7 +12,7 @@ class FileInterface extends \Cwrphp\Root
 {
 	use ConfigTrait;
 
-	private \Cwrphp\Model\Structure\Transmission $Transmission;
+	private $Transmission;
 
 
 	/**
@@ -58,7 +58,7 @@ class FileInterface extends \Cwrphp\Root
 	 * Transmission handling
 	 * ==============================================
 	 */
-	public function loadTransmission(\Cwrphp\Model\Structure\Transmission $Transmission)
+	public function loadTransmission($Transmission)
 	{
 		$this->Transmission = $Transmission;
 

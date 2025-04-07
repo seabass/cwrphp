@@ -83,6 +83,14 @@ abstract class Model extends Root
 	{
 		$this->_data[self::MODEL_TYPE_STRUCTURE][$StructureModelName] = $data;
 		$this->Exportables['Traversable'][] = [self::MODEL_TYPE_STRUCTURE, $StructureModelName];
+		/*
+		$insertable = [self::MODEL_TYPE_STRUCTURE, $StructureModelName];
+		if($position) {
+			$this->Exportables['Traversable'][] = $insertable;
+		} else {
+			$this->Exportables['Traversable'] = array_splice( $this->Exportables['Traversable'], $position, 0, $insertable );
+		}
+		*/
 	}
 	protected function _addRecord(string $RecordModelName, mixed $data)
 	{
@@ -94,6 +102,43 @@ abstract class Model extends Root
 		$data['key'] = $DataElement_key;
 		$this->_data[self::MODEL_TYPE_FIELD][$DataElement_key] = new DataElement($data);
 		$this->Exportables['Field'][] = $DataElement_key;
+	}
+
+	
+	public function parseData(string $RecordLineText)
+	{
+		if(!$RecordLineText)
+		{
+			return false;
+		}
+
+		try
+		{
+			foreach ($this->_data[self::MODEL_TYPE_FIELD] as $key => $DataElement)
+			{
+				$Value = substr(
+					$RecordLineText,
+					$DataElement->getStart()-1, // DataElement starts counting at 1, not 0
+					$DataElement->getSize()
+				);
+				$DataElement->setValue($Value);
+				$DataElement->disableDynamicValue(); // disable dynamic overrides
+				
+				//print_r($key);
+				//print_r($DataElement);
+				/*
+				echo 'Parsing field ' . $key . ':' . PHP_EOL;
+				echo '  Start:' . $DataElement->getStart() . PHP_EOL;
+				echo '  Size:' . $DataElement->getSize() . PHP_EOL;
+				echo '  Value:' . $Value . PHP_EOL;
+				echo PHP_EOL;
+				*/
+			}
+			return true;
+		} catch (Exception $e) {
+			return false;
+		}
+
 	}
 
 

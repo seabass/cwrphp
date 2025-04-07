@@ -13,7 +13,7 @@ use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
+final class GRT extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 

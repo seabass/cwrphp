@@ -17,7 +17,7 @@ use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as SWT or OWT
-class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+final class SWT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;

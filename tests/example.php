@@ -518,7 +518,6 @@ echo ''
 	//. $Transmission->getFormattedText();
 	. $Transmission->getFormattedTextColored()
 ;
-exit;
 
 
 
@@ -540,11 +539,14 @@ $FileInterface = new FileInterface();
 $FileInterface->loadTransmission($Transmission);
 $FileInterface->setSequenceNumber(1);
 
+// Update
+//$FileInterface->setFileBaseNameFromTransmission();
 
-// File Handling
+$cwr_filename = $FileInterface->setFilenameFromTransmission();
+
+// File content
 $FormattedText = $Transmission->getFormattedText();
 
-$cwr_filename = $FileInterface->getFileName();
 
 
 // Write regular file
@@ -564,7 +566,7 @@ try {
 // Write ZIP file
 $ZipArchiveAdapter = new League\Flysystem\ZipArchive\ZipArchiveAdapter(
 	new FilesystemZipArchiveProvider(
-		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFileBaseName() . '.zip',
+		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFilenameBase() . '.zip',
 	),
 );
 $ZipArchiveAdapterFilesystem = new Filesystem($ZipArchiveAdapter);

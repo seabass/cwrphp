@@ -28,6 +28,7 @@ class DataElement
 	private $Value;
 	private $DefaultValue;
 	private $DynamicValue;
+	private bool $DynamicValue_is_enabled = true;
 
 
 	private $Name;
@@ -141,6 +142,15 @@ class DataElement
 	public function setDynamicValue($DynamicValue)
 	{
 		$this->DynamicValue = $DynamicValue;
+	}
+
+	public function enableDynamicValue()
+	{
+		$this->DynamicValue_is_enabled = true;
+	}
+	public function disableDynamicValue()
+	{
+		$this->DynamicValue_is_enabled = false;
 	}
 
 	private function parseValue($value)
@@ -258,7 +268,7 @@ class DataElement
 
 	public function getRawValue()
 	{
-		if ($this->DynamicValue && is_callable($this->DynamicValue)) {
+		if ($this->DynamicValue && is_callable($this->DynamicValue) && $this->DynamicValue_is_enabled == true) {
 			$fn = $this->DynamicValue;
 			return $fn();
 		} else {

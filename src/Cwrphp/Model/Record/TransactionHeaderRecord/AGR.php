@@ -16,7 +16,7 @@ use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
+final class AGR extends \Cwrphp\Model\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;

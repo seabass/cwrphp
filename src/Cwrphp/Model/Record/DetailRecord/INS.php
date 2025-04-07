@@ -16,7 +16,7 @@ use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+final class INS extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;

@@ -71,6 +71,10 @@ final class TransactionGroup extends BaseStructure
 		}
 		return $this;
 	}
+	public function getTransactionSequenceNumber()
+	{
+		return $this->TransactionSequenceNumber;
+	}
 
 	// Deep count: we return the total number of Records in all TransactionRecords in all Records
 	public function countRecords()

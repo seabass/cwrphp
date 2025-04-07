@@ -14,7 +14,7 @@ use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
+final class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
 
@@ -123,6 +123,10 @@ class GRH extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 	 * GETTERS
 	 * ==============================================
 	 */
+	public function getGroup()
+	{
+		return $this->Group;
+	}
 	public function getTransactionType()
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionType']->getRawValue();

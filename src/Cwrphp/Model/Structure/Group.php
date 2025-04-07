@@ -71,6 +71,33 @@ class Group extends BaseStructure
 		return sizeof($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']);
 	}
 
+	/*
+	public function getTransactionBySequenceNumber(int $TransactionSequenceNumber)
+	{
+		if(!$this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']) {
+			return false;
+		}
+		foreach($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'] as $TransactionGroup)
+		{
+			echo $TransactionGroup->getTransactionSequenceNumber() . ' ||| ' . $TransactionSequenceNumber;
+			if($TransactionGroup->getTransactionSequenceNumber() === $TransactionSequenceNumber) {
+				return $TransactionGroup;
+			}
+		}
+		return false;
+	}
+	*/
+
+	
+	public function getLatestTransactionGroup()
+	{
+		if(!$this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']) {
+			return false;
+		}
+		return $this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'][$this->countTransactions()-1];
+	}
+	
+
 
 	// Deep count: we return the total number of Records in all TransactionGroupsf
 	public function countRecords()

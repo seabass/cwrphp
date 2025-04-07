@@ -17,7 +17,7 @@ use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 // TODO: abstract as SPT or OPT
-class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
+final class SPT extends \Cwrphp\Model\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;

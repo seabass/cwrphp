@@ -17,7 +17,7 @@ use Respect\Validation\Exceptions\NestedValidationException;
 use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\Formatter;
 
-class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
+final class HDR extends \Cwrphp\Model\Record\ControlRecord\BaseControlRecord
 {
 	private $Transmission;
 

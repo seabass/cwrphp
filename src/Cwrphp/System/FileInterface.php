@@ -187,6 +187,7 @@ class FileInterface extends \Cwrphp\Root
 		$this->FilenameExtension = $FilenameChunks[1];
 
 		$this->Version = (float) (intval(str_replace('V', '', $this->FilenameExtension))/10);
+		$response = $this->Transmission->setConfig('CWR_VERSION', $this->Version);
 
 
 		return $this->getFilename();

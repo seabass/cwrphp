@@ -26,7 +26,8 @@ class TransmissionApp extends Root
 	{
 		parent::__construct();
 
-		$this->Transmission = new Transmission($this);
+		$fqcn = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\Structure\\Transmission';
+		$this->Transmission = new $fqcn($this);
 	}
 
 }

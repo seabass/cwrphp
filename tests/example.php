@@ -28,20 +28,18 @@ use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
  * All of this goes into the second layer
  */
 use Cwrphp\TransmissionApp;
-use Cwrphp\Model\TransmissionGroup;
-use Cwrphp\Model\Record;
 use Cwrphp\Trait\RecordTypeTrait;
 use Cwrphp\LookupProcessor;
 use Cwrphp\System\FileInterface;
 
 $app = new TransmissionApp();
+$app->init();
 
 $a = $app->setConfig([
 	'defaultContactName' => "SEBASTIAN WOLFF",
 	'defaultContactID' => 1,
+	'CWR_VERSION' => 2.1,
 ]);
-
-
 /*
 $Contact = new Cwrphp\Contact;
 $app->setDefaultContact($Contact); ?
@@ -54,13 +52,16 @@ $Transmission = $app->Transmission;
 
 $Sender = (new LookupProcessor('SenderID'))->findValue("817344242");
 
+echo $app->getConfig('CWR_VERSION');
+exit;
+echo $app->getConfig('CWR_VERSION');
 $Transmission
 	->setSenderType('PB')
 	->setSenderName($Sender['SenderName'])
 	->setSenderID($Sender['SenderID'])
 	->setSenderSocietyCode($Sender['Code'])
 ;
-
+echo $Transmission->getConfig('defaultContactName');exit;
 
 /**
  * Create an Agreement

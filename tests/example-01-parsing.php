@@ -71,7 +71,6 @@ $FileInterface = new FileInterface();
 $FileInterface->loadTransmission($Transmission);
 $FileInterface->parseFilename($testFileName);
 
-
 //$RecordLines = [];
 $ParsedRecordLines = [];
 $i = 0;

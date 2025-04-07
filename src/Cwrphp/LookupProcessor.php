@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Cwrphp;
 
-//use \Cwrphp\Root;
-use Cwrphp\LookupTable;
+use Cwrphp\Root;
+//use Cwrphp\LookupTable;
 
-class LookupProcessor
+class LookupProcessor extends Root
 {
 	private $LookupTable;
 
 	public function __construct($table)
 	{
-		//parent::__construct();
+		parent::__construct();
 
 		try {
-			$fqcn = '\Cwrphp\LookupTable\\' . $table;
+			$fqcn = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\LookupTable\\' . $table;
 			$this->LookupTable = new $fqcn($this);
 		} catch (Exception $e) {
 			throw new Exception("Bad Lookup table for table [{$table}]");

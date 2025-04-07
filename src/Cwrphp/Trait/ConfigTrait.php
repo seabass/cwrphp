@@ -18,25 +18,35 @@ trait ConfigTrait
 	// Goes into the model
 	//protected static $_config_defaults = [];
 
-
-	protected $config;
-
+	protected static $config = [];
 
 	public function setConfig($config)
 	{
-		$this->config = array_replace_recursive(
-			self::$_config_defaults,
+		//self::$config = array_replace_recursive(
+		self::$config = array_replace(
+			self::$config,
 			$config,
 		);
-		return $this->config;
+		return self::$config;
+	}
+
+	public function initConfig()
+	{
+		if(!self::$config) {
+			self::$config = array_replace_recursive(
+				self::$config,
+				self::$_config_defaults,
+			);
+			return self::$config;
+		}
 	}
 
 	public function getConfig($key)
 	{
-		if (!isset($this->config[$key])) {
-			throw new Exception("Invalid configuration key [{$key}]");
+		if (!isset($this::$config[$key])) {
+			die("Invalid configuration key [{$key}]");
 		}
 
-		return $this->config[$key];
+		return $this::$config[$key];
 	}
 }

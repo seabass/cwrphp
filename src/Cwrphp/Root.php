@@ -25,7 +25,10 @@ class Root
 	public const DATE_FORMAT = "Ymd"; //YYYYMMDD.
 	public const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
 
-	protected static $_config_defaults = [
+	private const SUPPORTED_CWR_VERSIONS = [2.1, 2.2];
+
+	//private static $instance;
+	private static $_config_defaults = [
 		'CWR_VERSION' => 2.2,
 		'EDI_VERSION' => "01.10",
 
@@ -36,26 +39,34 @@ class Root
 		'defaultContactID' => "",
 	];
 
-	private static $instance;
-
 	public function __construct()
 	{
-		self::$instance = & $this;
-
-		$this->config = static::$_config_defaults;
-
-		//$now = Instant::now();
-		$phpdate = date_create();
-
-
-		$this->setConfig(['TransmissionDate' => $phpdate]);
-		$this->setConfig(['CreationDate' => $phpdate]);
-
+		//self::$instance = & $this;
+		$this->initConfig();
 	}
 
+	public function init()
+	{
+		$phpdate = date_create();
+
+		self::setConfig([
+			'CreationDate' => $phpdate,
+			'TransmissionDate' => $phpdate,
+		]);
+	}
+
+
+	// Version Adapter
+	public function getCwrVersionNamespace()
+	{
+		$CWR_VERSION = $this->getConfig('CWR_VERSION');
+		return 'CWR' . str_replace('.', '', $CWR_VERSION);
+	}
+
+/*
 	public static function &get_instance()
 	{
 		return self::$instance;
-	}
+	}*/
 
 }

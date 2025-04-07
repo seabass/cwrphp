@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\CWR22\Record\ControlRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Data\DataElement;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\Trait\PrefixHeader;
+use Respect\Validation\Rules;
+use Cwrphp\LookupProcessor;
+use Respect\Validation\Exceptions\NestedValidationException;
+
+final class TRL extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlRecord
+{
+	private $Transmission;
+
+	public function __construct(\Cwrphp\Model\CWR22\Structure\Transmission $Transmission)
+	{
+		parent::__construct('TRL');
+
+		$this->Transmission = $Transmission;
+
+		// Create DataElements
+		$this->_addField('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "TRL = Transmission Trailer",
+			"Value"			=> "TRL",
+			"LookupTable"	=> "RecordType",
+		]);
+		$this->_addField('GroupCount', [
+			"Name"			=> "Group Count",
+			"Start"			=> 4,
+			"Size"			=> 5,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The number of groups included within this file.",
+			"DynamicValue"	=> fn() => $this->Transmission->countGroups(),
+		]);
+		$this->_addField('TransactionCount', [
+			"Name"			=> "Transaction Count",
+			"Start"			=> 9,
+			"Size"			=> 8,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The number of transactions included within this file.",
+			"DynamicValue"	=> fn() => $this->Transmission->countTransactions(),
+		]);
+		$this->_addField('RecordCount', [
+			"Name"			=> "Record Count",
+			"Start"			=> 17,
+			"Size"			=> 8,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
+			"DynamicValue"	=> fn() => $this->Transmission->countRecords(),
+		]);
+
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+	public function getGroupCount()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['GroupCount']->getRawValue();
+	}
+	public function getTransactionCount()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
+	}
+	public function getRecordCount()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+
+	public function getFieldLevelValidationRules()
+	{
+		return $this->_data['FieldLevelValidationRules'];
+	}
+
+	public function setFieldLevelValidationRules()
+	{
+
+
+		/**
+		 * 1. Group Count must be equal to the number of groups within the entire file. (ER)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "GroupCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Group Count must be equal to the number of groups within the entire file. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countGroups()),
+			),
+		]);
+
+
+
+		/**
+		 * 2. Transaction count must be equal to the number of transactions within the entire file. (ER)
+		 */
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "TransactionCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Transaction count must be equal to the number of transactions within the entire file. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countTransactions()),
+			),
+		]);
+
+
+		/**
+		 * 3. Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)
+		 */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "RecordCount",
+			"ErrorLevel"	=> "ER",
+			"Description"	=> "Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->Transmission->countRecords()),
+			),
+		]);
+
+
+	}
+
+}

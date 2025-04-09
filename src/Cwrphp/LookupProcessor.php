@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp;
 
 use Cwrphp\Root;
+
 //use Cwrphp\LookupTable;
 
 class LookupProcessor extends Root

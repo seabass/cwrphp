@@ -21,7 +21,7 @@ class HeaderType extends BaseLookupTable
 
 			'AGR' => \Cwrphp\Model\CWR22\Record\BaseRecord::HEADER_TYPE_TRANSACTION_HEADER_RECORD,
 			'NWR' => \Cwrphp\Model\CWR22\Record\BaseRecord::HEADER_TYPE_TRANSACTION_HEADER_RECORD,
-			
+
 			'REV' => \Cwrphp\Model\CWR22\Record\BaseRecord::HEADER_TYPE_DETAIL_RECORD,
 			'ISW' => \Cwrphp\Model\CWR22\Record\BaseRecord::HEADER_TYPE_DETAIL_RECORD,
 			'EXC' => \Cwrphp\Model\CWR22\Record\BaseRecord::HEADER_TYPE_DETAIL_RECORD,

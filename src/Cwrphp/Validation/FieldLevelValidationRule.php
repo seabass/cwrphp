@@ -98,7 +98,7 @@ class FieldLevelValidationRule
 
 		// We trim whitespace
 		$FormattedValue = trim($FormattedValue);
-		
+
 
 		// We run validation for provided Rules
 		$this->Rules->validate($FormattedValue);

@@ -216,7 +216,7 @@ class Textadapter extends \Cwrphp\Root
 		$Exportables = $Model->getExportables();
 
 
-		if($depth===0) {
+		if ($depth === 0) {
 			$this->debug_printer('Transmission' . PHP_EOL);
 			$depth++;
 		}
@@ -242,8 +242,7 @@ class Textadapter extends \Cwrphp\Root
 
 			// Then loop through Traversable Structure/Records
 			// These are automatically created in the base Model
-			foreach ($Exportables['Traversable'] as $Exportable_item)
-			{
+			foreach ($Exportables['Traversable'] as $Exportable_item) {
 				// ModelType must be [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD]
 				$ModelType = $Exportable_item[0];
 				if (!in_array($ModelType, [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD])) {
@@ -257,49 +256,49 @@ class Textadapter extends \Cwrphp\Root
 
 
 
-				$this->debug_printer(str_repeat('  ', $depth)
+				$this->debug_printer(
+					str_repeat('  ', $depth)
 					. $ModelType
 					. ' | '
 					. $ModelName
 					. ' | '
 					. $Model->getGuid()
-					. PHP_EOL
+					. PHP_EOL,
 				);
 
 
 				// Empty array
 				if (is_null($Data_key)) {
 					$this->debug_printer(
-						str_repeat('  ', $depth+1)
+						str_repeat('  ', $depth + 1)
 							. '(' . $ModelName . ' is empty, skipping)'
-							. PHP_EOL
+							. PHP_EOL,
 					);
 					return;
 				}
 
 				// If it's a Collection, we parse through each item.
 				$Collection_class = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\GenericDataStructure\\Collection';
-				if ($Data_key instanceof $Collection_class)
-				{
+				if ($Data_key instanceof $Collection_class) {
 					$depth++;
 
 					foreach ($Data_key as $subModel) {
 						if (!$subModel) {
 							//continue;
 						}
-						
-						
+
+
 						$this->debug_printer(
 							str_repeat('  ', $depth)
 							. 'submodel:'
 							. $subModel->getModelType()
-							. PHP_EOL
+							. PHP_EOL,
 						);
 
-						$this->processModelExportables($subModel, $depth+1);
+						$this->processModelExportables($subModel, $depth + 1);
 					}
 				} else {
-					$this->processModelExportables($Data_key, $depth+1);
+					$this->processModelExportables($Data_key, $depth + 1);
 
 				}
 
@@ -309,7 +308,7 @@ class Textadapter extends \Cwrphp\Root
 			$this->debug_printer(
 				str_repeat('  ', $depth)
 					. 'err: no exportables'
-					. PHP_EOL
+					. PHP_EOL,
 			);
 		}
 
@@ -348,13 +347,13 @@ class Textadapter extends \Cwrphp\Root
 			foreach ($Record->_data[Model::MODEL_TYPE_FIELD] as $Key => $DataElement) {
 				$FormattedValue = $DataElement->getFormattedValue();
 
-				if ($FormattedValue)
-				{
+				if ($FormattedValue) {
 
-					$this->debug_printer( str_repeat('  ', $depth)
+					$this->debug_printer(
+						str_repeat('  ', $depth)
 						. 'FIELD '
 						. $DataElement->getName()
-						. PHP_EOL
+						. PHP_EOL,
 					);
 
 					/*

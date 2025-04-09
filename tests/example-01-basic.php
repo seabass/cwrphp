@@ -16,8 +16,6 @@ Cwrphp\Bootstrap::init();
 use Cwrphp\TransmissionApp;
 use Cwrphp\LookupProcessor;
 
-
-
 /**
  * =================================================================
  * Transmission
@@ -516,4 +514,3 @@ $XRF_1
 	->setIdentifierType("W")
 	->setValidity("Y")
 ;
-

@@ -15,25 +15,15 @@ return ECSConfig::configure()
 		__DIR__ . '/rector.php',
 
 		// App
-		__DIR__ . "/src/Cwrphp",
-		/*
-		__DIR__ . "/src/Cwrphp/Data",
-		__DIR__ . "/src/Cwrphp/Formatter",
-		__DIR__ . "/src/Cwrphp/LookupTable",
-		__DIR__ . "/src/Cwrphp/Model",
-		__DIR__ . "/src/Cwrphp/Output",
-		__DIR__ . "/src/Cwrphp/System",
-		__DIR__ . "/src/Cwrphp/Trait",
-		__DIR__ . "/src/Cwrphp/Validation",
-		*/
+		__DIR__ . "/src/Cwrphp/",
 
 		// Tests
-		//__DIR__ . "/tests",
+		__DIR__ . "/tests",
 	])
 
 	->withSkip([
 		// Legacy
-		__DIR__ . '/src/Cwrphp/LookupTable/Tis.php',
+		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/Tis.php',
 	])
 
 

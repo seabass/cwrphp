@@ -14,8 +14,6 @@ Cwrphp\Bootstrap::init();
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-
-
 /**
  * All of this goes into the second layer
  */
@@ -33,17 +31,17 @@ $Transmission = $app->Transmission;
 
 
 $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__
+	__DIR__,
 ));
 
 $testFileName = "CW150041RMM_000_REDACTED.V21";
 
 // Exist?
 try {
-    $LocalFilesystemAdapterFilesystem->fileExists($testFileName);
+	$LocalFilesystemAdapterFilesystem->fileExists($testFileName);
 } catch (FilesystemException | UnableToCheckExistence $exception) {
-    // handle the error
-    die('no file');
+	// handle the error
+	die('no file');
 }
 
 // Read
@@ -54,7 +52,7 @@ try {
 }
 
 
-if(!$stream) {
+if (!$stream) {
 	die();
 }
 
@@ -64,7 +62,6 @@ if(!$stream) {
  * =================================================================
  * Parsing
  * =================================================================
- *
  *
  * */
 $FileInterface = new FileInterface();
@@ -82,6 +79,5 @@ echo $Transmission->getFormattedTextColored();
  * =================================================================
  * Parsing
  * =================================================================
- *
  *
  * */

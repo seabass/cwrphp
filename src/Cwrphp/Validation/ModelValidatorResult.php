@@ -11,7 +11,6 @@
 
 namespace Cwrphp\Validation;
 
-
 class ModelValidatorResult
 {
 	private $FieldLevelValidationRule;

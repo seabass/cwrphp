@@ -6,7 +6,7 @@ namespace Cwrphp\System;
 
 class Guid
 {
-	static function generate()
+	public static function generate()
 	{
 		//https://www.php.net/manual/en/function.com-create-guid.php
 
@@ -28,17 +28,17 @@ class Guid
 		}
 
 		// Fallback (PHP 4.2+)
-		mt_srand((double)microtime() * 10000);
+		mt_srand((float) microtime() * 10000);
 		$charid = strtolower(md5(uniqid(random_int(0, mt_getrandmax()), true)));
 		$hyphen = chr(45);				  // "-"
 		$lbrace = $trim ? "" : chr(123);	// "{"
 		$rbrace = $trim ? "" : chr(125);	// "}"
-		$guidv4 = $lbrace.
-				  substr($charid,  0,  8).$hyphen.
-				  substr($charid,  8,  4).$hyphen.
-				  substr($charid, 12,  4).$hyphen.
-				  substr($charid, 16,  4).$hyphen.
-				  substr($charid, 20, 12).
+		$guidv4 = $lbrace .
+				  substr($charid, 0, 8) . $hyphen .
+				  substr($charid, 8, 4) . $hyphen .
+				  substr($charid, 12, 4) . $hyphen .
+				  substr($charid, 16, 4) . $hyphen .
+				  substr($charid, 20, 12) .
 				  $rbrace;
 		return $guidv4;
 	}

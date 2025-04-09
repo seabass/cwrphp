@@ -378,7 +378,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		if ($this->__getFieldFormattedValue('SenderType') == "SO") {
 			$expected_SenderName = null;
 			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
-			
+
 			if ($foundValue) {
 				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
 			} else {

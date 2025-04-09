@@ -14,7 +14,6 @@ namespace Cwrphp\Validation;
 use Respect\Validation\Validator;
 use Cwrphp\Validation\ModelValidatorResult;
 
-
 // "Validator" namespace taken by Respect\Validation\Validator
 class ModelValidator
 {
@@ -41,10 +40,8 @@ class ModelValidator
 		$ActiveFieldLevelValidationRules = $this->Model->getFieldLevelValidationRules();
 
 		// Loop through suppression list indexes and kick out any indeces found
-		foreach($this->FieldLevelValidationRule_suppression_list as $RuleNumber => $x)
-		{
-			if(array_key_exists($RuleNumber, $ActiveFieldLevelValidationRules))
-			{
+		foreach ($this->FieldLevelValidationRule_suppression_list as $RuleNumber => $x) {
+			if (array_key_exists($RuleNumber, $ActiveFieldLevelValidationRules)) {
 				unset($ActiveFieldLevelValidationRules[$RuleNumber]);
 			}
 		}
@@ -62,8 +59,7 @@ class ModelValidator
 		$this->Model->applyStandardFieldLevelValidationRules();
 
 		$this->ModelValidatorResult_list = [];
-		foreach ($this->getActiveFieldLevelValidationRules() as $FieldLevelValidationRule)
-		{
+		foreach ($this->getActiveFieldLevelValidationRules() as $FieldLevelValidationRule) {
 			$this->ModelValidatorResult_list[] = new ModelValidatorResult($FieldLevelValidationRule);
 		}
 
@@ -73,8 +69,7 @@ class ModelValidator
 
 	public function addRuleNumberSuppression(int $RuleNumber)
 	{
-		if(isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber]))
-		{
+		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
 			return false;
 		}
 		$this->FieldLevelValidationRule_suppression_list[$RuleNumber] = true;
@@ -84,8 +79,7 @@ class ModelValidator
 
 	public function removeRuleNumberSuppression(int $RuleNumber)
 	{
-		if(isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber]))
-		{
+		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
 			unset($this->FieldLevelValidationRule_suppression_list[$RuleNumber]);
 			return true;
 		}
@@ -111,8 +105,7 @@ class ModelValidator
 	// are all rules valid? returns bool
 	public function isValid()
 	{
-		if(!$this->ModelValidatorResult_list)
-		{
+		if (!$this->ModelValidatorResult_list) {
 			// no results yet? validate first
 			$this->populateValidationResults();
 		}
@@ -121,10 +114,8 @@ class ModelValidator
 
 		$FieldLevelValidationRules = $this->getActiveFieldLevelValidationRules();
 
-		foreach ($this->ModelValidatorResult_list as $ModelValidatorResult)
-		{
-			if($ModelValidatorResult->getValidationResult() !== true)
-			{
+		foreach ($this->ModelValidatorResult_list as $ModelValidatorResult) {
+			if ($ModelValidatorResult->getValidationResult() !== true) {
 				return false;
 			}
 		}

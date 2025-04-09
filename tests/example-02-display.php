@@ -18,4 +18,3 @@ require('example-01-basic.php');
 //$app->enableDebugger();
 echo $Transmission->getFormattedTextColored();
 //echo $Transmission->getFormattedText();
-

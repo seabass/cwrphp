@@ -17,7 +17,7 @@ class FileInterface extends \Cwrphp\Root
 
 	/**
 	 * Filename
-	 * 
+	 *
 	 * CWyynnnnsss_rrr.Vxx
 
 	 * CW – identifies a CWR file
@@ -171,7 +171,7 @@ class FileInterface extends \Cwrphp\Root
 		// chunking out _ as delimiter as some publishers add junk data to the end of the base name
 		$FilenameBase_chunks = explode('_', $FilenameChunks[0]);
 		$CW = substr($FilenameBase_chunks[0], 0, 2);
-		if($CW !== 'CW') {
+		if ($CW !== 'CW') {
 			return false;
 		}
 
@@ -186,7 +186,7 @@ class FileInterface extends \Cwrphp\Root
 		// Handle extension
 		$this->FilenameExtension = $FilenameChunks[1];
 
-		$this->Version = (float) (intval(str_replace('V', '', $this->FilenameExtension))/10);
+		$this->Version = (float) (intval(str_replace('V', '', $this->FilenameExtension)) / 10);
 		$this->Transmission->setConfig(['CWR_VERSION', $this->Version]);
 
 
@@ -209,18 +209,18 @@ class FileInterface extends \Cwrphp\Root
 	}
 
 
-	
+
 
 	/**
-	 * Parsing is easy. 
-	 * 
+	 * Parsing is easy.
+	 *
 	 * We first detect the header and header type
 	 * Control records get updated, as they are automatically created and attached to a transmission
-	 * 
+	 *
 	 * */
 	private function parseRawLine(string $LineText, array $ParsedRecordLines = [])
 	{
-		if(!$LineText || strlen($LineText) < 3) {
+		if (!$LineText || strlen($LineText) < 3) {
 			// Bad record, or no header
 			return false;
 		}
@@ -229,8 +229,7 @@ class FileInterface extends \Cwrphp\Root
 		$RecordType = substr($LineText, 0, 3);
 
 		$LookupTable = new LookupProcessor('HeaderType');
-		if ($LookupTable && $LookupTable instanceof \Cwrphp\LookupProcessor)
-		{
+		if ($LookupTable && $LookupTable instanceof \Cwrphp\LookupProcessor) {
 			// Populated and returned, hopefully
 			$Record = null;
 
@@ -242,11 +241,11 @@ class FileInterface extends \Cwrphp\Root
 
 			$__versioned_BaseRecord_class_name = '\Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\Record\\BaseRecord';
 
-			if($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['HDR', 'TRL'])) {
+			if ($HeaderType == constant($__versioned_BaseRecord_class_name . '::' . 'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['HDR', 'TRL'])) {
 				$Record = $this->Transmission->__getRecord($RecordType);
 				$Record->parseData($LineText);
 
-				if($RecordType == 'HDR') {
+				if ($RecordType == 'HDR') {
 
 					// Copy info to Transmission
 
@@ -256,7 +255,7 @@ class FileInterface extends \Cwrphp\Root
 						'TransmissionDate' => $Record->__getFieldFormattedValue('TransmissionDate'),
 					]);
 
-					
+
 					$this->Transmission
 						->setSenderType($Record->__getFieldFormattedValue('SenderType'))
 						->setSenderID($Record->__getFieldFormattedValue('SenderID'))
@@ -269,13 +268,13 @@ class FileInterface extends \Cwrphp\Root
 						->setReceiverName($Record->__getFieldFormattedValue('ReceiverName'))
 						->setReceiverSocietyCode($Record->__getFieldFormattedValue('ReceiverSocietyCode'))
 						//->ReceiverSocietyCode($Record->__getFieldFormattedValue('ReceiverSocietyCode')) // ?
-						
+
 					;
 				}
 
 
-			} elseif($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['GRH', 'GRT'])) {
-				if($RecordType == 'GRH') {
+			} elseif ($HeaderType == constant($__versioned_BaseRecord_class_name . '::' . 'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['GRH', 'GRT'])) {
+				if ($RecordType == 'GRH') {
 
 					// Fuck this is messy TODO
 					// Transmission->createGroup() requires knowing the TransactionType
@@ -293,10 +292,8 @@ class FileInterface extends \Cwrphp\Root
 					$Record->parseData($LineText);
 					*/
 				}
-				if($RecordType == 'GRT')
-				{
-					for ($i=sizeof($ParsedRecordLines)-1; $i >= 0; $i--)
-					{
+				if ($RecordType == 'GRT') {
+					for ($i = sizeof($ParsedRecordLines) - 1; $i >= 0; $i--) {
 						$GRHRecord = $ParsedRecordLines[$i];
 
 						if ($GRHRecord && $GRHRecord->getRecordType() == 'GRH') {
@@ -311,7 +308,7 @@ class FileInterface extends \Cwrphp\Root
 				}
 
 
-			} elseif($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_TRANSACTION_HEADER_RECORD')) {
+			} elseif ($HeaderType == constant($__versioned_BaseRecord_class_name . '::' . 'HEADER_TYPE_TRANSACTION_HEADER_RECORD')) {
 				/**
 				 * Transaction headers are tricky
 				 * We need to find the previous GRH
@@ -319,8 +316,7 @@ class FileInterface extends \Cwrphp\Root
 				 * TODO: use pointers; current Group?
 				 * */
 
-				for ($i=sizeof($ParsedRecordLines)-1; $i >= 0; $i--)
-				{
+				for ($i = sizeof($ParsedRecordLines) - 1; $i >= 0; $i--) {
 					$GRHRecord = $ParsedRecordLines[$i];
 
 					if ($GRHRecord && $GRHRecord->getRecordType() == 'GRH') {
@@ -336,15 +332,14 @@ class FileInterface extends \Cwrphp\Root
 			} else {
 				// We traverse up previous Record Lines until we find a Model that has a supported function
 				$method_name = 'create' . $RecordType . 'Record';
-				for ($i=sizeof($ParsedRecordLines)-1; $i >= 0; $i--)
-				{
+				for ($i = sizeof($ParsedRecordLines) - 1; $i >= 0; $i--) {
 					$Record = $ParsedRecordLines[$i];
 
 					if ($Record && method_exists($Record, $method_name)) {
 						return call_user_func([$ParsedRecordLines[$i], $method_name], 'parseData', $LineText);
 						//break;
 					}
-					
+
 
 				}
 			}

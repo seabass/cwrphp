@@ -22,7 +22,6 @@ abstract class Model extends Root
 	//abstract class Model implements \JsonSerializable, \ArrayAccess
 	//abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
 {
-
 	public $_data;
 	private $guid;
 	protected $ModelType;
@@ -119,26 +118,23 @@ abstract class Model extends Root
 		$this->Exportables['Field'][] = $DataElement_key;
 	}
 
-	
+
 	public function parseData(string $RecordLineText)
 	{
-		if(!$RecordLineText)
-		{
+		if (!$RecordLineText) {
 			return false;
 		}
 
-		try
-		{
-			foreach ($this->_data[self::MODEL_TYPE_FIELD] as $DataElement)
-			{
+		try {
+			foreach ($this->_data[self::MODEL_TYPE_FIELD] as $DataElement) {
 				$Value = substr(
 					$RecordLineText,
-					$DataElement->getStart()-1, // DataElement starts counting at 1, not 0
-					$DataElement->getSize()
+					$DataElement->getStart() - 1, // DataElement starts counting at 1, not 0
+					$DataElement->getSize(),
 				);
 				$DataElement->setValue($Value);
 				$DataElement->disableDynamicValue(); // disable dynamic overrides
-				
+
 				//print_r($key);
 				//print_r($DataElement);
 				/*

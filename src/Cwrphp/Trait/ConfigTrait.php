@@ -32,7 +32,7 @@ trait ConfigTrait
 
 	public function initConfig()
 	{
-		if(!self::$config) {
+		if (!self::$config) {
 			self::$config = array_replace_recursive(
 				self::$config,
 				self::$_config_defaults,
@@ -43,8 +43,7 @@ trait ConfigTrait
 
 	public function getConfig($key)
 	{
-		if (!array_key_exists($key, $this::$config))
-		{
+		if (!array_key_exists($key, $this::$config)) {
 			die("Invalid configuration key [{$key}]");
 		}
 

@@ -88,15 +88,15 @@ class Group extends BaseStructure
 	}
 	*/
 
-	
+
 	public function getLatestTransactionGroup()
 	{
-		if(!$this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']) {
+		if (!$this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']) {
 			return false;
 		}
-		return $this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'][$this->countTransactions()-1];
+		return $this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'][$this->countTransactions() - 1];
 	}
-	
+
 
 
 	// Deep count: we return the total number of Records in all TransactionGroupsf

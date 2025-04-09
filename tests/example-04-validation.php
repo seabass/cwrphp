@@ -14,15 +14,13 @@
 require('example-01-basic.php');
 
 
-use \League\CLImate\CLImate;
+use League\CLImate\CLImate;
 use Cwrphp\Validation\ModelValidator;
-
 // Only needed if adding new Rules
 use Respect\Validation\Rules;
 
-
 // non-essential; used for CLI output / debugging
-$climate = new \League\CLImate\CLImate;
+$climate = new \League\CLImate\CLImate();
 
 
 /**
@@ -32,33 +30,30 @@ $climate = new \League\CLImate\CLImate;
  * */
 
 // Template for looping through results
-$loop_through_ModelValidatorResult_list = function($ModelValidatorResult_list)
-{
+$loop_through_ModelValidatorResult_list = function ($ModelValidatorResult_list) {
 
-	$climate = new \League\CLImate\CLImate;
+	$climate = new \League\CLImate\CLImate();
 
-	foreach($ModelValidatorResult_list as $ModelValidatorResult)
-	{
+	foreach ($ModelValidatorResult_list as $ModelValidatorResult) {
 		// using CLImate for demonstration. These should all pass.
 		$climate->comment('Validating model ' . $ModelValidatorResult->getFieldLevelValidationRule()->getRecord()->getRecordType());
 
 
 		$climate->tab()->out(
-			'Rule ' 
+			'Rule '
 			. $ModelValidatorResult->getFieldLevelValidationRule()->getRuleNumber()
 			. ' ' . '(' . $ModelValidatorResult->getFieldLevelValidationRule()->getErrorLevel() . ')'
 			. ': '
-			. $ModelValidatorResult->getFieldLevelValidationRule()->getDescription()
+			. $ModelValidatorResult->getFieldLevelValidationRule()->getDescription(),
 		);
 
 		$climate->tab()->out(
-			'Testing value ' 
+			'Testing value '
 			. '"'
-			. $ModelValidatorResult->getFieldLevelValidationRule()->getFormattedValue() 
-			. '"'
+			. $ModelValidatorResult->getFieldLevelValidationRule()->getFormattedValue()
+			. '"',
 		);
-		if($ModelValidatorResult->getValidationResult())
-		{
+		if ($ModelValidatorResult->getValidationResult()) {
 			$climate->tab()->info('Valid');
 		} else {
 			$climate->tab()->error('Fail!');
@@ -119,8 +114,7 @@ $climate->border();
 
 $isValid = $ModelValidator->isValid();
 
-if($isValid)
-{
+if ($isValid) {
 	$climate->info('Record is valid.');
 } else {
 	$climate->error('Record fails validation!');
@@ -133,13 +127,13 @@ $climate->br();
  * =================================================================
  * Error Suppression Example
  * =================================================================
- * Too many errors? It's understandable. 
+ * Too many errors? It's understandable.
  * Suppress them by providing a rule number.
- * 
+ *
  * In this example, we are suppressing CWR 2.2 HDR rule 5:
- * Rule 5 (ER): If Sender Type is equal to PB, 
+ * Rule 5 (ER): If Sender Type is equal to PB,
  * Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)
- * 
+ *
  * We introduced a data error above, but by suppressing the error, the Record will validate
  * */
 
@@ -155,8 +149,7 @@ $ModelValidatorResult_list = $ModelValidator->validate();
 
 
 $isValid = $ModelValidator->isValid();
-if($isValid)
-{
+if ($isValid) {
 	$climate->info('Record is valid.');
 } else {
 	$climate->error('Record fails validation!');
@@ -179,8 +172,7 @@ $ModelValidatorResult_list = $ModelValidator->validate();
 
 
 $isValid = $ModelValidator->isValid();
-if($isValid)
-{
+if ($isValid) {
 	$climate->info('Record is valid.');
 } else {
 	$climate->error('Record fails validation!');
@@ -195,10 +187,10 @@ $climate->br();
  * Custom validation rules (FieldLevelValidationRule)
  * =================================================================
  * Add custom validation rules, because who the fuck cares about standards
- * 
+ *
  * use Respect\Validation\Rules;
  * https://respect-validation.readthedocs.io/en/2.4/
- * 
+ *
  *
  * */
 
@@ -224,12 +216,10 @@ $loop_through_ModelValidatorResult_list($ModelValidatorResult_list);
 
 
 $isValid = $ModelValidator->isValid();
-if($isValid)
-{
+if ($isValid) {
 	$climate->info('Record is valid.');
 } else {
 	$climate->error('Record fails validation!');
 }
 $climate->br();
 $climate->br();
-

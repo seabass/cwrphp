@@ -14,7 +14,7 @@ namespace Cwrphp;
 require(__DIR__ . '/../../vendor/autoload.php');
 
 use Cwrphp\Trait\ConfigTrait;
-use \League\CLImate\CLImate;
+use League\CLImate\CLImate;
 
 //use Brick\DateTime\Instant;
 
@@ -79,17 +79,16 @@ class Root
 	// Todo: adapter/config, better handling/logging
 	public function debug_printer(string $text)
 	{
-		if($this::$debug == true)
-		{
-			$climate = new \League\CLImate\CLImate;
+		if ($this::$debug == true) {
+			$climate = new \League\CLImate\CLImate();
 			$climate->inline($text);
 		}
 	}
 
-/*
-	public static function &get_instance()
-	{
-		return self::$instance;
-	}*/
+	/*
+		public static function &get_instance()
+		{
+			return self::$instance;
+		}*/
 
 }

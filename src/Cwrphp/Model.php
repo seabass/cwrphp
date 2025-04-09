@@ -223,6 +223,15 @@ abstract class Model extends Root
 		return $Textadapter->getFormattedTextColored();
 	}
 
+	// OutputConstructor, ValuePrinter?
+	public function getFormattedTextHtml()
+	{
+
+		$Textadapter = new Textadapter();
+		$Textadapter->setModel($this);
+		return $Textadapter->getFormattedTextHtml();
+	}
+
 	public function __getStructure($StructureModelName)
 	{
 		return array_key_exists($StructureModelName, $this->_data[self::MODEL_TYPE_STRUCTURE]) ? $this->_data[self::MODEL_TYPE_STRUCTURE][$StructureModelName] : null;

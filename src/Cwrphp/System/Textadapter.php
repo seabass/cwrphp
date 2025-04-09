@@ -162,6 +162,18 @@ class RecordLine
 	{
 		return Color::RESET . Color::NORMAL;
 	}
+
+
+	private function getHtmlStart(\Cwrphp\Data\DataElement $DataElement = null)
+	{
+		$DataElementColorFormatter = new \Cwrphp\Output\DataElementHtmlFormatter();
+		return $DataElementColorFormatter->formatDataElement($DataElement);
+
+	}
+	private function getHtmlEnd()
+	{
+		return '</span>';
+	}
 }
 
 class Textadapter extends \Cwrphp\Root
@@ -405,6 +417,22 @@ class Textadapter extends \Cwrphp\Root
 			$Text .= ""
 				. $RecordLine->getDataText()
 				. PHP_EOL
+			;
+		}
+
+		return $Text;
+	}
+
+	public function getFormattedTextHtml()
+	{
+		$Text = "";
+		foreach ($this->getLines() as $RecordLine) {
+			$RecordLine->setPrefixCallbackFn('getHtmlStart');
+			$RecordLine->setSuffixCallbackFn('getHtmlEnd');
+
+			$Text .= ""
+				. $RecordLine->getDataText()
+				. '<br/>' . PHP_EOL
 			;
 		}
 

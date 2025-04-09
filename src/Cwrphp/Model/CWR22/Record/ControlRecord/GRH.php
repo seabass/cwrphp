@@ -151,19 +151,15 @@ final class GRH extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 	 * ==============================================
 	 */
 
-	public function getFieldLevelValidationRules()
-	{
-		return $this->_data['FieldLevelValidationRules'];
-	}
 
-	public function setFieldLevelValidationRules()
+	public function applyStandardFieldLevelValidationRules()
 	{
 
 		/*
 		 * 1. Transaction Type must be entered and must match an entry in the Transaction Type table. (GR)
 		 */
 
-		new LookupProcessor('TransactionType');
+		$LookupProcessor_TransactionType = new LookupProcessor('TransactionType');
 
 		$this->addFieldLevelValidationRule(1, [
 			"FieldName"		=> "TransactionType",

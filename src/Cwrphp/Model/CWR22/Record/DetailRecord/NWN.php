@@ -132,12 +132,8 @@ final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION
 	 * ==============================================
 	 */
-	public function getFieldLevelValidationRules()
-	{
-		return $this->_data['FieldLevelValidationRules'];
-	}
 
-	public function setFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules() {}
 
 	/**
 	 * ==============================================

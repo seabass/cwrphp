@@ -9,25 +9,31 @@
  * file that was distributed with this source code.
  */
 
-require(dirname(dirname(__FILE__)) . '/bootstrap.php');
+require(dirname(__FILE__, 2) . '/bootstrap.php');
 Cwrphp\Bootstrap::init();
 
-/**
- * All of this goes into the second layer
- */
+
 use Cwrphp\TransmissionApp;
-use Cwrphp\Model;
-use Cwrphp\Trait\RecordTypeTrait;
 use Cwrphp\LookupProcessor;
 
-$app = new TransmissionApp();
 
-$a = $app->setConfig([
+
+/**
+ * =================================================================
+ * Transmission
+ * =================================================================
+ *
+ * Create the Transmission application and initialize
+ *
+ * */
+$app = new TransmissionApp();
+$app->init();
+
+$app->setConfig([
 	'defaultContactName' => "SEBASTIAN WOLFF",
 	'defaultContactID' => 1,
+	'CWR_VERSION' => 2.2,
 ]);
-
-
 /*
 $Contact = new Cwrphp\Contact;
 $app->setDefaultContact($Contact); ?
@@ -35,9 +41,18 @@ $Sender = new Cwrphp\Sender; // Sender is an abstraction of an interested party
 $Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interested party
 */
 
-// Create the Transmission
 $Transmission = $app->Transmission;
 
+
+
+/**
+ * =================================================================
+ * Sender
+ * =================================================================
+ *
+ * Materia Music Publishing, sending to ASCAP
+ *
+ * */
 $Sender = (new LookupProcessor('SenderID'))->findValue("817344242");
 
 $Transmission
@@ -49,8 +64,10 @@ $Transmission
 
 
 /**
- * Create an Agreement
- */
+ * =================================================================
+ * AGR / Agreement
+ * =================================================================
+ * */
 $AGR_Group = $Transmission->createGroup("AGR");
 $AGR_TransactionGroup = $AGR_Group->createTransactionGroup();
 
@@ -116,9 +133,12 @@ $IPA_2
 ;
 
 
+
 /**
- * Create a New Work
- */
+ * =================================================================
+ * AGR / New Work Registration
+ * =================================================================
+ * */
 $Group = $Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
 
@@ -497,36 +517,3 @@ $XRF_1
 	->setValidity("Y")
 ;
 
-
-
-// cli export
-//echo $Transmission->toColorString();
-
-
-
-// Validation testing
-
-$HDR = $Transmission->__getRecord('HDR');
-
-$HDR->setFieldLevelValidationRules();
-$ValidationRules = $HDR->getFieldLevelValidationRules();
-
-
-foreach ($HDR->getValidationResults() as $ValidationResult) {
-	if (!$ValidationResult['validated']) {
-		print_r($ValidationResult);
-	}
-
-
-	/*
-	echo 'Validating '
-		. $ValidationRule->getRecord()->__getFieldRawValue('RecordType')
-		. ' Field Level Rule ' . $ValidationRule->getRuleNumber()
-		. ': ' . $ValidationRule->getDescription()
-		. ' for value "' . $ValidationRule->getFormattedValue() . '"'
-		. ': '
-		. '  ' . ($ValidationRule->validate() ? 'true' : 'false')
-		. PHP_EOL
-		;
-		*/
-}

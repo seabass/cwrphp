@@ -13,18 +13,24 @@ namespace Cwrphp;
 
 use Cwrphp\Root;
 use Cwrphp\System\Textadapter;
+use Cwrphp\Validation\ModelValidator;
 use Cwrphp\Validation\FieldLevelValidationRule;
+use Cwrphp\System\Guid;
 use Cwrphp\Data\DataElement as DataElement;
 
 abstract class Model extends Root
 	//abstract class Model implements \JsonSerializable, \ArrayAccess
 	//abstract class Model implements ObjectInterface, \JsonSerializable, \ArrayAccess
 {
+
 	public $_data;
+	private $guid;
 	protected $ModelType;
 	//protected $_associated_objects;
 
 	protected $Exportables;
+	protected $Validator;
+
 
 	public const MODEL_TYPE_STRUCTURE = "STRUCTURE";
 	public const MODEL_TYPE_RECORD = "RECORD";
@@ -35,6 +41,7 @@ abstract class Model extends Root
 		parent::__construct();
 
 		$this->ModelType = $ModelType;
+		$this->guid = Guid::generate();
 
 		$this->Exportables = [
 			'Field' => [],
@@ -49,6 +56,14 @@ abstract class Model extends Root
 			'FieldLevelValidationRules'		=> [],
 		];
 		//$this->_associated_objects = [];
+
+
+		$this->Validator = new \Cwrphp\Validation\ModelValidator($this);
+	}
+
+	public function getGuid()
+	{
+		return $this->guid;
 	}
 
 	public function getModelType()
@@ -114,7 +129,7 @@ abstract class Model extends Root
 
 		try
 		{
-			foreach ($this->_data[self::MODEL_TYPE_FIELD] as $key => $DataElement)
+			foreach ($this->_data[self::MODEL_TYPE_FIELD] as $DataElement)
 			{
 				$Value = substr(
 					$RecordLineText,
@@ -149,10 +164,12 @@ abstract class Model extends Root
 	 * ==============================================
 	 */
 
-	protected function addFieldLevelValidationRule(int $RuleNumber, array $data = [])
+
+	protected function addFieldLevelValidationRule(int $RuleNumber = null, array $data = [])
 	{
-		if (array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
-			die('duplicate rule ' . $RuleNumber);
+		if ($RuleNumber && array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
+			return false;
+			//die('duplicate rule ' . $RuleNumber);
 		}
 
 		$data['RuleNumber'] = $RuleNumber;
@@ -161,37 +178,27 @@ abstract class Model extends Root
 		return $this->_data['FieldLevelValidationRules'][$RuleNumber];
 	}
 
-	protected function getFieldLevelValidationRule(int $RuleNumber)
+	public function getFieldLevelValidationRule(int $RuleNumber)
 	{
 		return array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])
 			? $this->_data['FieldLevelValidationRules'][$RuleNumber]
 			: null;
 	}
-	protected function getFieldLevelValidationRules()
+
+	public function getFieldLevelValidationRules()
 	{
-		return  $this->_data['FieldLevelValidationRules'];
+		return $this->_data['FieldLevelValidationRules'];
 	}
 
 
-	public function getValidationResults()
+	public function getValidator()
 	{
-		$ValidationResult_list = [];
-
-		$ValidationRules_list = $this->getFieldLevelValidationRules();
-		if ($ValidationRules_list) {
-			foreach ($ValidationRules_list as $ValidationRule) {
-				$ValidationResult_list[] = $ValidationRule->get_validation_result();
-				/*
-				try {
-				} catch(NestedValidationException $exception) {
-					$exceptions[$rule_name] = $exception->getMessages();
-				}
-				*/
-			}
-
-		}
-		return $ValidationResult_list;
+		return $this->Validator;
 	}
+
+	private function applyStandardFieldLevelValidationRules() {}
+
+
 
 	/**
 	 * ==============================================

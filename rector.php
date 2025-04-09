@@ -12,7 +12,7 @@ use Rector\Php54\Rector\Array_\LongArrayToShortArrayRector;
 return RectorConfig::configure()
 	->withPaths([
 		__DIR__ . "/src/Cwrphp",
-		//__DIR__ . "/tests",
+		__DIR__ . "/tests",
 	])
 
 	->withPreparedSets(

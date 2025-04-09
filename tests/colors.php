@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-require(dirname(dirname(__FILE__)) . '/bootstrap.php');
+require(dirname(__FILE__, 2) . '/bootstrap.php');
 
 use Codedungeon\PHPCliColors\Color;
 

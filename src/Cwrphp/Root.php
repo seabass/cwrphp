@@ -11,7 +11,10 @@
 
 namespace Cwrphp;
 
+require(__DIR__ . '/../../vendor/autoload.php');
+
 use Cwrphp\Trait\ConfigTrait;
+use \League\CLImate\CLImate;
 
 //use Brick\DateTime\Instant;
 
@@ -19,13 +22,13 @@ class Root
 {
 	use ConfigTrait;
 
+	public static $debug;
+
 	public const APPLICATION_NAME = "CWRPHP";
 	public const APPLICATION_VERSION = "0.1";
 
 	public const DATE_FORMAT = "Ymd"; //YYYYMMDD.
-	public const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
-
-	private const SUPPORTED_CWR_VERSIONS = [2.2];
+	public const TIME_FORMAT = "His";
 
 	//private static $instance;
 	private static $_config_defaults = [
@@ -55,12 +58,32 @@ class Root
 		]);
 	}
 
+	public function enableDebugger()
+	{
+		$this::$debug = true;
+	}
+
+	public function disableDebugger()
+	{
+		$this::$debug = false;
+	}
 
 	// Version Adapter
 	public function getCwrVersionNamespace()
 	{
 		$CWR_VERSION = $this->getConfig('CWR_VERSION');
 		return 'CWR' . str_replace('.', '', $CWR_VERSION);
+	}
+
+
+	// Todo: adapter/config, better handling/logging
+	public function debug_printer(string $text)
+	{
+		if($this::$debug == true)
+		{
+			$climate = new \League\CLImate\CLImate;
+			$climate->inline($text);
+		}
 	}
 
 /*

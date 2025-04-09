@@ -134,12 +134,8 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 	 * ==============================================
 	 */
 
-	public function getFieldLevelValidationRules()
-	{
-		return $this->_data['FieldLevelValidationRules'];
-	}
 
-	public function setFieldLevelValidationRules()
+	public function applyStandardFieldLevelValidationRules()
 	{
 		/**
 		 * 1. Group ID must be equal to the Group ID presented on the previous GRH record. (GR)
@@ -200,13 +196,5 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		}
 
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-	public function finalizeTransmission() {}
 
 }

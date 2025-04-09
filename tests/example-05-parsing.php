@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-require(dirname(dirname(__FILE__)) . '/bootstrap.php');
+require(dirname(__FILE__, 2) . '/bootstrap.php');
 Cwrphp\Bootstrap::init();
 
 use League\Flysystem\Filesystem;
@@ -70,16 +70,7 @@ if(!$stream) {
 $FileInterface = new FileInterface();
 $FileInterface->loadTransmission($Transmission);
 $FileInterface->parseFilename($testFileName);
-
-//$RecordLines = [];
-$ParsedRecordLines = [];
-$i = 0;
-while (($RecordLine = fgets($stream, 4096)) !== false) {
-	//$RecordLines[$i] = $RecordLine;
-	$ParsedRecordLines[$i] = $FileInterface->parseRawLine($RecordLine, $ParsedRecordLines);
-	$i++;
-}
-fclose($stream);
+$FileInterface->parseFileStream($stream);
 
 
 echo $Transmission->getFormattedTextColored();

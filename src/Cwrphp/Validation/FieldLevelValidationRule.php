@@ -96,6 +96,10 @@ class FieldLevelValidationRule
 
 		$FormattedValue = $this->getFormattedValue();
 
+		// We trim whitespace
+		$FormattedValue = trim($FormattedValue);
+		
+
 		// We run validation for provided Rules
 		$this->Rules->validate($FormattedValue);
 		if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
@@ -107,7 +111,6 @@ class FieldLevelValidationRule
 				//new Rules\notOptional(),
 			))->validate($FormattedValue);
 		} else {
-
 			// If there's a value, validate it.
 			// If it's blank, return true
 			return (new Rules\AnyOf(
@@ -116,22 +119,7 @@ class FieldLevelValidationRule
 				//new Rules\notOptional(),
 			))->validate($FormattedValue);
 		}
-
-
 	}
-
-	public function get_validation_result()
-	{
-		return [
-			'RecordType'	=> $this->RecordType,
-			'RuleNumber'	=> $this->getRuleNumber(),
-			'Value'			=> $this->getFormattedValue(),
-			'ErrorLevel'	=> $this->getErrorLevel(),
-			'validated'		=> $this->validate(),
-		];
-
-	}
-
 
 
 	/**

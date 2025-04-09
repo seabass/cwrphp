@@ -28,7 +28,7 @@ class Tis extends BaseLookupTable
 		//echo $TIS_Numeric_Code;
 		$result = false;
 		if (is_array($tree)) {
-			foreach ($tree as $nodekey => $node) {
+			foreach ($tree as $node) {
 				if ($node['TIS-N'] == $TIS_Numeric_Code) {
 					return($node);
 				} elseif (!empty($node['children'])) {

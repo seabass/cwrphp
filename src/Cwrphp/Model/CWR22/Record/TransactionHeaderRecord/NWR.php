@@ -786,12 +786,8 @@ final class NWR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	 * VALIDATION
 	 * ==============================================
 	 */
-	public function getFieldLevelValidationRules()
-	{
-		return $this->_data['FieldLevelValidationRules'];
-	}
 
-	public function setFieldLevelValidationRules()
+	public function applyStandardFieldLevelValidationRules()
 	{
 
 

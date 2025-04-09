@@ -43,7 +43,8 @@ trait ConfigTrait
 
 	public function getConfig($key)
 	{
-		if (!isset($this::$config[$key])) {
+		if (!array_key_exists($key, $this::$config))
+		{
 			die("Invalid configuration key [{$key}]");
 		}
 

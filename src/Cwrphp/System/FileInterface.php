@@ -177,8 +177,8 @@ class FileInterface extends \Cwrphp\Root
 
 		$this->Year = (int) substr($FilenameBase_chunks[0], 2, 2);
 		$this->SequenceNumber = (int) substr($FilenameBase_chunks[0], 4, 4);
-		$this->SenderSocietyCode = (string) trim(substr($FilenameBase_chunks[0], 8));
-		$this->ReceiverSocietyCode = (string) trim($FilenameBase_chunks[1]);
+		$this->SenderSocietyCode = trim(substr($FilenameBase_chunks[0], 8));
+		$this->ReceiverSocietyCode = trim($FilenameBase_chunks[1]);
 
 
 
@@ -187,10 +187,25 @@ class FileInterface extends \Cwrphp\Root
 		$this->FilenameExtension = $FilenameChunks[1];
 
 		$this->Version = (float) (intval(str_replace('V', '', $this->FilenameExtension))/10);
-		$response = $this->Transmission->setConfig('CWR_VERSION', $this->Version);
+		$this->Transmission->setConfig(['CWR_VERSION', $this->Version]);
 
 
 		return $this->getFilename();
+	}
+
+
+	public function parseFileStream($stream)
+	{
+		//$RecordLines = [];
+		$ParsedRecordLines = [];
+		$i = 0;
+		while (($RecordLine = fgets($stream, 4096)) !== false) {
+			//$RecordLines[$i] = $RecordLine;
+			$ParsedRecordLines[$i] = $this->parseRawLine($RecordLine, $ParsedRecordLines);
+			$i++;
+		}
+		fclose($stream);
+
 	}
 
 
@@ -203,7 +218,7 @@ class FileInterface extends \Cwrphp\Root
 	 * Control records get updated, as they are automatically created and attached to a transmission
 	 * 
 	 * */
-	public function parseRawLine(string $LineText, array $ParsedRecordLines = [])
+	private function parseRawLine(string $LineText, array $ParsedRecordLines = [])
 	{
 		if(!$LineText || strlen($LineText) < 3) {
 			// Bad record, or no header
@@ -211,7 +226,7 @@ class FileInterface extends \Cwrphp\Root
 		}
 
 		// First, detect header
-		$RecordType = (string) substr($LineText, 0, 3);
+		$RecordType = substr($LineText, 0, 3);
 
 		$LookupTable = new LookupProcessor('HeaderType');
 		if ($LookupTable && $LookupTable instanceof \Cwrphp\LookupProcessor)
@@ -220,18 +235,29 @@ class FileInterface extends \Cwrphp\Root
 			$Record = null;
 
 			$HeaderType = $LookupTable->findValue($RecordType);
-			echo $RecordType . ' : ' . $HeaderType . PHP_EOL;
+
+			$this->debug_printer($RecordType . ' : ' . $HeaderType . PHP_EOL);
 
 			// ControlRecords are automatically during Transmission construction. They only need data populated
-			if($HeaderType == \Cwrphp\Model\Record\BaseRecord::HEADER_TYPE_CONTROL_RECORD && in_array($RecordType, ['HDR', 'TRL'])) {
+
+			$__versioned_BaseRecord_class_name = '\Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\Record\\BaseRecord';
+
+			if($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['HDR', 'TRL'])) {
 				$Record = $this->Transmission->__getRecord($RecordType);
 				$Record->parseData($LineText);
 
 				if($RecordType == 'HDR') {
 
 					// Copy info to Transmission
-					$this->Transmission
 
+
+					$this->Transmission->setConfig([
+						'CreationDate' => $Record->__getFieldFormattedValue('CreationDate'),
+						'TransmissionDate' => $Record->__getFieldFormattedValue('TransmissionDate'),
+					]);
+
+					
+					$this->Transmission
 						->setSenderType($Record->__getFieldFormattedValue('SenderType'))
 						->setSenderID($Record->__getFieldFormattedValue('SenderID'))
 						->setSenderName($Record->__getFieldFormattedValue('SenderName'))
@@ -248,7 +274,7 @@ class FileInterface extends \Cwrphp\Root
 				}
 
 
-			} elseif($HeaderType == \Cwrphp\Model\Record\BaseRecord::HEADER_TYPE_CONTROL_RECORD && in_array($RecordType, ['GRH', 'GRT'])) {
+			} elseif($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_CONTROL_RECORD') && in_array($RecordType, ['GRH', 'GRT'])) {
 				if($RecordType == 'GRH') {
 
 					// Fuck this is messy TODO
@@ -285,7 +311,7 @@ class FileInterface extends \Cwrphp\Root
 				}
 
 
-			} elseif($HeaderType == \Cwrphp\Model\Record\BaseRecord::HEADER_TYPE_TRANSACTION_HEADER_RECORD) {
+			} elseif($HeaderType == constant($__versioned_BaseRecord_class_name.'::'.'HEADER_TYPE_TRANSACTION_HEADER_RECORD')) {
 				/**
 				 * Transaction headers are tricky
 				 * We need to find the previous GRH

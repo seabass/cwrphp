@@ -262,12 +262,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 
 
 
-	public function getFieldLevelValidationRules()
-	{
-		return $this->_data['FieldLevelValidationRules'];
-	}
-
-	public function setFieldLevelValidationRules()
+	public function applyStandardFieldLevelValidationRules()
 	{
 
 		// TODO: Validation suppression
@@ -359,18 +354,19 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		if ($this->__getFieldFormattedValue('SenderType') == "PB") {
 			$expected_SenderName = null;
 			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
+			/*
 			if ($foundValue) {
 				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
 			} else {
 				// throw stuff around
-			}
+			}*/
 
 			$this->addFieldLevelValidationRule(5, [
 				"FieldName"		=> "SenderName",
 				"ErrorLevel"	=> "ER",
 				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
 				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderName),
+					new Rules\Equals($foundValue),
 				),
 			]);
 		}
@@ -382,6 +378,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		if ($this->__getFieldFormattedValue('SenderType') == "SO") {
 			$expected_SenderName = null;
 			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
+			
 			if ($foundValue) {
 				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
 			} else {
@@ -393,7 +390,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 				"ErrorLevel"	=> "ER",
 				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
 				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderName),
+					new Rules\Equals($foundValue),
 				),
 			]);
 		}

@@ -27,6 +27,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 		$this->TransactionGroup = $TransactionGroup;
 
+		$this->_addRecord('NPARecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
 		// Create DataElements
 		$this->addPrefixData();
@@ -148,6 +149,24 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		return $this;
+	}
+
+	/**
+	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function countNPARecords()
+	{
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['NPARecords']);
+	}
+	public function createNPARecord()
+	{
+		$NPA = $this->TransactionGroup->createDetailRecord('NPA', $this);
+		$NPA->setTransactionSequenceNumber($this->countNPARecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['NPARecords'][] = $NPA;
+		return $NPA;
 	}
 
 

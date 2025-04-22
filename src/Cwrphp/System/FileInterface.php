@@ -333,11 +333,18 @@ class FileInterface extends \Cwrphp\Root
 				// We traverse up previous Record Lines until we find a Model that has a supported function
 				$method_name = 'create' . $RecordType . 'Record';
 				for ($i = sizeof($ParsedRecordLines) - 1; $i >= 0; $i--) {
-					$Record = $ParsedRecordLines[$i];
+					$parent_Record = $ParsedRecordLines[$i];
 
-					if ($Record && method_exists($Record, $method_name)) {
-						return call_user_func([$ParsedRecordLines[$i], $method_name], 'parseData', $LineText);
-						//break;
+					if ($parent_Record && method_exists($parent_Record, $method_name)) {
+						// Create the record
+						$Record = call_user_func([$ParsedRecordLines[$i], $method_name]);
+
+						// Populate it
+						$Record->parseData($LineText);
+
+						// And return it
+						return $Record;
+						// break;
 					}
 
 

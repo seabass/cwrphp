@@ -32,6 +32,14 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->ACK = $ACK;
 
 
+
+		// Controlled_Publisher_Info[]
+		$this->_addRecord('AGRRecord', null);
+		$this->_addRecord('NWRRecord', null);
+		$this->_addRecord('REVRecord', null);
+		$this->_addRecord('EXCRecord', null);
+
+
 		// Create DataElements
 		$this->addPrefixData();
 
@@ -103,6 +111,46 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 
 		return $this;
+	}
+
+
+
+	/**
+	 * ==============================================
+	 * SUB-RECORD COORDINATION
+	 * ==============================================
+	 */
+	public function createAGRRecord()
+	{
+		$AGR = $this->TransactionGroup->createDetailRecord('AGR', $this);
+		//$AGR->setTransactionSequenceNumber($this->countAGRRecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['AGRRecord'] = $AGR;
+		return $AGR;
+	}
+	public function createNWRRecord()
+	{
+		$NWR = $this->TransactionGroup->createDetailRecord('NWR', $this);
+		//$NWR->setTransactionSequenceNumber($this->countNWRRecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['NWRRecord'] = $NWR;
+		return $NWR;
+	}
+	public function createREVRecord()
+	{
+		$REV = $this->TransactionGroup->createDetailRecord('REV', $this);
+		//$REV->setTransactionSequenceNumber($this->countREVRecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['REVRecord'] = $REV;
+		return $REV;
+	}
+	public function createEXCRecord()
+	{
+		$EXC = $this->TransactionGroup->createDetailRecord('EXC', $this);
+		//$EXC->setTransactionSequenceNumber($this->countEXCRecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['EXCRecord'] = $EXC;
+		return $EXC;
 	}
 
 

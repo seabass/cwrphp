@@ -126,7 +126,8 @@ class Formatter
 	public function transliterate()
 	{
 		if ($this->value) {
-			$this->value = iconv('ISO-8859-1', 'ASCII//TRANSLIT', $this->value);
+			$this->value = iconv('ISO-8859-1', 'ASCII//IGNORE', $this->value);
+			//$this->value = iconv('ISO-8859-1', 'ASCII//TRANSLIT', $this->value);
 		}
 		return $this;
 	}

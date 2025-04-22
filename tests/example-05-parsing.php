@@ -25,6 +25,7 @@ use Cwrphp\LookupProcessor;
 use Cwrphp\System\FileInterface;
 
 $app = new TransmissionApp();
+//$app->enableDebugger();
 
 // Create the Transmission
 $Transmission = $app->Transmission;
@@ -34,7 +35,7 @@ $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\Lo
 	__DIR__,
 ));
 
-$testFileName = "CW150041RMM_000_REDACTED.V21";
+$testFileName = "CW00000000_000.V22";
 
 // Exist?
 try {

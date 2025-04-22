@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CWR22\Structure;
 
+use ReflectionClass;
 use Cwrphp\Model;
 use Cwrphp\Model\CWR22\Record;
 use Cwrphp\Data\DataElement;
@@ -38,10 +39,14 @@ final class TransactionGroup extends BaseStructure
 		return $this;
 	}
 
-	public function createDetailRecord($DetailRecordType, $param1 = null)
+	// Takes optional args that are passed to the new DetailRecord
+	public function createDetailRecord($DetailRecordType)
 	{
-		$fqcn = '\Cwrphp\Model\CWR22\Record\DetailRecord\\' . $DetailRecordType;
-		$DetailRecord = new $fqcn($this, $param1);
+		$params = func_get_args();
+		$params[0] = $this; // override $DetailRecordType with this
+
+		$rc = new ReflectionClass('\Cwrphp\Model\CWR22\Record\DetailRecord\\' . $DetailRecordType);
+		$DetailRecord = $rc->newInstanceArgs($params);
 
 		// Iterate RecordSequenceNumber
 		$DetailRecord->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
@@ -49,7 +54,6 @@ final class TransactionGroup extends BaseStructure
 		$this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords'][] = $DetailRecord;
 
 		return $DetailRecord;
-
 	}
 
 	protected function iterateRecordSequenceNumber()
@@ -62,7 +66,6 @@ final class TransactionGroup extends BaseStructure
 		return $this->_data[Model::MODEL_TYPE_RECORD]['Transaction'];
 	}
 
-
 	public function setTransactionSequenceNumber(int $value)
 	{
 		if ($value) {
@@ -71,6 +74,7 @@ final class TransactionGroup extends BaseStructure
 		}
 		return $this;
 	}
+
 	public function getTransactionSequenceNumber()
 	{
 		return $this->TransactionSequenceNumber;

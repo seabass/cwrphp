@@ -12,7 +12,6 @@
 namespace Cwrphp;
 
 use Cwrphp\Root;
-use Cwrphp\Model\Structure\Transmission;
 use Cwrphp\System\Textadapter;
 use Cwrphp\System\FileInterface;
 

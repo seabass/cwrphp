@@ -430,9 +430,9 @@ class Textadapter extends \Cwrphp\Root
 			$RecordLine->setPrefixCallbackFn('getHtmlStart');
 			$RecordLine->setSuffixCallbackFn('getHtmlEnd');
 
-			$Text .= ""
+			$Text .= '<div class="cwr cwr-record">'
 				. $RecordLine->getDataText()
-				. '<br/>' . PHP_EOL
+				. '</div>'
 			;
 		}
 

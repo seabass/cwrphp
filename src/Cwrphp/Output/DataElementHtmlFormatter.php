@@ -18,47 +18,64 @@ use Codedungeon\PHPCliColors\Color;
 
 class DataElementHtmlFormatter
 {
-	private function span_wrapper($color, $background, $class=null)
+	private function span_wrapper($color, $background, $class=null, $extra = null)
 	{
-		return '<span style="color:' . ($color) . ';background:' . $background . ';" class="' . $class . '">';
+		return '<span style="color:' . ($color) . ';background:' . $background . ';" class="cwr cwr-field ' . $class . '" ' . $extra . '>';
 	}
+
+	private function form_prep($value)
+	{
+		return trim(html_escape($value, true));
+	}
+
 	public function formatDataElement(\Cwrphp\Data\DataElement $DataElement = null)
 	{
+		$extra = ''
+			. ' data-cwr-DataElement-Key="' . $this->form_prep($DataElement->key) . '"'
+			. ' data-cwr-DataElement-Format="' . $this->form_prep($DataElement->getFormat()) . '"'
+			. ' data-cwr-DataElement-Name="' . $this->form_prep($DataElement->getName()) . '"'
+			. ' data-cwr-DataElement-Start="' . $this->form_prep($DataElement->getStart()) . '"'
+			. ' data-cwr-DataElement-Size="' . $this->form_prep($DataElement->getSize()) . '"'
+			. ' data-cwr-DataElement-Description="' . $this->form_prep($DataElement->getDescription()) . '"'
+			//. ' data-cwr-DataElement-RawValue="' . $this->form_prep($DataElement->getRawValue()) . '"'
+			. ' data-cwr-DataElement-FormattedValue="' . $this->form_prep($DataElement->getFormattedValue()) . '"'
+		;
+		//var_dump($DataElement);
 		// Overrides
 
 		// Fillers
 		if (in_array($DataElement->key, ['Filler', 'Constant'])) {
-			return $this->span_wrapper('#ccc', '#999');
+			return $this->span_wrapper('#ccc', '#999', null, $extra);
 		}
 
 
 		// Sequencing, Headers
 		// CWR structures are cyan
 		if (in_array($DataElement->key, ['RecordType', 'TransactionType'])) {
-			return $this->span_wrapper('black', '#00a1e4');
+			return $this->span_wrapper('black', '#00a1e4', null, $extra);
 		}
 		if (in_array($DataElement->key, ['GroupID'])) {
-			return $this->span_wrapper('black', 'red');
+			return $this->span_wrapper('black', 'red', null, $extra);
 		}
 		if (in_array($DataElement->key, ['TransactionSequenceNumber'])) {
-			return $this->span_wrapper('black', 'red');
+			return $this->span_wrapper('black', 'red', null, $extra);
 		}
 		if (in_array($DataElement->key, ['RecordSequenceNumber'])) {
-			return $this->span_wrapper('black', '#00a1e4');
+			return $this->span_wrapper('black', '#00a1e4', null, $extra);
 		}
 
 		// Software details are gray
 		if (in_array($DataElement->key, ['SoftwarePackage', 'SoftwarePackageVersion'])) {
-			return $this->span_wrapper('#ccc', '#999');
+			return $this->span_wrapper('#ccc', '#999', null, $extra);
 		}
 		if (in_array($DataElement->key, ['BatchRequest'])) {
-			return $this->span_wrapper('#ccc', '#444', 'text-bold');
+			return $this->span_wrapper('#ccc', '#444', 'text-bold', null, $extra);
 		}
 
 
 		// Transmission info
 		if (in_array($DataElement->key, ['Version', 'Revision'])) {
-			return $this->span_wrapper('white', 'red');
+			return $this->span_wrapper('white', 'red', null, $extra);
 		}
 
 
@@ -77,7 +94,7 @@ class DataElementHtmlFormatter
 			'MRShare',
 			'SRShare',
 		])) {
-			return $this->span_wrapper('#ccc', '#159500');
+			return $this->span_wrapper('#ccc', '#159500', null, $extra);
 		}
 
 
@@ -94,7 +111,7 @@ class DataElementHtmlFormatter
 			'MRAffiliationSociety',
 			'SRAffiliationSociety',
 		])) {
-			return $this->span_wrapper('white', '#159500');
+			return $this->span_wrapper('white', '#159500', null, $extra);
 		}
 		if (in_array($DataElement->key, [
 			'PublisherName',
@@ -102,7 +119,7 @@ class DataElementHtmlFormatter
 			'InterestedPartyLastName',
 			'InterestedPartyFirstName',
 		])) {
-			return $this->span_wrapper('#ccc', '#159500');
+			return $this->span_wrapper('#ccc', '#159500', null, $extra);
 		}
 
 
@@ -110,20 +127,20 @@ class DataElementHtmlFormatter
 			'WriterFirstName',
 			'WriterLastName',
 		])) {
-			return $this->span_wrapper('#ccc', '#159500');
+			return $this->span_wrapper('#ccc', '#159500', null, $extra);
 		}
 		if (in_array($DataElement->key, ['SenderType'])) {
-			return $this->span_wrapper('white', 'black');
+			return $this->span_wrapper('white', 'black', null, $extra);
 		}
 
 
 
 		// Works are magenta
 		if (in_array($DataElement->key, ['WorkTitle', 'ISWC', 'SubmitterWorkNumber', 'CatalogueNumber'])) {
-			return $this->span_wrapper('#d500af', 'black');
+			return $this->span_wrapper('#d500af', 'black', null, $extra);
 		}
 		if (in_array($DataElement->key, ['CopyrightNumber'])) {
-			return $this->span_wrapper('red', 'black', 'text-bold');
+			return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
 		}
 
 
@@ -131,20 +148,20 @@ class DataElementHtmlFormatter
 		// Other: Defaults per Format
 		switch ($DataElement->getFormat()) {
 			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
-				return $this->span_wrapper('#ccc', '#999');
+				return $this->span_wrapper('#ccc', '#999', null, $extra);
 
 			case FormatData::FORMAT_TYPE_BOOLEAN:
-				return $this->span_wrapper('yellow', 'black', 'text-bold');
+				return $this->span_wrapper('yellow', 'black', 'text-bold', null, $extra);
 
 			case FormatData::FORMAT_TYPE_FLAG:
-			return $this->span_wrapper('red', 'black', 'text-bold');
+			return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
 
 			case FormatData::FORMAT_TYPE_DATE:
 			case FormatData::FORMAT_TYPE_TIME:
-				return $this->span_wrapper('#d500af', 'black');
+				return $this->span_wrapper('#d500af', 'black', null, $extra);
 
 			case FormatData::FORMAT_TYPE_NUMERIC:
-				return $this->span_wrapper('white', '#0028d5');
+				return $this->span_wrapper('white', '#0028d5', null, $extra);
 
 			case FormatData::FORMAT_TYPE_LOOKUP:
 				return '';

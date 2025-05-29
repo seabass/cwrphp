@@ -36,10 +36,10 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 		// Create Records and Structures (in order of export)
 		$this->_addRecord('NWNRecord', null);
-		if($SWR_or_OWR == 'SWR') {
+		if ($SWR_or_OWR == 'SWR') {
 			$this->_addRecord('SWTRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 		}
-		if($SWR_or_OWR == 'OWR') {
+		if ($SWR_or_OWR == 'OWR') {
 			$this->_addRecord('OWTRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 		}
 		$this->_addRecord('PWRRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());

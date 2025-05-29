@@ -23,9 +23,8 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 
 	public function __construct(
 		$NWR_REV_ISW_EXC,
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup
-	)
-	{
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
+	) {
 		parent::__construct($NWR_REV_ISW_EXC);
 
 		$this->TransactionGroup = $TransactionGroup;

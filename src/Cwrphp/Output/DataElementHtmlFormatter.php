@@ -18,7 +18,7 @@ use Codedungeon\PHPCliColors\Color;
 
 class DataElementHtmlFormatter
 {
-	private function span_wrapper($color, $background, $class=null, $extra = null)
+	private function span_wrapper($color, $background, $class = null, $extra = null)
 	{
 		return '<span style="color:' . ($color) . ';background:' . $background . ';" class="cwr cwr-field ' . $class . '" ' . $extra . '>';
 	}
@@ -154,7 +154,7 @@ class DataElementHtmlFormatter
 				return $this->span_wrapper('yellow', 'black', 'text-bold', null, $extra);
 
 			case FormatData::FORMAT_TYPE_FLAG:
-			return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
+				return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
 
 			case FormatData::FORMAT_TYPE_DATE:
 			case FormatData::FORMAT_TYPE_TIME:

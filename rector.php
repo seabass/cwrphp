@@ -29,7 +29,7 @@ return RectorConfig::configure()
 	])
 
 	->withPhpSets(
-		php80: true,
+		php84: true,
 	)
 
 ;

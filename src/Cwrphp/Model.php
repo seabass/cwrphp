@@ -192,8 +192,6 @@ abstract class Model extends Root
 		return $this->Validator;
 	}
 
-	private function applyStandardFieldLevelValidationRules() {}
-
 
 
 	/**

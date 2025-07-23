@@ -30,8 +30,8 @@ class Root
 	public const DATE_FORMAT = "Ymd"; //YYYYMMDD.
 	public const TIME_FORMAT = "His";
 
-	//private static $instance;
-	private static $_config_defaults = [
+	//protected static $instance;
+	protected static $_config_defaults = [
 		'CWR_VERSION' => 2.2,
 		'EDI_VERSION' => "01.10",
 

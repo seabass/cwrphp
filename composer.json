@@ -30,17 +30,15 @@
     "require-dev": {
         "doctrine/orm": "^2.7 || ^3.0",
         "friendsofphp/php-cs-fixer": "^3.0",
+        "league/flysystem": "^3.19",
+        "league/flysystem-sftp-v3": "^3.19",
+        "league/flysystem-ziparchive": "^3.19",
         "phpstan/phpstan": "^0.12.99 || ^1.7.14",
         "phpunit/php-file-iterator": "^2.0.5 || ^3.0.6",
         "phpunit/phpunit": "^7.5.20 || ^8.5.26 || ^9.5.20",
+        "rector/rector": "^1.2",
         "squizlabs/php_codesniffer": "^3.0",
-
-        "rector/rector": "^1.0",
-        "symplify/easy-coding-standard": "^12.1",
-
-        "league/flysystem": "^3.19",
-        "league/flysystem-ziparchive": "^3.19",
-        "league/flysystem-sftp-v3": "^3.19"
+        "symplify/easy-coding-standard": "^12.1"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

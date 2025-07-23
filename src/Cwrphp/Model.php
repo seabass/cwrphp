@@ -161,7 +161,7 @@ abstract class Model extends Root
 	 */
 
 
-	protected function addFieldLevelValidationRule(int $RuleNumber = null, array $data = [])
+	protected function addFieldLevelValidationRule(?int $RuleNumber = null, array $data = [])
 	{
 		if ($RuleNumber && array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
 			return false;

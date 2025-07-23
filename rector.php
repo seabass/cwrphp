@@ -19,6 +19,12 @@ return RectorConfig::configure()
 		deadCode: true,
 	)
 
+    ->withPhpVersion(Rector\ValueObject\PhpVersion::PHP_84)
+
+	->withRules([
+         Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector::class,
+	])
+
 	->withSkip([
 
 		//__DIR__ . '/vendor/',
@@ -26,10 +32,7 @@ return RectorConfig::configure()
 
 		LongArrayToShortArrayRector::class,
 		RemoveParentCallWithoutParentRector::class,
+		RemoveParentCallWithoutParentRector::class,
 	])
-
-	->withPhpSets(
-		php84: true,
-	)
 
 ;

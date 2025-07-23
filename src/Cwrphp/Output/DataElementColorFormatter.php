@@ -18,7 +18,7 @@ use Codedungeon\PHPCliColors\Color;
 
 class DataElementColorFormatter
 {
-	public function formatDataElement(\Cwrphp\Data\DataElement $DataElement = null)
+	public function formatDataElement(?\Cwrphp\Data\DataElement $DataElement = null)
 	{
 		// Overrides
 

@@ -88,7 +88,7 @@ class ModelValidator
 
 
 	// Same as code from Model
-	public function addFieldLevelValidationRule(int $RuleNumber = null, array $data = [])
+	public function addFieldLevelValidationRule(?int $RuleNumber = null, array $data = [])
 	{
 		if ($RuleNumber && array_key_exists($RuleNumber, $this->FieldLevelValidationRule_addenda_list)) {
 			return false;

@@ -28,7 +28,7 @@ class DataElementHtmlFormatter
 		return trim(html_escape($value, true));
 	}
 
-	public function formatDataElement(\Cwrphp\Data\DataElement $DataElement = null)
+	public function formatDataElement(?\Cwrphp\Data\DataElement $DataElement = null)
 	{
 		$extra = ''
 			. ' data-cwr-DataElement-Key="' . $this->form_prep($DataElement->key) . '"'

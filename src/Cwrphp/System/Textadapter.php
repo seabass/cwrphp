@@ -46,7 +46,7 @@ class RecordLine
 	}
 
 
-	public function setPrefixCallbackFn(string $PrefixCallbackFn = null)
+	public function setPrefixCallbackFn(?string $PrefixCallbackFn = null)
 	{
 		if (method_exists($this, $PrefixCallbackFn)) {
 			$this->PrefixCallbackFn = $PrefixCallbackFn;
@@ -55,7 +55,7 @@ class RecordLine
 		}
 	}
 
-	public function setSuffixCallbackFn(string $SuffixCallbackFn = null)
+	public function setSuffixCallbackFn(?string $SuffixCallbackFn = null)
 	{
 		if (method_exists($this, $SuffixCallbackFn)) {
 			$this->SuffixCallbackFn = $SuffixCallbackFn;
@@ -152,7 +152,7 @@ class RecordLine
 	}
 
 
-	private function getColorStart(\Cwrphp\Data\DataElement $DataElement = null)
+	private function getColorStart(?\Cwrphp\Data\DataElement $DataElement = null)
 	{
 		$DataElementColorFormatter = new \Cwrphp\Output\DataElementColorFormatter();
 		return $DataElementColorFormatter->formatDataElement($DataElement);
@@ -164,7 +164,7 @@ class RecordLine
 	}
 
 
-	private function getHtmlStart(\Cwrphp\Data\DataElement $DataElement = null)
+	private function getHtmlStart(?\Cwrphp\Data\DataElement $DataElement = null)
 	{
 		$DataElementColorFormatter = new \Cwrphp\Output\DataElementHtmlFormatter();
 		return $DataElementColorFormatter->formatDataElement($DataElement);

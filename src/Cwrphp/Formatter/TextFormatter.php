@@ -15,23 +15,23 @@ class TextFormatter
 		}
 	}
 
-	public static function zerofill(string $string = null, int $length = null, $pad_type = STR_PAD_LEFT)
+	public static function zerofill(?string $string = null, ?int $length = null, $pad_type = STR_PAD_LEFT)
 	{
 		return str_pad($string, $length, "0", $pad_type);
 	}
 
-	public static function padWhitespace(string $string = null, int $length = null, $pad_type = STR_PAD_RIGHT)
+	public static function padWhitespace(?string $string = null, ?int $length = null, $pad_type = STR_PAD_RIGHT)
 	{
 		return str_pad($string, $length, " ", STR_PAD_RIGHT);
 	}
 
 
-	public static function whitespacefill(int $length = null)
+	public static function whitespacefill(?int $length = null)
 	{
 		return str_pad("", $length, " ", STR_PAD_RIGHT);
 	}
 
-	public static function truncate(string $string = null, int $length = null)
+	public static function truncate(?string $string = null, ?int $length = null)
 	{
 		return substr($string, 0, $length);
 	}

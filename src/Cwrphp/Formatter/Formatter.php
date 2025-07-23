@@ -175,7 +175,7 @@ class Formatter
 
 
 	// Field size handling
-	public function padWhitespace(int $length = null)
+	public function padWhitespace(?int $length = null)
 	{
 		if ($length && $this->value) {
 			$this->value = TextFormatter::padWhitespace((string) $this->value, $length);
@@ -184,7 +184,7 @@ class Formatter
 		return $this;
 	}
 
-	public function padZero(int $length = null)
+	public function padZero(?int $length = null)
 	{
 		if ($length) {
 			$this->value = TextFormatter::zerofill((string) $this->value, $length, STR_PAD_LEFT);
@@ -192,7 +192,7 @@ class Formatter
 		return $this;
 	}
 
-	public function truncate(int $length = null)
+	public function truncate(?int $length = null)
 	{
 		if ($this->value) {
 			$this->value = TextFormatter::truncate($this->value, $length);

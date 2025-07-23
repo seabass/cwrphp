@@ -69,7 +69,7 @@ class DataElementHtmlFormatter
 			return $this->span_wrapper('#ccc', '#999', null, $extra);
 		}
 		if (in_array($DataElement->key, ['BatchRequest'])) {
-			return $this->span_wrapper('#ccc', '#444', 'text-bold', null, $extra);
+			return $this->span_wrapper('#ccc', '#444', 'text-bold', null);
 		}
 
 
@@ -140,7 +140,7 @@ class DataElementHtmlFormatter
 			return $this->span_wrapper('#d500af', 'black', null, $extra);
 		}
 		if (in_array($DataElement->key, ['CopyrightNumber'])) {
-			return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
+			return $this->span_wrapper('red', 'black', 'text-bold', null);
 		}
 
 
@@ -151,10 +151,10 @@ class DataElementHtmlFormatter
 				return $this->span_wrapper('#ccc', '#999', null, $extra);
 
 			case FormatData::FORMAT_TYPE_BOOLEAN:
-				return $this->span_wrapper('yellow', 'black', 'text-bold', null, $extra);
+				return $this->span_wrapper('yellow', 'black', 'text-bold', null);
 
 			case FormatData::FORMAT_TYPE_FLAG:
-				return $this->span_wrapper('red', 'black', 'text-bold', null, $extra);
+				return $this->span_wrapper('red', 'black', 'text-bold', null);
 
 			case FormatData::FORMAT_TYPE_DATE:
 			case FormatData::FORMAT_TYPE_TIME:

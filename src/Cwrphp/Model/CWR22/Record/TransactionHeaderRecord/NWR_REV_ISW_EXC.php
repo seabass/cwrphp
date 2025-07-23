@@ -80,8 +80,6 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 		// XRF_Work ID Cross Reference []
 		$this->_addRecord('XRFRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
-		var_dump($this->getExportables());
-		exit;
 
 		// Create DataElements
 		$this->addPrefixData();

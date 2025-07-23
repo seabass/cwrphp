@@ -109,10 +109,8 @@ class ModelValidator
 			// no results yet? validate first
 			$this->populateValidationResults();
 		}
-
-		$isValid = true;
-
-		$FieldLevelValidationRules = $this->getActiveFieldLevelValidationRules();
+		
+		$this->getActiveFieldLevelValidationRules();
 
 		foreach ($this->ModelValidatorResult_list as $ModelValidatorResult) {
 			if ($ModelValidatorResult->getValidationResult() !== true) {

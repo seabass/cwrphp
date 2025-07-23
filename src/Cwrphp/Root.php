@@ -11,7 +11,7 @@
 
 namespace Cwrphp;
 
-require(__DIR__ . '/../../vendor/autoload.php');
+//require(__DIR__ . '/../../vendor/autoload.php');
 
 use Cwrphp\Trait\ConfigTrait;
 use League\CLImate\CLImate;

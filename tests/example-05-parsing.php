@@ -35,7 +35,7 @@ $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\Lo
 	__DIR__,
 ));
 
-$testFileName = "CW00000000_000.V22";
+$testFileName = "WorksCatalogCWR.V21";
 
 // Exist?
 try {

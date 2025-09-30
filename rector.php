@@ -19,10 +19,10 @@ return RectorConfig::configure()
 		deadCode: true,
 	)
 
-    ->withPhpVersion(Rector\ValueObject\PhpVersion::PHP_84)
+	->withPhpVersion(Rector\ValueObject\PhpVersion::PHP_84)
 
 	->withRules([
-         Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector::class,
+		Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector::class,
 	])
 
 	->withSkip([

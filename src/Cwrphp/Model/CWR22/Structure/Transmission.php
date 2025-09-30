@@ -4,24 +4,20 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CWR22\Structure;
 
-use \Cwrphp\Model;
-use \Cwrphp\Model\CWR22\Record as Record;
-use \Cwrphp\Model\CWR22\GenericDataStructure\Collection;
-use \Cwrphp\Model\CWR22\Structure\Group as Group;
-use \Cwrphp\Model\CWR22\Entity as Entity;
+use Cwrphp\Model;
+use Cwrphp\Model\CWR22\Record as Record;
+use Cwrphp\Model\CWR22\GenericDataStructure\Collection;
+use Cwrphp\Model\CWR22\Structure\Group as Group;
+use Cwrphp\Model\CWR22\Entity as Entity;
 
 final class Transmission extends \Cwrphp\Model\Transmission
 {
-	private $currentGroupID = 0;
-
 	public $SendingEntity;
 	public $ReceivingEntity;
 
 	public function __construct()
 	{
 		parent::__construct();
-
-		$this->currentGroupID = 0;
 
 		$this->SendingEntity = new \Cwrphp\Model\CWR22\Entity\SendingEntity($this);
 		$this->ReceivingEntity = new \Cwrphp\Model\CWR22\Entity\ReceivingEntity($this);

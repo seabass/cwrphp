@@ -179,8 +179,7 @@ class FileInterface extends \Cwrphp\Root
 
 		// Test for CW prefix
 		$CW = substr($FilenameBase_chunks[0], 0, 2);
-		if ($CW === 'CW')
-		{
+		if ($CW === 'CW') {
 			$this->Year = (int) substr($FilenameBase_chunks[0], 2, 2);
 			$this->SequenceNumber = (int) substr($FilenameBase_chunks[0], 4, 4);
 			$this->SenderSocietyCode = trim(substr($FilenameBase_chunks[0], 8));

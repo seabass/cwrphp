@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model;
 
-use \Cwrphp\Model;
+use Cwrphp\Model;
 #use \Cwrphp\Model\CWR22\Record as Record;
-use \Cwrphp\Model\Collection;
+use Cwrphp\Model\Collection;
+
 #use \Cwrphp\Model\CWR22\Structure\Group;
 #use \Cwrphp\Model\CWR22\Entity;
 

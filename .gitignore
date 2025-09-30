@@ -5,6 +5,7 @@ vendor
 tests/generated/*
 
 #thumnails
+*.~lock.*
 *thumb_*
 
 

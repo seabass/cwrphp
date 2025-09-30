@@ -23,8 +23,8 @@ final class SWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\SWT_or_OWT
 	private $SWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR $SWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR &$SWR,
 	) {
 		parent::__construct('SWT', $TransactionGroup, $SWR);
 	}

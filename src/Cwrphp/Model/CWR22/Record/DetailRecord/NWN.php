@@ -23,8 +23,8 @@ final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $SWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR $SWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR &$SWR,
 	) {
 		parent::__construct('NWN');
 
@@ -42,6 +42,7 @@ final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
+			"DynamicValue"	=> fn() => $this->SWR->getInterestedPartyNumber(),
 		]);
 
 		$this->_addField('WriterLastName', [
@@ -133,7 +134,55 @@ final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+		/*
+		 * 1. Interested Party # must be entered and must match the Interested Party # of the corresponding SWR record. (RR)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "InterestedPartyNumber",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Interested Party # must be entered and must match the Interested Party # of the corresponding SWR record. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+				new Rules\Equals($this->SWR->getInterestedPartyNumber()),
+			),
+		]);
+
+
+
+		/*
+		 * 2. Writer Name must be entered. (RR)
+		 */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "WriterLastName",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Writer Name must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+
+		/*
+		 * 3. Language code, if entered, must be a valid code from the Language Code Table. (FR)
+		 */
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				true,
+				new Rules\Optional(),
+			),
+		]);
+
+
+
+	}
 
 	/**
 	 * ==============================================

@@ -67,7 +67,7 @@ class ModelValidator
 	}
 
 
-	public function addRuleNumberSuppression(int $RuleNumber)
+	public function addRuleNumberSuppression(string $RuleNumber)
 	{
 		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
 			return false;
@@ -77,7 +77,7 @@ class ModelValidator
 	}
 
 
-	public function removeRuleNumberSuppression(int $RuleNumber)
+	public function removeRuleNumberSuppression(string $RuleNumber)
 	{
 		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
 			unset($this->FieldLevelValidationRule_suppression_list[$RuleNumber]);
@@ -88,7 +88,7 @@ class ModelValidator
 
 
 	// Same as code from Model
-	public function addFieldLevelValidationRule(?int $RuleNumber = null, array $data = [])
+	public function addFieldLevelValidationRule(?string $RuleNumber = null, array $data = [])
 	{
 		if ($RuleNumber && array_key_exists($RuleNumber, $this->FieldLevelValidationRule_addenda_list)) {
 			return false;
@@ -107,7 +107,7 @@ class ModelValidator
 	{
 		if (!$this->ModelValidatorResult_list) {
 			// no results yet? validate first
-			$this->populateValidationResults();
+			$this->validate();
 		}
 
 		$this->getActiveFieldLevelValidationRules();

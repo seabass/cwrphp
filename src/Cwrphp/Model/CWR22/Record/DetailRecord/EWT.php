@@ -23,8 +23,8 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('EWT');
 
@@ -324,7 +324,93 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+
+		/*
+		 * 1. Entire Work Title must be entered. (RR)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "WorkTitle",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Entire Work Title must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+		/*
+		 * 2. If entered, the ISWC of Entire Title must be a valid ISWC. (FR - default to spaces)
+		 */
+
+
+		/*
+		 * 3. If entered, Language Code must match an entry in the Language Code table. (FR- default to spaces)
+		 */
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, Language Code must match an entry in the Language Code table. (FR- default to spaces)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				new Rules\Optional(),
+			),
+		]);
+
+
+
+		/*
+		 * 4. If entered, Writer 1 IPI Name # must match an entry for the Writer in the IPI database. (FR - default to spaces)
+		 */
+
+
+		/*
+		 * 5. If entered, Writer 2 IPI Name # must match an entry for the Writer in the IPI database. (FR - default to spaces)
+		 */
+
+
+		/*
+		 * 6. If entered, Writer 1 IPI Base Number must match an entry in the IPI database. (FR- default to spaces)
+		 */
+
+
+		/*
+		 * 7. If entered, Writer 2 IPI Base Number must match an entry in the IPI database. (FR- default to spaces)
+		 */
+
+
+		/*
+		 * 8. If entered, the Submitter Work Number must uniquely identify the work. (FR- default to spaces)
+		 */
+
+
+		/*
+		 * 9. Entire Work Title must contain only valid ASCII characters from within the ‘Titles’ section of the allowed CIS character set. (RR)
+		 */
+
+
+		/*
+		 * 10. If entered, Writer 1 Last Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
+		 */
+
+
+		/*
+		 * 11. If entered, Writer 1 First Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
+		 */
+
+
+		/*
+		 * 12. If entered, Writer 2 Last Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
+		 */
+
+
+		/*
+		 * 13. If entered, Writer 2 First Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
+		 */
+
+	}
 
 	/**
 	 * ==============================================

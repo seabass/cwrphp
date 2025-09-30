@@ -23,11 +23,10 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	private $NWR;
 
 	public function __construct(
-		$SPU_or_OPU,
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		string $SPU_or_OPU,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
-		// SPU_or_OPU must be in ['SPU', 'OPU']
 		parent::__construct($SPU_or_OPU);
 
 		$this->TransactionGroup = $TransactionGroup;
@@ -299,7 +298,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	public function createNPNRecord()
 	{
 		$NPN = $this->TransactionGroup->createDetailRecord('NPN', $this);
-
+		$NPN->setPublisherSequenceNumber($this->getPublisherSequenceNumber());
 		$this->_data[Model::MODEL_TYPE_RECORD]['NPNRecord'] = $NPN;
 
 		return $NPN;
@@ -520,9 +519,499 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 	public function applyStandardFieldLevelValidationRules()
 	{
+		/*
+		 * 1. Publisher Sequence # must be entered. The first publisher chain on a work must have Publisher Sequence # set to 1. Each subsequent publisher chain must be set to the Publisher Sequence # of the prior publisher chain incremented by 1. (TR)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "PublisherSequenceNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Publisher Sequence # must be entered. The first publisher chain on a work must have Publisher Sequence # set to 1. Each subsequent publisher chain must be set to the Publisher Sequence # of the prior publisher chain incremented by 1. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
-		// TODO: Validation suppression
+
+		/*
+		 * 2. If Record Type is equal to SPU, Interested Party # must be entered. (TR)
+		 */
+		if($this->getRecordType() == 'SPU')
+		{
+			$this->addFieldLevelValidationRule(2, [
+				"FieldName"		=> "InterestedPartyNumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "2. If Record Type is equal to SPU, Interested Party # must be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 3. Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties. (TR)
+		 */
+
+
+
+		/*
+		 * 4. If Record Type is equal to SPU or Publisher Unknown Indicator is not equal to “Y”, Publisher Name must be entered. (TR)
+		 */
+		if($this->getRecordType() == 'SPU' || $this->getPublisherUnknownIndicator === 'Y')
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "PublisherName",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Record Type is equal to SPU or Publisher Unknown Indicator is not equal to “Y”, Publisher Name must be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 3. Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties. (TR)
+
+
+
+		/*
+		 * 5. If Record Type is equal to SPU, Publisher Type must be entered. (TR)
+		 */
+		if($this->getRecordType() == 'SPU')
+		{
+			$this->addFieldLevelValidationRule(5, [
+				"FieldName"		=> "PublisherType",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Record Type is equal to SPU, Publisher Type must be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 6. If Publisher Type is entered in an SPU record, it must match an entry in the Publisher Type table. (TR)
+		 */
+
+
+
+		/*
+		 * 7. If Record Type is equal to SPU, Publisher Unknown Indicator must be blank. (TR)
+		 */
+		if($this->getRecordType() == 'SPU')
+		{
+			$this->addFieldLevelValidationRule(6, [
+				"FieldName"		=> "PublisherType",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Record Type is equal to SPU, Publisher Unknown Indicator must be blank. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Not(new Rules\NotBlank()),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 8. If Record Type is equal to OPU and Publisher Unknown Indicator is entered, it must be equal to “Y” or “N” (FR - default to “N”)
+		 */
+		if($this->getRecordType() == 'OPU')
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "PublisherUnknownIndicator",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "If Record Type is equal to OPU and Publisher Unknown Indicator is entered, it must be equal to “Y” or “N” (FR - default to “N”)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\In(['Y','N']),
+					new Rules\Optional(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 9. If Record Type is equal to OPU and Publisher Unknown Indicator is equal to “Y”, Publisher Name must be blank. (FR - default Publisher Unknown Indicator to “N”)
+		 */
+
+
+
+		/*
+		 * 10. If Publisher IPI Name # is entered, it must match a publisher entry in the IPI database. (FR – default to blank)
+		 */
+		if($this->getPublisherIPINameNumber())
+		{
+			$LookupProcessor_CharacterSet = new LookupProcessor('PublisherIpi');
+			$this->addFieldLevelValidationRule(10, [
+				"FieldName"		=> "PublisherIPINameNumber",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "If Publisher IPI Name # is entered, it must match a publisher entry in the IPI database. (FR – default to blank)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\In($LookupProcessor_CharacterSet->getDataKeys()),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 11. If Submitter Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring party or it must match an identifier in the AGR transaction. (FR - default to spaces)
+		 */
+
+
+
+		/*
+		 * 12. If entered, PR Affiliation Society # must match an entry in the Society Code table. (FR – default to spaces)
+		 */
+
+
+
+		/*
+		 * 13. PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 05000 (50.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
+		 */
+		$this->addFieldLevelValidationRule(13, [
+			"FieldName"		=> "PRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 05000 (50.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,5000),
+			),
+		]);
+
+
+
+		/*
+		 * 14. Edit has been removed.
+		 */
+
+
+
+		/*
+		 * 15. If entered, MR Affiliation Society # must match an entry in the Society Code table (FR – default to spaces)
+		 */
+
+
+
+		/*
+		 * 16. MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
+		 */
+		$this->addFieldLevelValidationRule(16, [
+			"FieldName"		=> "MRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
+
+
+
+		/*
+		 * 17. If entered, SR Affiliation Society # must match an entry in the Society Code table. (FR – default to spaces)
+		 */
+
+
+
+		/*
+		 * 18. SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
+		 */
+		$this->addFieldLevelValidationRule(18, [
+			"FieldName"		=> "SRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
+
+
+
+		/*
+		 * 19. All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)
+		 */
+		if(!in_array($this->getPublisherType(), ['E', 'AQ']))
+		{
+			$this->addFieldLevelValidationRule(19.1, [
+				"FieldName"		=> "PRCollectionShare",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Intval(),
+					new Rules\Equals(0),
+				),
+			]);
+			$this->addFieldLevelValidationRule(19.2, [
+				"FieldName"		=> "MRCollectionShare",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Intval(),
+					new Rules\Equals(0),
+				),
+			]);
+			$this->addFieldLevelValidationRule(19.2, [
+				"FieldName"		=> "SRCollectionShare",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Intval(),
+					new Rules\Equals(0),
+				),
+			]);
+		}
+
+
+		/*
+		 * 20. If entered, Special Agreement Indicator must match an entry in the Special Agreement Indicator table. (FR - default to spaces)
+		 */
+
+
+
+		/*
+		 * 21. If entered, First Recording Refusal Ind must be equal to Y or N. (FR - default to spaces)
+		 */
+		$this->addFieldLevelValidationRule(21, [
+			"FieldName"		=> "FirstRecordingRefusalIndicator",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, First Recording Refusal Ind must be equal to Y or N. (FR - default to spaces)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In(['Y','N']),
+			),
+		]);
+
+
+
+		/*
+		 * 22. Edit has been removed.
+		 */
+
+
+
+		/*
+		 * 23. If entered, Tax ID must be numeric. (FR - default to zeros)
+		 */
+		$this->addFieldLevelValidationRule(23, [
+			"FieldName"		=> "TaxIDNumber",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, Tax ID must be numeric. (FR - default to zeros)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+			),
+		]);
+
+
+
+		/*
+		 * 24. If Publisher IPI Base Number is entered, it must match an entry in the IPI database. (FR)
+		 */
+
+
+
+		/*
+		 * 25. If International Standard Agreement Code is entered, it must match an entry in the international agreements database. (FR - default to spaces).
+		 */
+
+
+
+		/*
+		 * 26. If Society-Assigned Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring publisher. (FR - default to spaces)
+		 */
+
+
+
+		/*
+		 * 27. If Record Type is “OPU”, Special Agreements Indicator can only be “L” or blank. (FR - default to space)
+		 */
+		if($this->getRecordType() == 'OPU') {
+			$this->addFieldLevelValidationRule(21, [
+				"FieldName"		=> "SpecialAgreementIndicator",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "If Record Type is “OPU”, Special Agreements Indicator can only be “L” or blank. (FR - default to space)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\Equals('L'),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 28. If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)
+		 */
+		if($this->getRecordType() == 'OPU') {
+			$this->addFieldLevelValidationRule(21, [
+				"FieldName"		=> "PublisherType",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\Equals('E'),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 29. If the Publisher Name matches the name of a society in the Society Code table, and the Publisher IPI Name # is missing or invalid, then the registration is invalid. (TR)
+		 */
+
+
+
+		/*
+		 * 30. If Agreement Type is entered, it must match an entry in the Agreement Type table. (FR)
+		 */
+		$LookupProcessor_AgreementType = new LookupProcessor('AgreementType');
+		$this->addFieldLevelValidationRule(30, [
+			"FieldName"		=> "AgreementType",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If Agreement Type is entered, it must match an entry in the Agreement Type table. (FR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
+			),
+		]);
+
+
+
+		/*
+		 * 31. If USA License Ind is entered, it must match a value in the USA License Indicator table. (FR)
+		 */
+		$LookupProcessor_USALicenseIndicator = new LookupProcessor('USALicenseIndicator');
+		$this->addFieldLevelValidationRule(31, [
+			"FieldName"		=> "USALicenseIndicator",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If USA License Ind is entered, it must match a value in the USA License Indicator table. (FR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
+			),
+		]);
+
+
+
+		/*
+		 * 32. If the role code is ‘AQ’, this SPU record must follow an SPU record with a role code of ‘E’. (TR)
+		 */
+		if($this->getPublisherType() == 'AQ')
+		{
+			$this->addFieldLevelValidationRule(21, [
+				"FieldName"		=> "PublisherType",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\Equals('E'),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 33. For registrations to GEMA only - If Agreement Type is equal to “PS”, the Submitter Agreement Number must be entered and must match an entry in a corresponding AGR-record. (TR - GEMA only)
+		 */
+		// TODO: Bumping to receiver-specific validation rules
+
+
+
+		/*
+		 * 34. For registrations to GEMA only – If Record Type is equal to “SPU” and Publisher Type is equal to “SE”, an Agreement Type must be entered. (TR – GEMA only).
+		 */
+		// TODO: Bumping to receiver-specific validation rules
+
+
+
+		/*
+		 * 35. Edit has been removed.
+		 */
+
+
+
+		/*
+		 * 36. Edit has been replaced
+		 */
+
+
+
+		/*
+		 * 37. If entered, Publisher Name must contain only valid ASCII characters from within the “Names” section of the allowed CIS character set (TR)
+		 */
+
+
+
+		/*
+		 * 38. For registrations to SACEM only – If Record Type is equal to “SPU” and Publisher Type is equal to “SE”, an Agreement Type must be entered. All SPU records for final Sub-Publishers in the FR must supply pre-notified Society-assigned Agreement Number. (TR – SACEM only).
+		 */
+		// TODO: Bumping to receiver-specific validation rules
+
+
+
+		/*
+		 * 39. Edit Replaced (see 46)
+		 */
+
+
+
+		/*
+		 * 40. If Record Type is equal to SPU and is the collecting publisher the Publisher IPI Name Number must be entered. (TR)
+		 */
+		if($this->getRecordType() == 'SPU')
+			// TODO: extra conditional for collection shares > 0
+		{
+			$this->addFieldLevelValidationRule(40, [
+				"FieldName"		=> "PublisherIPINameNumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Record Type is equal to SPU and is the collecting publisher the Publisher IPI Name Number must be entered. (TR)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\Equals('E'),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 41. For registrations to Societies requiring Society Assigned Agreement Numbers only: A Society Assigned Agreement Number must be provided missing on SPU (TR)
+		 */
+
+
+
+		/*
+		 * 42. For registrations to Societies requiring Society Assigned Agreement Numbers only:– The provided Society Assigned Agreement Number must be not represent a terminated agreement (TR)
+		 */
+
+
+
+		/*
+		 * 43. For registrations to Societies requiring Society Assigned Agreement Numbers only: The provided Society Assigned Agreement Number must exist in the Society system (TR)
+		 */
+
+
+
+		/*
+		 * 44. For registrations to Societies requiring Society Assigned Agreement Numbers only:– The claimed territory on the provided Society Assigned Agreement Number must be included in the agreement on file at the Society (TR)
+		 */
+
+
+
+		/*
+		 * 45. For registrations to ICE Societies only – The Society Assigned Agreement Number must refer to the quoted combination of Submitter, Assignor and Agreement number on SPU on transaction (TR – ICE only) For registrations to SACEM only: The IPI-name-number provided for the Original Publisher SPU must be equal to the assignor IPI-name-number for the agreement represented by the first 7 characters of the Society Provided Agreement Number.
+		 */
+		// TODO: Bumping to receiver-specific validation rules
+
+
+
+		/*
+		 * 46. For registrations to SACEM only: The IPI-name-number provided for the Sub-Publisher SPU must be equal to the assignee IPI-name-number for the agreement represented by the last 7 characters of the Society Provided Agreement Number.
+		 */
+		// TODO: Bumping to receiver-specific validation rules
+
 
 
 

@@ -25,14 +25,14 @@ class FieldLevelValidationRule
 {
 	private $Record;
 
-	protected $RecordType;
-	protected $RuleNumber;
-	protected $FieldName;
-	protected $Rules;
-	protected $ErrorLevel;
-	protected $Description;
+	protected string $RecordType;
+	protected string $RuleNumber;
+	protected string$FieldName;
+	protected mixed $Rules;
+	protected string $ErrorLevel;
+	protected string $Description;
 
-	protected $IsEnabled;
+	protected bool $IsEnabled;
 	protected $EnabledQualifier;
 
 	public const DefaultEnabledQualifier = "Enabled by Default";
@@ -92,33 +92,44 @@ class FieldLevelValidationRule
 
 	public function validate()
 	{
-		// IMPORTANT: FieldLevalValidation uses the internally stored value, not the formatted field
+		// IMPORTANT: FieldLevelValidation uses the internally stored value, not the formatted field
 
 		$FormattedValue = $this->getFormattedValue();
 
 		// We trim whitespace
-		$FormattedValue = trim($FormattedValue);
+		//$FormattedValue = trim($FormattedValue);
 
 
 		// We run validation for provided Rules
-		$this->Rules->validate($FormattedValue);
-		if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
-			// Required, cannot be blank.
-			// Chain rules together
-			return (new Rules\AllOf(
-				$this->Rules,
-				new Rules\notBlank(),
-				//new Rules\notOptional(),
-			))->validate($FormattedValue);
-		} else {
-			// If there's a value, validate it.
-			// If it's blank, return true
-			return (new Rules\AnyOf(
-				$this->Rules,
-				new Rules\Equals(""),
-				//new Rules\notOptional(),
-			))->validate($FormattedValue);
+		//$result = $this->Rules->validate($FormattedValue);
+		//var_dump($result);
+
+		$ValidationResult = true;
+		$ValidationResultMessages = [];
+
+		try {
+			if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
+				// Required, cannot be blank.
+				// Chain rules together
+				(new Rules\AllOf(
+					$this->Rules,
+					new Rules\notBlank(),
+					//new Rules\notOptional(),
+				))->assert($FormattedValue);
+			} else {
+				// If there's a value, validate it.
+				// If it's blank, return true
+				(new Rules\AnyOf(
+					$this->Rules,
+					new Rules\Equals(""),
+					//new Rules\notOptional(),
+				))->assert($FormattedValue);
+			}
+		} catch(NestedValidationException $exception) {
+			$ValidationResult = false;
+			$ValidationResultMessages = $exception->getFullMessage();
 		}
+		return [$ValidationResult, $ValidationResultMessages];
 	}
 
 

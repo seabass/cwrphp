@@ -25,8 +25,8 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('REC');
 

@@ -23,8 +23,8 @@ final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $SPU;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU $SPU,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU &$SPU,
 	) {
 		parent::__construct('NPN');
 
@@ -51,6 +51,7 @@ final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher.",
+			"DynamicValue"	=> fn() => $this->SPU->getInterestedPartyNumber(),
 		]);
 
 		$this->_addField('PublisherName', [
@@ -133,7 +134,68 @@ final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+		/*
+		 * 1. Publisher Sequence # must be entered and must match the Publisher Sequence # of the corresponding SPU record. (RR)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "PublisherSequenceNumber",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Publisher Sequence # must be entered and must match the Publisher Sequence # of the corresponding SPU record. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+		/*
+		 * 2. Interested Party # must be entered and must match the Interested Party # of the corresponding SPU record. (RR)
+		 */
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "InterestedPartyNumber",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Interested Party # must be entered and must match the Interested Party # of the corresponding SPU record. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+				new Rules\Equals($this->SPU->getInterestedPartyNumber()),
+			),
+		]);
+
+
+
+		/*
+		 * 3. Publisher Name must be entered. (RR)
+		 */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "PublisherName",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Publisher Name must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+
+		/*
+		 * 4. Language code, if entered, must be a valid code from the Language Code Table. (FR)
+		 */
+
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(4, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				true,
+				new Rules\Optional(),
+			),
+		]);
+
+	}
+	
 
 	/**
 	 * ==============================================

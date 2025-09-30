@@ -23,8 +23,8 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('ORN');
 
@@ -413,7 +413,174 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+		/*
+		 * 1. Intended Purpose must be entered and must match an entry in the Intended Purpose Table. (RR)
+		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "IntendedPurpose",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Intended Purpose must be entered and must match an entry in the Intended Purpose Table. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+		/*
+		 * 2. Edit has been removed.
+		 */
+
+
+
+		/*
+		 * 3. Edit has been removed.
+		 */
+
+
+
+		/*
+		 * 4. If Intended Purpose is equal to “LIB” (Library Work), CD Identifier is required. (RR)
+		 */
+		if($this->getIntendedPurpose() == 'LIB')
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "CDIdentifier",
+				"ErrorLevel"	=> "RR",
+				"Description"	=> "If Intended Purpose is equal to “LIB” (Library Work), CD Identifier is required. (RR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 5. If entered, Cut Number must be numeric. (FR)
+		 */
+		$this->addFieldLevelValidationRule(5, [
+			"FieldName"		=> "CutNumber",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, Cut Number must be numeric. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\Numeric(),
+				true,
+				new Rules\Optional(),
+			),
+		]);
+
+
+
+		/*
+		 * 6. If entered, BLTVR must contain one of “B” for background, “L” for logo, or “T” for theme, “V” for visual or “R” for rolled up cues. (FR)
+		 */
+		$this->addFieldLevelValidationRule(6, [
+			"FieldName"		=> "BLTVR",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, BLTVR must contain one of “B” for background, “L” for logo, or “T” for theme, “V” for visual or “R” for rolled up cues. (FR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In(['B', 'L', 'T', 'V', 'R']),
+				new Rules\Optional(),
+			),
+		]);
+
+
+
+		/*
+		 * 7. If entered, the V-ISAN must be valid. (FR)
+		 */
+
+
+
+		/*
+		 * 8. If entered, Year of Production must be a valid year. (FR)
+		 */
+		$this->addFieldLevelValidationRule(5, [
+			"FieldName"		=> "YearofProduction",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, Year of Production must be a valid year. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\Between(1000,9999),
+				true,
+				new Rules\Optional(),
+			),
+		]);
+
+
+
+		/*
+		 * 9. If entered, AVI Key must match an entry in the AV Index. (FR)
+		 */
+
+
+
+		/*
+		 * 10. Production Title or Library must be entered. (RR)
+		 */
+
+		// TODO: discern between either; Record validation, not field validation
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "ProductionTitle",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Production Title or Library must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "Library",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Production Title or Library must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+		/*
+		 * 11. If entered, Production Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set. (RR)
+		 */
+
+
+
+		/*
+		 * 12. If entered, Episode Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set. (FR)
+		 */
+
+
+
+		/*
+		 * 13. If Intended Purpose is equal to “FIL” or “TEL” then a Production Title must be entered (TR).
+		 */
+
+		if(in_array($this->getIntendedPurpose(), ['FIL', 'TEL']))
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "ProductionTitle",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Intended Purpose is equal to “FIL” or “TEL” then a Production Title must be entered (TR).",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+		/*
+		 * 14. If entered, the V-ISAN must be valid. (FR)
+		 */
+
+
+
+		/*
+		 * 15. If Entered, The EIDR must be valid. (FR)
+		 */
+
+
+
+	}
 
 	/**
 	 * ==============================================

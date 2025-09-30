@@ -354,19 +354,20 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		if ($this->__getFieldFormattedValue('SenderType') == "PB") {
 			$expected_SenderName = null;
 			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
-			/*
-			if ($foundValue) {
+			
+			if ($foundValue && array_key_exists('SenderName', $foundValue)) {
+				// Lookup
 				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
 			} else {
 				// throw stuff around
-			}*/
+			}
 
 			$this->addFieldLevelValidationRule(5, [
 				"FieldName"		=> "SenderName",
 				"ErrorLevel"	=> "ER",
 				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
 				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($foundValue),
+					new Rules\Equals($expected_SenderName),
 				),
 			]);
 		}
@@ -379,18 +380,18 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			$expected_SenderName = null;
 			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
 
-			if ($foundValue) {
-				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
+			if ($foundValue && array_key_exists('SenderName', $foundValue)) {
+				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
 			} else {
 				// throw stuff around
 			}
 
-			$this->addFieldLevelValidationRule(5, [
+			$this->addFieldLevelValidationRule(6, [
 				"FieldName"		=> "SenderName",
 				"ErrorLevel"	=> "ER",
 				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
 				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($foundValue),
+					new Rules\Equals($expected_SenderName),
 				),
 			]);
 		}

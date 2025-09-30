@@ -21,11 +21,33 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup)
+	private $TER_OR_AGR_flag;
+	private $TER;
+	private $AGR;
+
+	public function __construct(
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\TER|\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR &$TER_OR_AGR,
+	)
 	{
 		parent::__construct('IPA');
 
 		$this->TransactionGroup = $TransactionGroup;
+
+		// TER/AGR switcher
+		if($TER_OR_AGR)
+		{
+			if($TER_OR_AGR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\TER) {
+				$this->TER_OR_AGR_flag = 'TER';
+				$this->TER = $TER_OR_AGR;
+			}
+			if($TER_OR_AGR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\AGR) {
+				$this->TER_OR_AGR_flag = 'AGR';
+				$this->AGR = $TER_OR_AGR;
+			}
+		}
+
 
 		$this->_addRecord('NPARecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
@@ -305,6 +327,15 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 1. Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)
 		 */
+		$LookupProcessor_AgreementRole = new LookupProcessor('AgreementRole');
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "AgreementRole",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_AgreementRole->getDataKeys()),
+			),
+		]);
 
 
 		/**
@@ -320,6 +351,26 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 4. The Interested Party Writer First Name entry is only allowed if the Agreement type is “OS” or “OG” and the Agreement Role Code is Assignor. (FR)
 		 */
+		if($this->AGR && in_array($this->AGR->getAgreementType(), ['OS', 'OG']) && $this->getAgreementRole() == 'AS')
+		{
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "InterestedPartyFirstName",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		} else {
+			$this->addFieldLevelValidationRule(4, [
+				"FieldName"		=> "InterestedPartyFirstName",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Not(new Rules\NotBlank()),
+				),
+			]);
+		}
 
 
 		/**
@@ -330,6 +381,15 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 6. PR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
 		 */
+		$this->addFieldLevelValidationRule(6, [
+			"FieldName"		=> "PRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "PR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
 
 
 		/**
@@ -340,6 +400,15 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 8. The MR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
 		 */
+		$this->addFieldLevelValidationRule(8, [
+			"FieldName"		=> "MRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "MR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
 
 
 		/**
@@ -350,6 +419,15 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 10. The SR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
 		 */
+		$this->addFieldLevelValidationRule(10, [
+			"FieldName"		=> "SRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "SR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
 
 
 		/**
@@ -375,11 +453,27 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 15. Interested Party Last Name must be entered. (TR)
 		 */
+		$this->addFieldLevelValidationRule(15, [
+			"FieldName"		=> "InterestedPartyLastName",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Interested Party Last Name must be entered. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
 		 * 16. Interested Party # must be entered (TR)
 		 */
+		$this->addFieldLevelValidationRule(16, [
+			"FieldName"		=> "InterestedPartyNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Interested Party # must be entered (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**

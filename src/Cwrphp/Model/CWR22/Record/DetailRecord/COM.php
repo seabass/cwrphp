@@ -23,8 +23,8 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('COM');
 
@@ -312,14 +312,17 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 
 
-		// Record Level Validation
-		/**
-		 * 1. COM records can only be entered for works where the Composite Type is entered. (RR)
-		 */
-
 		/**
 		 * 1. Title must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "Title",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Title must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
@@ -335,6 +338,14 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 4. Writer 1: Last Name must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "Writer1LastName",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Writer 1: Last Name must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
@@ -350,6 +361,17 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 7. Writer 2 Last Name is required if Writer 2 First Name is entered. (FR - default both names to blank)
 		 */
+		if($this->getWriter2FirstName())
+		{
+			$this->addFieldLevelValidationRule(1, [
+				"FieldName"		=> "Writer2LastName",
+				"ErrorLevel"	=> "FR",
+				"Description"	=> " Writer 2 Last Name is required if Writer 2 First Name is entered. (FR - default both names to blank)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
 
 
 		/**

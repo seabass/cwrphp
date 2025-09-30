@@ -23,8 +23,8 @@ final class IND extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $INS;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\INS $INS,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\INS &$INS,
 	) {
 		parent::__construct('IND');
 

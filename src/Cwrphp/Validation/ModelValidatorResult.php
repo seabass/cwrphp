@@ -14,12 +14,15 @@ namespace Cwrphp\Validation;
 class ModelValidatorResult
 {
 	private $FieldLevelValidationRule;
+
 	private $ValidationResult;
+	private $ValidationResultMessages;
 
 	public function __construct(FieldLevelValidationRule $FieldLevelValidationRule)
 	{
 		$this->FieldLevelValidationRule = $FieldLevelValidationRule;
-		$this->ValidationResult = $FieldLevelValidationRule->validate();
+		$validation_response = $FieldLevelValidationRule->validate();
+		list($this->ValidationResult, $this->ValidationResultMessages) = $validation_response;
 	}
 
 	public function getFieldLevelValidationRule()
@@ -30,5 +33,10 @@ class ModelValidatorResult
 	public function getValidationResult()
 	{
 		return $this->ValidationResult;
+	}
+
+	public function getValidationResultMessages()
+	{
+		return $this->ValidationResultMessages;
 	}
 }

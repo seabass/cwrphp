@@ -23,8 +23,8 @@ final class NCT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $COM;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\COM $COM,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\COM &$COM,
 	) {
 		parent::__construct('NCT');
 
@@ -101,23 +101,33 @@ final class NCT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function applyStandardFieldLevelValidationRules()
 	{
-
-
-		// TODO: Validation suppression
-
 		/**
 		 * 1. Title must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "Title",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Title must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
 		 * 2. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
 		 */
-
-
-
-
-
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				true,
+				new Rules\Optional(),
+			),
+		]);
 	}
 
 

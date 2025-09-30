@@ -21,13 +21,14 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup)
+	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup)
 	{
 		parent::__construct('AGR');
 
 		$this->TransactionGroup = $TransactionGroup;
 
 		// Create Records and Structures (in order of export)
+		$this->_addRecord('AGRRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 		$this->_addRecord('TERRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
 
@@ -189,6 +190,20 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	 * SUB-RECORD COORDINATION
 	 * ==============================================
 	 */
+	public function countIPARecords()
+	{
+		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['IPARecords']);
+	}
+	public function createIPARecord()
+	{
+		$IPA = $this->TransactionGroup->createDetailRecord('IPA', $this);
+		$IPA->setTransactionSequenceNumber($this->countIPARecords() + 1);
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['IPARecords'][] = $IPA;
+		return $IPA;
+	}
+
+
 	public function countTERRecords()
 	{
 		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['TERRecords']);
@@ -383,11 +398,17 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	public function applyStandardFieldLevelValidationRules()
 	{
 
-
-		// TODO: Validation suppression
 		/**
 		 * 1. Submitter Agreement Number must be entered and must be unique within the submitter’s database. (TR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "SubmitterAgreementNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Submitter Agreement Number must be entered and must be unique within the submitter’s database. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
@@ -398,6 +419,15 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 3. Agreement Type must be entered and must be a valid entry in the Agreement Type Table. (TR)
 		 */
+		$LookupProcessor_AgreementType = new LookupProcessor('AgreementType');
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "AgreementType",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Agreement Type must be entered and must be a valid entry in the Agreement Type Table. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
+			),
+		]);
 
 
 		/**
@@ -408,6 +438,14 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 5. The Agreement Start Date must be entered for all agreement types. (TR)
 		 */
+		$this->addFieldLevelValidationRule(5, [
+			"FieldName"		=> "AgreementDateStart",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "The Agreement Start Date must be entered for all agreement types. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
@@ -423,16 +461,46 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 8. Prior Royalty Status must be entered, and must be “N” for none, or “A” for all, or “D” for date. (TR)
 		 */
+		$LookupProcessor_PriorRoyaltyStatus = new LookupProcessor('PriorRoyaltyStatus');
+		$this->addFieldLevelValidationRule(8, [
+			"FieldName"		=> "PriorRoyaltyStatus",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Prior Royalty Status must be entered, and must be “N” for none, or “A” for all, or “D” for date. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_PriorRoyaltyStatus->getDataKeys()),
+			),
+		]);
 
 
 		/**
 		 * 9. If the Prior Royalty Status is “D”, the Prior Royalty Start Date must be entered and must be earlier than the Agreement Start Date. (TR)
 		 */
+		if($this->getPriorRoyaltyStatus() == 'D')
+		{
+			$this->addFieldLevelValidationRule(9, [
+				"FieldName"		=> "PriorRoyaltyStartDate",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If the Prior Royalty Status is “D”, the Prior Royalty Start Date must be entered and must be earlier than the Agreement Start Date. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
 
 
 		/**
 		 * 10. If the Prior Royalty Status is “N” or “A”, the Prior Royalty Start Date must not be entered. (TR)
 		 */
+		if(in_array($this->getPriorRoyaltyStatus(), ['N', 'A']))
+		{
+			$this->addFieldLevelValidationRule(9, [
+				"FieldName"		=> "PriorRoyaltyStartDate",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If the Prior Royalty Status is “N” or “A”, the Prior Royalty Start Date must not be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Not(new Rules\NotBlank()),
+				),
+			]);
 
 
 		/**
@@ -443,6 +511,17 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 12. If Prior Royalty Start Date is entered, Prior Royalty Status must be “D”. (TR)
 		 */
+		if($this->getPriorRoyaltyStartDate())
+		{
+			$this->addFieldLevelValidationRule(9, [
+				"FieldName"		=> "PriorRoyaltyStatus",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Prior Royalty Start Date is entered, Prior Royalty Status must be “D”. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals('D'),
+				),
+			]);
+		}
 
 
 		/**
@@ -468,6 +547,17 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 17. If Post-Term Collection End Date is entered, Post-term Collection Status must be “D”. (TR)
 		 */
+		if($this->getPostTermCollectionEndDate())
+		{
+			$this->addFieldLevelValidationRule(17, [
+				"FieldName"		=> "PostTermCollectionStatus",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "If Post-Term Collection End Date is entered, Post-term Collection Status must be “D”. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals('D'),
+				),
+			]);
+		}
 
 
 		/**
@@ -478,26 +568,71 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		/**
 		 * 19. If entered, the Sales/Manufacture Clause must be “S” or “M”. (FR- default to space)
 		 */
+		$LookupProcessor_SalesManufactureClause = new LookupProcessor('SalesManufactureClause');
+		$this->addFieldLevelValidationRule(19, [
+			"FieldName"		=> "SalesManufactureClause",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "If entered, the Sales/Manufacture Clause must be “S” or “M”. (FR- default to space)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_SalesManufactureClause->getDataKeys()),
+			),
+		]);
 
 
 		/**
 		 * 20. The Sales/Manufacture Clause must be entered for Agreement Type “OS” or “PS”. (TR)
 		 */
+		if(in_array($this->getAgreementType(), ['OS', 'PS']))
+		{
+			$this->addFieldLevelValidationRule(19, [
+				"FieldName"		=> "SalesManufactureClause",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "The Sales/Manufacture Clause must be entered for Agreement Type “OS” or “PS”. (TR)",
+				"Rules"			=> new Rules\AnyOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
 
 
 		/**
 		 * 21. Number of works must be numeric and greater than zero. (TR)
 		 */
+		$this->addFieldLevelValidationRule(21, [
+			"FieldName"		=> "NumberOfWorks",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Number of works must be numeric and greater than zero. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\GreaterThan(0),
+			),
+		]);
 
 
 		/**
 		 * 22. If Shares change is entered, it must be “Y” or “N”. (FR - default to “N”)
 		 */
+		$this->addFieldLevelValidationRule(22, [
+			"FieldName"		=> "PriorRoyaltyStatus",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "If Shares change is entered, it must be “Y” or “N”. (FR - default to “N”)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In(['Y', 'N']),
+			),
+		]);
+
 
 
 		/**
 		 * 23. If Advance Given is entered, it must be “Y” or “N”. (FR - default to “N”)
 		 */
+		$this->addFieldLevelValidationRule(23, [
+			"FieldName"		=> "AdvanceGiven",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "If Advance Given is entered, it must be “Y” or “N”. (FR - default to “N”)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In(['Y', 'N']),
+			),
+		]);
 
 
 		/**

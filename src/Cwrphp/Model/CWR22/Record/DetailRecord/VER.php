@@ -26,8 +26,8 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NOWRecords;	// NOW_Non-Roman_Alphabet_Other_Writer_Name
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('VER');
 
@@ -331,13 +331,16 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	{
 
 		/**
-		 * Field Level Validation
-		 */
-
-
-		/**
 		 * 1. Original Work Title must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "OriginalWorkTitle",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Original Work Title must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
@@ -348,11 +351,16 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 3. If entered, Language Code must match an entry in the Language Code table. (FR- default to spaces)
 		 */
-
-
-		/**
-		 * Version 2.0 Edits
-		 */
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If entered, Language Code must match an entry in the Language Code table. (FR- default to spaces)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				new Rules\Optional(),
+			),
+		]);
 
 
 		/**

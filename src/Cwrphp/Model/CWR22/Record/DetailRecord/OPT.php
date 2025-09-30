@@ -24,8 +24,8 @@ final class OPT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $SPU;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU $SPU,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU &$SPU,
 	) {
 		parent::__construct('OPT');
 
@@ -43,14 +43,15 @@ final class OPT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
+			"DynamicValue"	=> fn() => $this->SPU->getInterestedPartyNumber(),
 		]);
 		$this->_addField('Constant', [
 			"Name"			=> "Constant",
 			"Start"			=> 29,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Set this field equal to spaces.",
 		]);
 
 		$this->_addField('PRCollectionShare', [
@@ -217,7 +218,151 @@ final class OPT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+		/*
+		 * 1. When entered, SPT records must follow an SPU, NPN or SPT record. (TR)
+		 */
+
+
+		/*
+		 * 2. The Interested Party # must be entered and must be equal to the Interested Party # on the previous SPU record. (TR)
+		 */
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "InterestedPartyNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "2. The Interested Party # must be entered and must be equal to the Interested Party # on the previous SPU record. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+				new Rules\Equals($this->SPU->getInterestedPartyNumber()),
+			),
+		]);
+
+
+		/*
+		 * 3. Edit has been removed.
+		 */
+
+
+		/*
+		 * 4. Edit has been removed.
+		 */
+
+
+		/*
+		 * 5. Edit has been removed.
+		 */
+
+
+		/*
+		 * 6. PR Collection Share must be between 00000 (0%) and 5000 (50%). (TR)
+		 */
+		$this->addFieldLevelValidationRule(6, [
+			"FieldName"		=> "PRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "PR Collection Share must be between 00000 (0%) and 5000 (50%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,5000),
+			),
+		]);
+
+
+		/*
+		 * 7. MR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)
+		 */
+		$this->addFieldLevelValidationRule(7, [
+			"FieldName"		=> "MRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "MR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
+
+
+		/*
+		 * 8. SR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)
+		 */
+		$this->addFieldLevelValidationRule(8, [
+			"FieldName"		=> "MRCollectionShare",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "SR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Intval(),
+				new Rules\Between(0,10000),
+			),
+		]);
+
+
+		/*
+		 * 9. TIS Numeric Code must be entered and must match an entry in the TIS database. (TR)
+		 */
+		$LookupProcessor_TISNumericCode = new LookupProcessor('TISNumericCode');
+		$this->addFieldLevelValidationRule(9, [
+			"FieldName"		=> "TISNumericCode",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "TIS Numeric Code must be entered and must match an entry in the TIS database. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_TISNumericCode->getDataKeys()),
+			),
+		]);
+
+
+		/*
+		 * 10. Inclusion/Exclusion Indicator must be entered and must be either “E” for excluded or “I” for included. (TR)
+		 */
+		$LookupProcessor_InclusionExclusionIndicator = new LookupProcessor('InclusionExclusionIndicator');
+		$this->addFieldLevelValidationRule(10, [
+			"FieldName"		=> "InclusionExclusionIndicator",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Inclusion/Exclusion Indicator must be entered and must be either “E” for excluded or “I” for included. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_InclusionExclusionIndicator->getDataKeys()),
+			),
+		]);
+
+
+		/*
+		 * 11. If Shares change is entered, it must be set to “Y” or “N”. (FR - default – “N”)
+		 */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "If Shares change is entered, it must be set to “Y” or “N”. (FR - default – “N”)",
+			"Rules"			=> new Rules\When(
+				new Rules\In(['Y','N']),
+				true,
+				new Rules\Optional(),
+			),
+		]);
+
+
+		/*
+		 * 12. Sequence # must be present. (RR)
+		 */
+		$this->addFieldLevelValidationRule(12, [
+			"FieldName"		=> "SequenceNumber",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Sequence # must be present. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
+
+		/*
+		 * 13. Sequence # must be 1 for the first SPT/OPT after an SPU/OPU, and increment by 1 for each subsequent SPT. (RR)
+		 */
+
+
+		/*
+		 * 14. When entered, OPT records must follow an SPU, NPN, SPT, OPU or OPT record. (TR)
+		 */
+
+
+	}
 
 	/**
 	 * ==============================================

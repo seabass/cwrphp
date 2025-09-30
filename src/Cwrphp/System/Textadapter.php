@@ -219,9 +219,7 @@ class Textadapter extends \Cwrphp\Root
 			return false;
 		}
 
-
 		if (!method_exists($Model, 'getExportables')) {
-			var_dump($Model);
 			die('Model does not have getExportables fn');
 		}
 

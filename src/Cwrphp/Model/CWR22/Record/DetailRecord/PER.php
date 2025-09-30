@@ -23,8 +23,8 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('PER');
 
@@ -135,10 +135,17 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	public function applyStandardFieldLevelValidationRules()
 	{
 
-
 		/**
 		 * 1. Performing Artist Last Name must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "PerformingArtistLastName",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Performing Artist Last Name must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**

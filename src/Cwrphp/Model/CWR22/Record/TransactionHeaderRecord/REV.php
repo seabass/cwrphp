@@ -21,7 +21,7 @@ final class REV extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_R
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup)
+	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup)
 	{
 		parent::__construct('REV', $TransactionGroup);
 	}

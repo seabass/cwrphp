@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Model\CWR22\Structure;
 
 use ReflectionClass;
+use ReflectionMethod;
 use Cwrphp\Model;
 use Cwrphp\Model\CWR22\Record;
 use Cwrphp\Data\DataElement;
@@ -42,11 +43,32 @@ final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 	// Takes optional args that are passed to the new DetailRecord
 	public function createDetailRecord($DetailRecordType)
 	{
-		$params = func_get_args();
-		$params[0] = $this; // override $DetailRecordType with this
+		$args = func_get_args();
+		$args[0] = $this; // override $DetailRecordType with this
 
-		$rc = new ReflectionClass('\Cwrphp\Model\CWR22\Record\DetailRecord\\' . $DetailRecordType);
-		$DetailRecord = $rc->newInstanceArgs($params);
+		// Get the class and constructor params
+		$class_name = '\Cwrphp\Model\CWR22\Record\DetailRecord\\' . $DetailRecordType;
+		$ReflectionMethod = new ReflectionMethod($class_name,  '__construct');
+
+		$params = $ReflectionMethod->getParameters();
+		
+		$newInstanceArgs = [];
+
+		foreach($params as $key => $param)
+		{
+			if ($param->isPassedByReference())
+			{
+				$newInstanceArgs[$key] = &$args[$key];
+			}
+			else
+			{
+				$newInstanceArgs[$key] = $args[$key];
+			}
+		}
+
+		// Create a new ReflectionClass, create a new DetailRecord with proper args
+		$ReflectionClass = new ReflectionClass($class_name);
+		$DetailRecord = $ReflectionClass->newInstanceArgs($newInstanceArgs);
 
 		// Iterate RecordSequenceNumber
 		$DetailRecord->setRecordSequenceNumber($this->iterateRecordSequenceNumber());

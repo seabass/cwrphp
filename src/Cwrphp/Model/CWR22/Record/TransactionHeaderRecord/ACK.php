@@ -21,7 +21,7 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	use PrefixHeader;
 	private $TransactionGroup;
 
-	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup)
+	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup)
 	{
 		parent::__construct('ACK');
 

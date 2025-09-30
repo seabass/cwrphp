@@ -165,6 +165,16 @@ $SPU_1
 	*/
 ;
 
+$SPT_1 = $SPU_1->createSPTRecord();
+$SPT_1
+	->setPRCollectionShare(5000)
+	->setMRCollectionShare(10000)
+	->setSRCollectionShare(10000)
+
+	->setTISNumericCode("810")
+	->setInclusionExclusionIndicator("I")
+;
+
 $SWR_1 = $NWR->createSWRRecord();
 $SWR_1
 	->setInterestedPartyNumber(858132718)

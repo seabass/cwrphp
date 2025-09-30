@@ -20,20 +20,30 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;
-	private $parent;
+	private $AGR;
+	private $TER;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		mixed $parent,
-		/*
-		\Cwrphp\Model\CWR22\Record\DetailRecord\AGR
-		\Cwrphp\Model\CWR22\Record\DetailRecord\TER
-		*/
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\AGR|\Cwrphp\Model\CWR22\Record\DetailRecord\TER &$AGR_OR_TER,
 	) {
 		parent::__construct('TER');
 
 		$this->TransactionGroup = $TransactionGroup;
-		$this->parent = $parent;
+
+		// AGR/TER switcher
+		if($AGR_OR_TER)
+		{
+			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\AGR) {
+				$this->AGR_OR_TER = 'AGR';
+				$this->AGR = $AGR_OR_TER;
+			}
+			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\TER) {
+				$this->AGR_OR_TER = 'TER';
+				$this->TER = $AGR_OR_TER
+			}
+		}
+
 
 		$this->_addRecord('IPARecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 		$this->_addRecord('TERRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
@@ -143,7 +153,39 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+		/*
+		 * 1. The Inclusion/Exclusion Indicator must be “I” or “E”. (TR)
+		 */
+		$LookupProcessor_InclusionExclusionIndicator = new LookupProcessor('InclusionExclusionIndicator');
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "InclusionExclusionIndicator",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Inclusion/Exclusion Indicator must be entered and must be either “E” for excluded or “I” for included. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_InclusionExclusionIndicator->getDataKeys()),
+			),
+		]);
+
+
+
+		/*
+		 * 2. The TIS Numeric Code must match an entry in the TIS. (TR)
+		 */
+		$LookupProcessor_TISNumericCode = new LookupProcessor('TISNumericCode');
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "TISNumericCode",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "TIS Numeric Code must be entered and must match an entry in the TIS database. (TR)",
+			"Rules"			=> new Rules\AnyOf(
+				new Rules\In($LookupProcessor_TISNumericCode->getDataKeys()),
+			),
+		]);
+
+
+
+	}
 
 	/**
 	 * ==============================================

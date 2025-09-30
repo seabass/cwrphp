@@ -161,8 +161,9 @@ abstract class Model extends Root
 	 */
 
 
-	protected function addFieldLevelValidationRule(?int $RuleNumber = null, array $data = [])
+	protected function addFieldLevelValidationRule(mixed $RuleNumber, array $data = [])
 	{
+		$RuleNumber = (string) $RuleNumber;
 		if ($RuleNumber && array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])) {
 			return false;
 			//die('duplicate rule ' . $RuleNumber);
@@ -174,7 +175,7 @@ abstract class Model extends Root
 		return $this->_data['FieldLevelValidationRules'][$RuleNumber];
 	}
 
-	public function getFieldLevelValidationRule(int $RuleNumber)
+	public function getFieldLevelValidationRule(string $RuleNumber)
 	{
 		return array_key_exists($RuleNumber, $this->_data['FieldLevelValidationRules'])
 			? $this->_data['FieldLevelValidationRules'][$RuleNumber]

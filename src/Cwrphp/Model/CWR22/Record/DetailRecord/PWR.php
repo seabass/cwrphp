@@ -20,92 +20,88 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;
+
+	private $SWR_OR_OWR_flag;
 	private $SWR;
+	private $OWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR $SWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR|\Cwrphp\Model\CWR22\Record\DetailRecord\OWR &$SWR_OR_OWR,
 	) {
 		parent::__construct('PWR');
 
 		$this->TransactionGroup = $TransactionGroup;
-		$this->SWR = $SWR;
+
+		// SWR/OWR switcher
+		if($SWR_OR_OWR)
+		{
+			if($SWR_OR_OWR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\SWR) {
+				$this->SWR_OR_OWR_flag = 'SWR';
+				$this->SWR = $SWR_OR_OWR;
+			}
+			if($SWR_OR_OWR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\OWR) {
+				$this->SWR_OR_OWR_flag = 'OWR';
+				$this->OWR = $SWR_OR_OWR;
+			}
+		}
 
 
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addField('InterestedPartyNumber', [
-			"Name"			=> "Interested Party #",
+		$this->_addField('PublisherIPINumber', [
+			"Name"			=> "Publisher IP #",
 			"Start"			=> 20,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
-			"Description"	=> "Submitting publisher’s unique identifier for this publisher. This field is required for record type SPU and optional for record type OPU.",
+			"Description"	=> "The publisher interested party number pointing back to the SPU/OPU record for the original publisher/income participant representing this writer.",
 		]);
 
-		$this->_addField('PRCollectionShare', [
-			"Name"			=> "PR Collection Share",
+		$this->_addField('PublisherName', [
+			"Name"			=> "Publisher Name",
 			"Start"			=> 29,
-			"Size"			=> 5,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Size"			=> 45,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
+			"Description"	=> "The name of the publisher indicated by the Interested Party # field.",
+		]);
+
+		$this->_addField('SubmitterAgreementNumber', [
+			"Name"			=> "Submitter Agreement Number",
+			"Start"			=> 74,
+			"Size"			=> 14,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Defines the percentage of the total royalty distributed for performance of the work which will be collected by (paid to) the writer within the above Territory. Within an SWT record, can be a range from 0 to 100.00.",
+			"Description"	=> "The unique number assigned to this agreement by the submitter.",
 		]);
 
-
-		$this->_addField('MRCollectionShare', [
-			"Name"			=> "MR Collection Share",
-			"Start"			=> 34,
-			"Size"			=> 5,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+		$this->_addField('SocietyAssignedAgreementNumber', [
+			"Name"			=> "Society Assigned Agreement Number",
+			"Start"			=> 88,
+			"Size"			=> 14,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Defines the percentage of the total royalty distributed for sales of CDs, Cassette Tapes, etc. in which the work is included which will be collected by (paid to) the writer. Within an SWT record, can be a range from 0 to 100.00.",
+			"Description"	=> "The unique number assigned to this agreement by the society",
 		]);
 
-
-		$this->_addField('SRCollectionShare', [
-			"Name"			=> "SR Collection Share",
-			"Start"			=> 39,
-			"Size"			=> 5,
-			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Defines the percentage of the total royalty distributed for Synchronization rights to the work which will be collected by (paid to) the writer. Within an SWT record, can be a range from 0 to 100.00.",
-		]);
-		$this->_addField('InclusionExclusionIndicator', [
-			"Name"			=> "Inclusion/Exclusion Indicator",
-			"Start"			=> 44,
-			"Size"			=> 1,
-			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "This is a marker which shows whether the territory specified in this record is part of the territorial scope of the agreement or not. Possible entries are I (= territory included) and E (= territory excluded).",
-			"LookupTable"	=> "InclusionExclusionIndicator",
+		$this->_addField('Writer1IPINameNumber', [
+			"Name"			=> "Writer 1 IPI Name #",
+			"Start"			=> 102,
+			"Size"			=> 9,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
+			"Description"	=> "The writer interested party number pointing back to the SWR/OWR record in an explicit link.",
 		]);
 
-		$this->_addField('TISNumericCode', [
-			"Name"			=> "TIS Numeric Code",
-			"Start"			=> 45,
-			"Size"			=> 4,
-			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "A territory within which this writer has the right to collect payment for performance of this work. These values reside in the TIS Code Table.",
-			"LookupTable"	=> "Tis",
-		]);
-		$this->_addField('SharesChange', [
-			"Name"			=> "Shares change",
-			"Start"			=> 49,
-			"Size"			=> 1,
-			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
-			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "If the shares for the writer interest change as a result of sub-publication in this territory, set this field to “Y”.",
-		]);
-		$this->_addField('SequenceNumber', [
-			"Name"			=> "Sequence #",
-			"Start"			=> 56,
-			"Size"			=> 3,
+		$this->_addField('PublisherSequenceNumber', [
+			"Name"			=> "Publisher Sequence #",
+			"Start"			=> 111,
+			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "A sequential number assigned to each territory following an SWR or OWR",
+			"Description"	=> "Reference to publisher chain this link relates to. This allows the specific original publisher/income participant entry for this relationship to be identified.",
 		]);
 
 		return $this;
@@ -117,45 +113,34 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-
-	public function setInterestedPartyNumber($value = null)
+	public function setPublisherIPINumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINumber']->setValue($value);
 		return $this;
 	}
-	public function setPRCollectionShare($value = null)
+	public function setPublisherName($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['PRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->setValue($value);
 		return $this;
 	}
-	public function setMRCollectionShare($value = null)
+	public function setSubmitterAgreementNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['MRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->setValue($value);
 		return $this;
 	}
-	public function setSRCollectionShare($value = null)
+	public function setSocietyAssignedAgreementNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SRCollectionShare']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->setValue($value);
 		return $this;
 	}
-	public function setInclusionExclusionIndicator($value = null)
+	public function setWriter1IPINameNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->setValue($value);
 		return $this;
 	}
-	public function setTISNumericCode($value = null)
+	public function setPublisherSequenceNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->setValue($value);
-		return $this;
-	}
-	public function setSharesChange($value = null)
-	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->setValue($value);
-		return $this;
-	}
-	public function setSequenceNumber($value = null)
-	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->setValue($value);
 		return $this;
 	}
 
@@ -166,38 +151,29 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-
-	public function getInterestedPartyNumber()
+	public function getPublisherIPINumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['InterestedPartyNumber']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINumber']->getRawValue();
 	}
-	public function getPRCollectionShare()
+	public function getPublisherName()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['PRCollectionShare']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->getRawValue();
 	}
-	public function getMRCollectionShare()
+	public function getSubmitterAgreementNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['MRCollectionShare']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->getRawValue();
 	}
-	public function getSRCollectionShare()
+	public function getSocietyAssignedAgreementNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SRCollectionShare']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->getRawValue();
 	}
-	public function getInclusionExclusionIndicator()
+	public function getWriter1IPINameNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['InclusionExclusionIndicator']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->getRawValue();
 	}
-	public function getTISNumericCode()
+	public function getPublisherSequenceNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['TISNumericCode']->getRawValue();
-	}
-	public function getSharesChange()
-	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->getRawValue();
-	}
-	public function getSequenceNumber()
-	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->getRawValue();
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->getRawValue();
 	}
 
 
@@ -207,7 +183,209 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules() {}
+	public function applyStandardFieldLevelValidationRules()
+	{
+
+		/*
+		 * 1. Edit has been replaced.
+		 */
+
+
+
+		/*
+		 * 2. Edit has been replaced.
+		 */
+
+
+
+		/*
+		 * 3. If Submitter Agreement Number is entered, it must match the identifier for an original agreement on file with the society of the original publisher or it must match an identifier in the AGR transaction with agreement type of “OS” or “OG”. (FR - default to spaces)
+		 */
+
+
+
+		/*
+		 * 4. If Society-Assigned Agreement Number is entered, it must match the identifier for an original agreement on file with the society of the original publisher. (FR - default to spaces)
+		 */
+
+
+
+		/*
+		 * 5. Edit has been replaced
+		 */
+
+
+
+		/*
+		 * 6. For registrations to MusicMark societies only - If SWR is BMI then any related publisher must be BMI or non-US PRO. If SWR is ASCAP then any related publisher must be ASCAP or non-US PRO
+		 */
+
+
+
+		/*
+		 * 7. Publisher Sequence # must be entered and it must match the Publisher Sequence # of the relating Original SPU/OPU record. (TR)
+		 */
+		$this->addFieldLevelValidationRule(7, [
+			"FieldName"		=> "PublisherSequenceNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Publisher Sequence # must be entered and it must match the Publisher Sequence # of the relating Original SPU/OPU record. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->{$this->SWR_OR_OWR_flag}->getPublisherSequenceNumber()),
+			),
+		]);
+
+
+
+
+		if($this->SWR_OR_OWR_flag == 'SWR')
+		{
+			/*
+			 * 8. For controlled chains (where the PWR follows an SWR) writer IP # must be entered.(TR)
+			 */
+			$this->addFieldLevelValidationRule(8, [
+				"FieldName"		=> "Writer1IPINameNumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "For controlled chains (where the PWR follows an SWR) writer IP # must be entered.(TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+
+
+			/*
+			 * 9. For controlled chains (where the PWR follows an SWR) the Publisher IP # must be entered. (TR)
+			 */
+			$this->addFieldLevelValidationRule(9, [
+				"FieldName"		=> "PublisherIPINumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "For controlled chains (where the PWR follows an SWR) the Publisher IP # must be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+
+
+
+			/*
+			 * 10. For controlled chains (where the PWR follows an SWR) the Publisher Name must be entered. (TR)
+			 */
+			$this->addFieldLevelValidationRule(10, [
+				"FieldName"		=> "PublisherName",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "For controlled chains (where the PWR follows an SWR) the Publisher Name must be entered. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\NotBlank(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 11. Writer IP # must match the Interested Party # entered on the preceding SWR/OWR record. Note this can be blank on an OWR record. (TR)
+		 */
+
+		if($this->SWR_OR_OWR_flag == 'SWR')
+		{
+			$this->addFieldLevelValidationRule(11, [
+				"FieldName"		=> "Writer1IPINameNumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "Writer IP # must match the Interested Party # entered on the preceding SWR/OWR record. Note this can be blank on an OWR record. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals($this->SWR->getWriterIPINameNumber()),
+				),
+			]);
+		}
+
+		if($this->SWR_OR_OWR_flag == 'OWR')
+		{
+			$this->addFieldLevelValidationRule(11, [
+				"FieldName"		=> "Writer1IPINameNumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "Writer IP # must match the Interested Party # entered on the preceding SWR/OWR record. Note this can be blank on an OWR record. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals($this->OWR->getWriterIPINameNumber()),
+					new Rules\Optional(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 12. Publisher IP # must match the Interested Party # for the original publisher/income participant referenced by the publisher sequence # field. Note this can be blank on an OWR record. (TR)
+		 */
+		if($this->SWR_OR_OWR_flag == 'SWR')
+		{
+			$this->addFieldLevelValidationRule(12, [
+				"FieldName"		=> "PublisherIPINumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "Publisher IP # must match the Interested Party # for the original publisher/income participant referenced by the publisher sequence # field. Note this can be blank on an OWR record. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals($this->SWR->getWriterIPINameNumber()),
+				),
+			]);
+		}
+
+		if($this->SWR_OR_OWR_flag == 'OWR')
+		{
+			$this->addFieldLevelValidationRule(12, [
+				"FieldName"		=> "PublisherIPINumber",
+				"ErrorLevel"	=> "TR",
+				"Description"	=> "Publisher IP # must match the Interested Party # for the original publisher/income participant referenced by the publisher sequence # field. Note this can be blank on an OWR record. (TR)",
+				"Rules"			=> new Rules\AllOf(
+					new Rules\Equals($this->OWR->getWriterIPINameNumber()),
+					new Rules\Optional(),
+				),
+			]);
+		}
+
+
+
+		/*
+		 * 13. Publisher Name must match the name of the original publisher/income participant referenced by the publisher sequence # field. (FR - default to the proper name referred to by the publisher sequence #). (FR)
+		 */
+
+
+
+		/*
+		 * 14. For registrations to ICE Societies only – Agreement number missing on PWR (TR – ICE only)
+		 */
+
+
+
+		/*
+		 * 15. For registrations to ICE Societies only – Agreement not found in ICE on quoted combination of Submitter, Assignor and Agreement number on PWR on transaction (TR – ICE only)
+		 */
+
+
+
+		/*
+		 * 16. For registrations to ICE Societies only – Agreement is terminated (TR – ICE only)
+		 */
+
+
+
+		/*
+		 * 17. For registrations to ICE Societies only – Agreement number on PWR does not exist in ICE (TR – ICE only)
+		 */
+
+
+
+		/*
+		 * 18. For registrations to ICE Societies only – Claimed territory on transaction is not included on publisher's agreement in ICE (TR – ICE only)
+		 */
+
+
+
+		/*
+		 * 19. For registrations to ICE Societies only – Original publisher on transaction does not own the quoted agreement number (TR – ICE only)
+		 */
+
+
+
+
+	}
 
 	/**
 	 * ==============================================

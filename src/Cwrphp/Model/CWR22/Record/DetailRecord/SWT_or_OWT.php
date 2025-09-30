@@ -24,8 +24,8 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 	public function __construct(
 		$SWT_or_OWT,
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR $SWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR &$SWR,
 	) {
 
 		// SWT_or_OWT must be in ['SWT', 'OWT']

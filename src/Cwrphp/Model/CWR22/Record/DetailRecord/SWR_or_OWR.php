@@ -24,8 +24,8 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 	public function __construct(
 		$SWR_or_OWR,
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		// SPU_or_OPU must be in ['SWR', 'OWR']
 		parent::__construct($SWR_or_OWR);

@@ -23,8 +23,8 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $ACK;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\ACK $ACK,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\ACK &$ACK,
 	) {
 		parent::__construct('MSG');
 
@@ -62,13 +62,14 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "MessageType",
 		]);
 
-		$this->_addField('SequenceNumber', [
+		$this->_addField('OriginalRecordSequenceNumber', [
 			"Name"			=> "Original Record Sequence #",
 			"Start"			=> 21,
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The Record Sequence Number within the transaction associated with this acknowledgment that caused the generation of this message.",
+			"DynamicValue"	=> fn() => $this->ACK->getOriginalTransactionSequenceNumber(),
 		]);
 
 		$this->_addField('RecordType', [
@@ -170,9 +171,9 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->setValue($value);
 		return $this;
 	}
-	public function setSequenceNumber($value = null)
+	public function setOriginalRecordSequenceNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordSequenceNumber']->setValue($value);
 		return $this;
 	}
 	public function setRecordType($value = null)
@@ -212,9 +213,9 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->getRawValue();
 	}
-	public function getSequenceNumber()
+	public function getOriginalRecordSequenceNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordSequenceNumber']->getRawValue();
 	}
 	public function getRecordType()
 	{
@@ -246,42 +247,79 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 1. Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "MessageType",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In(["F", "R", "T", "G", "E"]),
+			),
+		]);
 
 
 		/**
 		 * 2. Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message. (TR)
 		 */
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "MessageType",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\Equals($this->ACK->getOriginalTransactionSequenceNumber()),
+			),
+		]);
 
 
 		/**
 		 * 3. Message Level must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
 		 */
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "MessageLevel",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Message Level must be equal to “F”, “R”, “T”, “G” or “E”. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In(["F", "R", "T", "G", "E"]),
+			),
+		]);
 
 
 		/**
 		 * 4. Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document. (TR)
 		 */
-
-
-		/**
-		 * Version 2.0 Edits
-		 */
+		$this->addFieldLevelValidationRule(4, [
+			"FieldName"		=> "MessageText",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
 		 * 5. Record Type must be entered, and must correspond to the record being validated. (TR)
 		 */
+		$this->addFieldLevelValidationRule(5, [
+			"FieldName"		=> "RecordType",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Record Type must be entered, and must correspond to the record being validated. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 		/**
 		 * 6. Validation Number must be entered and must refer to a validation in this document. (TR)
 		 */
-
-
-		/**
-		 * Note that the size of the Original Sequence Number has increased in version 2.0.
-		 */
-
+		$this->addFieldLevelValidationRule(6, [
+			"FieldName"		=> "ValidationNumber",
+			"ErrorLevel"	=> "TR",
+			"Description"	=> "Validation Number must be entered and must refer to a validation in this document. (TR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
 
 
 

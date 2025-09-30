@@ -10,7 +10,10 @@ use Cwrphp\Formatter\TextFormatter;
 class Formatter
 {
 	private $value;
-	private const ENFORCED_ASCII_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?'\"-+=:;()./\<> ";
+
+	// SR06-1311aR10, CIS Latin Character Set
+	private const ENFORCED_ASCII_CHARS_TITLES = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`{}~£€";
+	private const ENFORCED_ASCII_CHARS_NAMES = " !#$%&'()+-./0123456789?@ABCDEFGHIJKLMNOPQRSTUVWXYZ`";
 
 	private const DATE_FORMAT = "Ymd"; //YYYYMMDD.
 	private const TIME_FORMAT = "His"; //HHMMSS, 24-hour time
@@ -27,6 +30,9 @@ class Formatter
 	}
 
 	// standardized formatters
+
+	// Alphanumeric
+	// TODO: separate ASCII allowed character sets per SR06-1311aR10 between between Titles and Names
 	public function standardFormat_A($FieldLength)
 	{
 		/*
@@ -138,7 +144,7 @@ class Formatter
 		$value = $this->value;
 
 		if ($value) {
-			$allowed = str_split(self::ENFORCED_ASCII_CHARS);
+			$allowed = str_split(self::ENFORCED_ASCII_CHARS_NAMES);
 			array_walk($allowed, function (&$value) {
 				$value = preg_quote($value, '#');
 			});

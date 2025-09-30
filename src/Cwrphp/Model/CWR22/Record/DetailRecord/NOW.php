@@ -23,8 +23,15 @@ final class NOW extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $SOURCE_RECORD;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+			\Cwrphp\Model\CWR22\Record\DetailRecord\EWT|
+			\Cwrphp\Model\CWR22\Record\DetailRecord\VER|
+			\Cwrphp\Model\CWR22\Record\DetailRecord\COM|
+			\Cwrphp\Model\CWR22\Record\DetailRecord\NET|
+			\Cwrphp\Model\CWR22\Record\DetailRecord\NCT|
+			\Cwrphp\Model\CWR22\Record\DetailRecord\NVT
+			&$SOURCE_RECORD
+		//mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
 	) {
 		parent::__construct('NOW');
 
@@ -133,28 +140,48 @@ final class NOW extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function applyStandardFieldLevelValidationRules()
 	{
-
-
-		// TODO: Validation suppression
-
-		/**
-		 * Field Level Validation
-		 */
-
-
 		/**
 		 * 1. Writer Name must be entered. (RR)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "WriterLastName",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Writer Name must be entered. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\NotBlank(),
+			),
+		]);
+
 
 
 		/**
 		 * 2. Language code, if entered, must be a valid code from the Language Code Table. (FR)
 		 */
+		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "LanguageCode",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
+			"Rules"			=> new Rules\When(
+				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
+				true,
+				new Rules\Optional(),
+			),
+		]);
 
 
 		/**
 		 * 3. Writer Position, if entered, must be either “1” or “2”. (FR – default to “1”)
 		 */
+		$this->addFieldLevelValidationRule(1, [
+			"FieldName"		=> "WriterPosition",
+			"ErrorLevel"	=> "FR",
+			"Description"	=> "Writer Position, if entered, must be either “1” or “2”. (FR – default to “1”)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In([1,2]),
+				new Rules\Optional(),
+			),
+		]);
 
 
 

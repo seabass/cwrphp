@@ -23,8 +23,8 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	private $NWR;
 
 	public function __construct(
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup $TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR $NWR,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
 	) {
 		parent::__construct('XRF');
 
@@ -138,21 +138,45 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	{
 
 
-		// TODO: Validation suppression
-
-		//Field Level Validation
-
 		/**
 		 * 1. Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)
 		 */
+		$LookupProcessor_SenderId = new LookupProcessor('SenderId');
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "OrganisationCode",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_SenderId->getDataKeys()),
+			),
+		]);
 
 		/**
 		 * 2. Identifier Type must be entered and must be equal to W, R, or P. (RR)
 		 */
+		$LookupProcessor_IdentifierType = new LookupProcessor('IdentifierType');
+		$this->addFieldLevelValidationRule(2, [
+			"FieldName"		=> "IdentifierType",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Identifier Type must be entered and must be equal to W, R, or P. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_IdentifierType->getDataKeys()),
+			),
+		]);
+
 
 		/**
 		 * 3. Validity Indicator must be entered and must be equal to Y, N or U. (RR)
 		 */
+		$LookupProcessor_IdentifierValidity = new LookupProcessor('IdentifierValidity');
+		$this->addFieldLevelValidationRule(3, [
+			"FieldName"		=> "IdentifierValidity",
+			"ErrorLevel"	=> "RR",
+			"Description"	=> "Validity Indicator must be entered and must be equal to Y, N or U. (RR)",
+			"Rules"			=> new Rules\AllOf(
+				new Rules\In($LookupProcessor_IdentifierValidity->getDataKeys()),
+			),
+		]);
 
 
 

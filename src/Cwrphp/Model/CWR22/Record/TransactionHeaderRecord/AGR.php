@@ -501,6 +501,7 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 					new Rules\Not(new Rules\NotBlank()),
 				),
 			]);
+		}
 
 
 		/**

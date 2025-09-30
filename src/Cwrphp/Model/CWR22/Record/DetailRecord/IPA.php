@@ -27,24 +27,23 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\TER|\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR &$TER_OR_AGR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR|\Cwrphp\Model\CWR22\Record\DetailRecord\TER &$AGR_OR_TER,
 	)
 	{
 		parent::__construct('IPA');
 
 		$this->TransactionGroup = $TransactionGroup;
 
-		// TER/AGR switcher
-		if($TER_OR_AGR)
+		// AGR/TER switcher
+		if($AGR_OR_TER)
 		{
-			if($TER_OR_AGR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\TER) {
-				$this->TER_OR_AGR_flag = 'TER';
-				$this->TER = $TER_OR_AGR;
+			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR) {
+				$this->AGR_OR_TER_flag = 'AGR';
+				$this->AGR = $AGR_OR_TER;
 			}
-			if($TER_OR_AGR instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\AGR) {
-				$this->TER_OR_AGR_flag = 'AGR';
-				$this->AGR = $TER_OR_AGR;
+			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\TER) {
+				$this->AGR_OR_TER_flag = 'TER';
+				$this->TER = $AGR_OR_TER;
 			}
 		}
 

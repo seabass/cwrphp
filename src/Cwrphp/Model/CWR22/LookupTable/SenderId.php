@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class SenderId extends \Cwrphp\Model\BaseLookupTable
+class SenderID extends \Cwrphp\Model\BaseLookupTable
 {
 	// CWR06-1972
 	// https://members.cisac.org/CisacPortal/consulterDocument.do?id=8558

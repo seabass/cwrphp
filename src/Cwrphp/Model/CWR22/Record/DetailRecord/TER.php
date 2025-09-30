@@ -20,12 +20,14 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 	private $TransactionGroup;
+	
+	private $AGR_OR_TER_flag;
 	private $AGR;
 	private $TER;
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\AGR|\Cwrphp\Model\CWR22\Record\DetailRecord\TER &$AGR_OR_TER,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR|\Cwrphp\Model\CWR22\Record\DetailRecord\TER &$AGR_OR_TER,
 	) {
 		parent::__construct('TER');
 
@@ -34,13 +36,13 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		// AGR/TER switcher
 		if($AGR_OR_TER)
 		{
-			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\AGR) {
-				$this->AGR_OR_TER = 'AGR';
+			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\AGR) {
+				$this->AGR_OR_TER_flag = 'AGR';
 				$this->AGR = $AGR_OR_TER;
 			}
 			if($AGR_OR_TER instanceof \Cwrphp\Model\CWR22\Record\DetailRecord\TER) {
-				$this->AGR_OR_TER = 'TER';
-				$this->TER = $AGR_OR_TER
+				$this->AGR_OR_TER_flag = 'TER';
+				$this->TER = $AGR_OR_TER;
 			}
 		}
 

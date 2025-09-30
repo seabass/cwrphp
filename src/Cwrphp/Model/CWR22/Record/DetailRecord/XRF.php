@@ -141,7 +141,7 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		/**
 		 * 1. Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)
 		 */
-		$LookupProcessor_SenderId = new LookupProcessor('SenderId');
+		$LookupProcessor_SenderId = new LookupProcessor('SenderID');
 		$this->addFieldLevelValidationRule(2, [
 			"FieldName"		=> "OrganisationCode",
 			"ErrorLevel"	=> "RR",
@@ -150,6 +150,7 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				new Rules\In($LookupProcessor_SenderId->getDataKeys()),
 			),
 		]);
+		
 
 		/**
 		 * 2. Identifier Type must be entered and must be equal to W, R, or P. (RR)

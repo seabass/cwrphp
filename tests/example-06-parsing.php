@@ -24,7 +24,7 @@ use Cwrphp\Trait\RecordTypeTrait;
 use Cwrphp\LookupProcessor;
 use Cwrphp\System\FileInterface;
 
-$testFileName = "CW00000000_001.V22";
+$testFileName = "CW00000000_003.v22";
 
 
 

@@ -307,7 +307,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		 *
 		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the Cwr Sender ID and Codes Table. (ER)
 		 */
-		$LookupProcessor_SenderId = new LookupProcessor('SenderId');
+		$LookupProcessor_SenderId = new LookupProcessor('SenderID');
 
 		if (in_array($this->__getFieldFormattedValue('SenderType'), ['PB', 'WR', 'AA'])) {
 

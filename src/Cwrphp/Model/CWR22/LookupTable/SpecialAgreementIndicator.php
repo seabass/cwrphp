@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class SpecialAgreementIndicator extends BaseLookupTable
+class SpecialAgreementIndicator extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

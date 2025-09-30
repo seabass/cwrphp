@@ -24,18 +24,23 @@ use Cwrphp\Trait\RecordTypeTrait;
 use Cwrphp\LookupProcessor;
 use Cwrphp\System\FileInterface;
 
-$app = new TransmissionApp();
-//$app->enableDebugger();
 
-// Create the Transmission
-$Transmission = $app->Transmission;
 
+
+$testFileName = "CW00000000_000.V22";
+
+
+
+/**
+ * =================================================================
+ * File handling
+ * =================================================================
+ *
+ * */
 
 $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\LocalFilesystemAdapter(
 	__DIR__,
 ));
-
-$testFileName = "WorksCatalogCWR.V21";
 
 // Exist?
 try {
@@ -61,16 +66,32 @@ if (!$stream) {
 
 /**
  * =================================================================
- * Parsing
+ * File parsing
  * =================================================================
  *
  * */
+
+// FileInterface first
 $FileInterface = new FileInterface();
-$FileInterface->loadTransmission($Transmission);
 $FileInterface->parseFilename($testFileName);
+$Transmission = $FileInterface->createTransmission();
+
 $FileInterface->parseFileStream($stream);
+echo $Transmission->getFormattedTextColored();
+
+exit;
 
 
+// Create the Transmission
+/*
+$app = new TransmissionApp();
+$app->enableDebugger();
+
+// Link
+$Transmission = $app->Transmission;
+$FileInterface->loadTransmission($Transmission);
+
+$FileInterface->parseFileStream($stream);
 echo $Transmission->getFormattedTextColored();
 
 

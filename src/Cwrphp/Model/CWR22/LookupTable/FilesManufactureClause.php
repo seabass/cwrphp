@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class FilesManufactureClause extends BaseLookupTable
+class FilesManufactureClause extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

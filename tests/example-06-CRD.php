@@ -66,7 +66,7 @@ if (!$stream) {
  *
  * */
 $FileInterface = new FileInterface();
-$FileInterface->loadTransmission($Transmission);
+$FileInterface->setTransmission($Transmission);
 $FileInterface->parseFilename($testFileName);
 $FileInterface->parseFileStream($stream);
 

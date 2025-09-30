@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwrphp\Model\CWR22\LookupTable;
+namespace Cwrphp\Model;
 
 use Cwrphp\Root;
 

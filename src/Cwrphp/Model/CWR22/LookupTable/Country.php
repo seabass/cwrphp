@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class Country extends BaseLookupTable
+class Country extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

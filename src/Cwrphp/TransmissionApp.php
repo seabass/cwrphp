@@ -17,16 +17,33 @@ use Cwrphp\System\FileInterface;
 
 class TransmissionApp extends Root
 {
-	public $Transmission;
-	//protected $Application;
-	//protected $File = new Cwrphp\File;
+	static private $ImplementedCwrVersions = [2.2];
 
-	public function __construct()
+	public $Transmission;
+	
+	public function __construct(?float $CwrVersion = null)
 	{
 		parent::__construct();
 
+		if($CwrVersion)
+		{
+			if(in_array($CwrVersion, self::$ImplementedCwrVersions))
+			{
+				$this->setConfig(['CWR_VERSION' => $CwrVersion]);
+			} else {
+				die('CWR Version ' . $CwrVersion . ' not implemented.');
+			}
+		}
+
 		$fqcn = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\Structure\\Transmission';
-		$this->Transmission = new $fqcn($this);
+
+		if(class_exists($fqcn))
+		{
+			$this->Transmission = new $fqcn($this);
+		} else {
+			die('ERROR: Class ' . $fqcn . ' not found.');
+		}
+
 	}
 
 }

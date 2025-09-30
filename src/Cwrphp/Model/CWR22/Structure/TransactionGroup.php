@@ -13,7 +13,7 @@ use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
-final class TransactionGroup extends BaseStructure
+final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 {
 	private $Group; //TransmissionGroup
 

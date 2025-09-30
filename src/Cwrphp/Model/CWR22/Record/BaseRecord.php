@@ -15,15 +15,10 @@ use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class BaseRecord extends Model
 {
-	protected $HeaderType; // [ControlRecord,TransactionHeaderRecord,DetailRecord]
-	protected $RecordType; // HDR, GRH, GRT, TRL, NWR...
+	protected $HeaderType; // [ControlRecord, TransactionHeaderRecord, DetailRecord]
+	protected $RecordType; // [HDR, GRH, GRT, TRL, NWR, ...]
 
-	/*
-	Header Types are
-	Record Types are Record Names
-	*/
-
-	public const HEADER_TYPE_CONTROL_RECORD = "ControlRecord"; //HDR, GRH, GRT, TRL
+	public const HEADER_TYPE_CONTROL_RECORD = "ControlRecord"; // one of [HDR, GRH, GRT, TRL]
 	public const HEADER_TYPE_TRANSACTION_HEADER_RECORD = "TransactionHeaderRecord";
 	public const HEADER_TYPE_DETAIL_RECORD = "DetailRecord";
 

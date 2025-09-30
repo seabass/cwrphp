@@ -8,7 +8,7 @@ use Cwrphp\Model;
 use Cwrphp\Model\CWR22\Record as Record;
 use Cwrphp\Model\CWR22\GenericDataStructure\Collection;
 
-class Group extends BaseStructure
+class Group extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 {
 	private $GroupID;
 	private $TransactionType;

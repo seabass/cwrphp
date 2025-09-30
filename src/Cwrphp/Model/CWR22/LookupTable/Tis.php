@@ -12,7 +12,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use \Cwrphp\Root;
 use \Cwrphp\LookupTable;
 
-class Tis extends BaseLookupTable
+class Tis extends \Cwrphp\Model\BaseLookupTable
 {
 
 

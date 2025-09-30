@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class EAN extends BaseLookupTable
+class EAN extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

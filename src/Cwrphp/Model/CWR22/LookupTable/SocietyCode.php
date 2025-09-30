@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class SocietyCode extends BaseLookupTable
+class SocietyCode extends \Cwrphp\Model\BaseLookupTable
 {
 	// CWR08-3615R1
 	// https://members.cisac.org/CisacPortal/consulterDocument.do?id=41805

@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class LyricAdaptation extends BaseLookupTable
+class LyricAdaptation extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

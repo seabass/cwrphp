@@ -45,7 +45,7 @@ use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 
 // FileInterface helps generate filenames based on Transmission data
 $FileInterface = new FileInterface();
-$FileInterface->loadTransmission($Transmission);
+$FileInterface->setTransmission($Transmission);
 $FileInterface->setSequenceNumber(1);
 
 // Filename

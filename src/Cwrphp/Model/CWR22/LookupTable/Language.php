@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class Language extends BaseLookupTable
+class Language extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

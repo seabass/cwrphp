@@ -7,6 +7,7 @@ namespace Cwrphp\System;
 use Cwrphp\Trait\ConfigTrait;
 use Cwrphp\LookupTable;
 use Cwrphp\LookupProcessor;
+use Cwrphp\TransmissionApp;
 
 class FileInterface extends \Cwrphp\Root
 {
@@ -42,6 +43,7 @@ class FileInterface extends \Cwrphp\Root
 	public function __construct()
 	{
 		parent::__construct();
+		$this->initConfig();
 	}
 
 
@@ -53,15 +55,19 @@ class FileInterface extends \Cwrphp\Root
 	 *
 	 * */
 
-	/**
-	 * ==============================================
-	 * Transmission handling
-	 * ==============================================
-	 */
-	public function loadTransmission($Transmission)
+	public function setTransmission(\Cwrphp\Model\Transmission $Transmission)
 	{
 		$this->Transmission = $Transmission;
-
+	}
+	public function getTransmission()
+	{
+		return $this->Transmission;
+	}
+	public function createTransmission()
+	{
+		$TransmissionApp = $app = new TransmissionApp($this->Version);
+		$this->Transmission = $TransmissionApp->Transmission;
+		return $this->Transmission;
 	}
 
 
@@ -113,14 +119,14 @@ class FileInterface extends \Cwrphp\Root
 		$HDR_Record = $this->Transmission->__getRecord('HDR');
 
 		$this->Year = (int) substr($HDR_Record->__getFieldFormattedValue('CreationDate'), 2, 2);
-		$this->SendingEntityID = (string) $this->Transmission->getSenderSocietyCode();
+		$this->SenderSocietyCode = (string) $this->Transmission->getSenderSocietyCode();
 		$this->ReceiverSocietyCode = (string) $this->Transmission->getReceiverSocietyCode();
 
 		$this->FilenameBase = sprintf(
 			"CW%s%04d%s_%03d",
 			$this->Year,
 			$this->SequenceNumber,
-			$this->SendingEntityID,
+			$this->SenderSocietyCode,
 			$this->ReceiverSocietyCode,
 		);
 
@@ -170,25 +176,21 @@ class FileInterface extends \Cwrphp\Root
 
 		// chunking out _ as delimiter as some publishers add junk data to the end of the base name
 		$FilenameBase_chunks = explode('_', $FilenameChunks[0]);
+
+		// Test for CW prefix
 		$CW = substr($FilenameBase_chunks[0], 0, 2);
-		if ($CW !== 'CW') {
-			return false;
+		if ($CW === 'CW')
+		{
+			$this->Year = (int) substr($FilenameBase_chunks[0], 2, 2);
+			$this->SequenceNumber = (int) substr($FilenameBase_chunks[0], 4, 4);
+			$this->SenderSocietyCode = trim(substr($FilenameBase_chunks[0], 8));
+			$this->ReceiverSocietyCode = trim($FilenameBase_chunks[1]);
 		}
-
-		$this->Year = (int) substr($FilenameBase_chunks[0], 2, 2);
-		$this->SequenceNumber = (int) substr($FilenameBase_chunks[0], 4, 4);
-		$this->SenderSocietyCode = trim(substr($FilenameBase_chunks[0], 8));
-		$this->ReceiverSocietyCode = trim($FilenameBase_chunks[1]);
-
-
 
 
 		// Handle extension
 		$this->FilenameExtension = $FilenameChunks[1];
-
 		$this->Version = (float) (intval(str_replace('V', '', $this->FilenameExtension)) / 10);
-		$this->Transmission->setConfig(['CWR_VERSION', $this->Version]);
-
 
 		return $this->getFilename();
 	}

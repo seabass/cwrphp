@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\LookupTable;
 use Cwrphp\Root;
 use Cwrphp\LookupTable;
 
-class WriterIPIBaseNumber extends BaseLookupTable
+class WriterIPIBaseNumber extends \Cwrphp\Model\BaseLookupTable
 {
 	public function __construct()
 	{

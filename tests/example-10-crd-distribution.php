@@ -117,3 +117,37 @@ $climate->out(sprintf(
 ));
 $climate->out('Remittance currency: ' . $parsed->getSDN()->getRemittanceCurrency() . ', AUD rate ' . $parsed->findCCR('AUD')->getDecimal('Rate'));
 $climate->border();
+$climate->br();
+
+
+/**
+ * =================================================================
+ * Validation
+ * =================================================================
+ * The same engine that validates CWR runs the CRD edits (CRD 2.2 Rev0
+ * and 3.0 Rev0-5 numbering). The context knows the format, version and
+ * revision from the Transmission; society profiles can scope rules with
+ * VersionRange::crd(3.0)->revisions(5).
+ * */
+use Cwrphp\Validation\TransmissionValidator;
+use Cwrphp\Validation\ValidationContext;
+
+$show = function ($report) use ($climate) {
+	$climate->out($report->getSummary());
+	foreach ($report as $violation) {
+		$climate->error((string) $violation);
+	}
+	$climate->br();
+};
+
+$climate->border();
+$climate->out('Validated as written');
+$climate->border();
+$show((new TransmissionValidator())->validate($T, ValidationContext::forTransmission($T)->setReportUnverifiable(false)));
+
+$climate->border();
+$climate->out('Validated with a payment pointing at an undeclared source and shares of 90%');
+$climate->border();
+$MWN->getWEPRecords()[0]->setExploitationSourceIdentifier('NOWHERE');
+$MWN->getMIPRecords()[0]->setDecimal('SharePercentage', '40.00');
+$show((new TransmissionValidator())->validate($T, ValidationContext::forTransmission($T)->setReportUnverifiable(false)));

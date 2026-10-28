@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Crd\Record\ControlRecord;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Model\Crd\Structure\Transmission;
+use Cwrphp\Validation\Edit;
 
 /**
  * TRL: Transmission Trailer (CIS guidelines for EDI 2.1, SR09-0081 3.8; embedded in CRD 3.0 2.2.4).
@@ -78,5 +79,25 @@ abstract class TRL extends BaseControlRecord
 	public function getRecordCount()
 	{
 		return $this->field('RecordCount')->getRawValue();
+	}
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CIS guidelines for EDI 2.1, SR09-0081 3.8.3)
+	 * ==============================================
+	 */
+	public function edits(): array
+	{
+		return [
+			Edit::field(1, 'GroupCount')->er()
+				->describe('Group Count must be equal to the number of groups within the entire file.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countGroups()),
+			Edit::field(2, 'TransactionCount')->er()
+				->describe('Transaction count must be equal to the number of transactions within the entire file.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countTransactions()),
+			Edit::field(3, 'RecordCount')->er()
+				->describe('Record count must be equal to the number of physical records inclusive of the HDR and TRL records.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countRecords()),
+		];
 	}
 }

@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Crd\Record\ControlRecord;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Model\Crd\Structure\Group;
+use Cwrphp\Validation\Edit;
 
 /**
  * GRH: Group Header (CIS guidelines for EDI 2.1, SR09-0081 3.6; embedded in CRD 3.0 2.2.2).
@@ -130,5 +131,39 @@ abstract class GRH extends BaseControlRecord
 	public function getSubmissionDistributionType()
 	{
 		return $this->field('SubmissionDistributionType')->getRawValue();
+	}
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CIS guidelines for EDI 2.1, SR09-0081 3.6.3)
+	 * ==============================================
+	 */
+	public function edits(): array
+	{
+		return [
+			Edit::field(1, 'TransactionType')->gr()
+				->describe('Transaction Type must be entered and must match an entry in the Transaction Type table.')
+				->mustBeEntered()->mustMatchLookup(),
+			Edit::field(2, 'GroupID')->gr()
+				->describe('Group ID must be entered, must start at 1, and must increment by 1 sequentially for each new group in the file.')
+				->mustBeEntered()
+				->check(function (GRH $r) {
+					$i = 0;
+					foreach ($r->Group->getTransmission()->getGroups() as $group) {
+						$i++;
+						if ($group === $r->Group) {
+							return $r->getGroupID() === $i ? true : sprintf('Group ID %s found where %d was expected', $r->getGroupID(), $i);
+						}
+					}
+					return true;
+				}),
+			Edit::field(4, 'VersionNumber')->gr()
+				->describe('Version Number must match the CRD version of the file (02.20 for CRD 2.2; blank filler from CRD 3.0 Rev2, 03.00 before).')
+				->check(function (GRH $r) {
+					$expected = $r->Group->getTransmission()->getGroupVersionNumber();
+					$actual = trim((string) $r->getVersionNumber());
+					return $actual === ($expected ?? '') ? true : sprintf('Version Number "%s" does not match the expected "%s"', $actual, (string) $expected);
+				}),
+		];
 	}
 }

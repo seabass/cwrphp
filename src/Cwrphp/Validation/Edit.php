@@ -49,8 +49,10 @@ final class Edit
 	/** @var callable[] */
 	private array $checks = [];
 	private ?Validatable $rule = null;
-	/** CWR version that introduced the field/edit; skipped for older files */
+	/** Format version that introduced the field/edit; skipped for older files */
 	private ?float $since = null;
+	/** Last format version the edit applies to; skipped for newer files */
+	private ?float $until = null;
 	/** Origin of a non-spec edit (society profile name); prefixes the id */
 	private ?string $source = null;
 
@@ -186,6 +188,18 @@ final class Edit
 	public function getSince(): ?float
 	{
 		return $this->since;
+	}
+
+	/** The edit applies up to and including this format version; newer files skip it. */
+	public function until(float $version): self
+	{
+		$this->until = $version;
+		return $this;
+	}
+
+	public function getUntil(): ?float
+	{
+		return $this->until;
 	}
 
 	/** Mark the edit as coming from a society profile or house rule; the id becomes "SOURCE:TYPE-Fn". */
@@ -378,6 +392,9 @@ final class Edit
 			return false;
 		}
 		if ($this->since !== null && $ctx->getFileVersion() !== null && $ctx->getFileVersion() < $this->since - 0.001) {
+			return false;
+		}
+		if ($this->until !== null && $ctx->getFileVersion() !== null && $ctx->getFileVersion() > $this->until + 0.001) {
 			return false;
 		}
 		if ($this->when !== null && !($this->when)($subject, $ctx)) {

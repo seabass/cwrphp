@@ -7,6 +7,9 @@ namespace Cwrphp\Model\Crd\Record\ControlRecord;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Model\Crd\Structure\Transmission;
+use Cwrphp\Validation\Edit;
+use Cwrphp\LookupProcessor;
+use Cwrphp\Formatter\Formatter;
 
 /**
  * HDR: Transmission Header (CIS guidelines for EDI 2.1, SR09-0081 3.5; embedded in CRD 3.0 2.2.1).
@@ -163,6 +166,7 @@ abstract class HDR extends BaseControlRecord
 	}
 	public function setStandardVersionNumber($value)
 	{
+		$this->field('StandardVersionNumber')->disableDynamicValue();
 		$this->field('StandardVersionNumber')->setValue($value);
 		return $this;
 	}
@@ -241,5 +245,62 @@ abstract class HDR extends BaseControlRecord
 	public function getSenderIPNameNumber()
 	{
 		return $this->field('SenderIPNameNumber')->getRawValue();
+	}
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CIS guidelines for EDI 2.1, SR09-0081 3.5.3)
+	 * ==============================================
+	 */
+	public function edits(): array
+	{
+		$isType = fn(string ...$types) => fn(HDR $r) => in_array($r->getSenderType(), $types, true);
+
+		return [
+			Edit::field(1, 'RecordType')->er()->describe('Record Type must be equal to HDR.')->mustEqual('HDR'),
+			Edit::field(2, 'SenderType')->er()
+				->describe('Sender Type must be equal to PB (publisher), WR (writer), SO (society), or AA (administrative agency).')
+				->mustBeEntered()->mustBeIn(['PB', 'WR', 'SO', 'AA']),
+			Edit::field(3, 'SenderIPNameNumber')->er()
+				->describe('If Sender Type is equal to PB or WR, Sender IP Name Number must be entered and must match an entry in IPI.')
+				->when($isType('PB', 'WR'))->mustBeEntered(),
+			Edit::field(3.1, 'SenderIPNameNumber')->er()->describe('Sender IP Name Number must match an entry in IPI.')
+				->when(fn(HDR $r) => $isType('PB', 'WR')($r) && !$r->field('SenderIPNameNumber')->isEmpty())->external('IPI database'),
+			Edit::field(4, 'SenderID')->er()
+				->describe('If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table.')
+				->when($isType('SO'))->mustBeEntered()
+				->check(fn(HDR $r) => (new LookupProcessor('SocietyCode'))->findValue($r->getSenderID()) !== false),
+			Edit::field(5, 'SenderName')->er()
+				->describe('If Sender Type is equal to PB or WR Sender Name must match the name on the corresponding entry in the IPI database.')
+				->when($isType('PB', 'WR'))->mustBeEntered(),
+			Edit::field(6, 'SenderName')->er()
+				->describe('If Sender Type is equal to SO (or AA sending on behalf of societies), Sender Name must match the name on the corresponding entry in the Society Code Table.')
+				->when(fn(HDR $r) => $isType('SO')($r) && is_array((new LookupProcessor('SocietyCode'))->findValue($r->getSenderID())))
+				->check(function (HDR $r) {
+					$society = (new LookupProcessor('SocietyCode'))->findValue($r->getSenderID());
+					$norm = fn($s) => preg_replace('/[^A-Z0-9]/', '', strtoupper(Formatter::toAscii((string) $s)));
+					$a = $norm($r->getSenderName());
+					$b = $norm($society['code'] ?? '');
+					return $a === '' || $b === '' || $a === $b || str_starts_with($a, $b) || str_starts_with($b, $a);
+				}),
+			Edit::field(7, 'SenderIPNameNumber')->er()
+				->describe('If Sender Type is equal to AA and the agency is sending on behalf of a publisher, the Sender IP Name Number must contain the IPI Name Number of the Publisher.')
+				->when(fn(HDR $r) => $isType('AA')($r) && $r->field('SenderID')->isEmpty())->mustBeEntered(),
+			Edit::field(8, 'StandardVersionNumber')->er()
+				->describe('Standard Version Number must be equal to the constant value of the CIS EDI standard in force for this CRD version/revision (02.10; 02.00 in CRD 3.0 Rev0/Rev1).')
+				->mustEqual(fn(HDR $r) => $r->Transmission->getEdiStandardVersion()),
+			Edit::field(9, 'CreationDate')->er()->describe('Creation Date must be a valid date.')->mustBeEntered()->mustBeValidDate(),
+			Edit::field(10, 'TransmissionDate')->er()->describe('Transmission Date must be a valid date.')->mustBeEntered()->mustBeValidDate(),
+			Edit::field(11, 'CharacterSet')->er()
+				->describe('Character set must be present if the file contents are presented in a character set other than ASCII CP437. If entered, it must be Traditional [Big5], Simplified [GB] or a value from the Unicode table, UTF-8.')
+				->check(fn(HDR $r) => $r->field('CharacterSet')->isEmpty() || $r->field('CharacterSet')->lookupMatches() || in_array(strtoupper((string) $r->getCharacterSet()), ['UTF-8', 'UTF8'], true)),
+			Edit::field(12, 'OriginalFile')->er()
+				->describe('Original file shall contain a standard file name when this file contains acknowledgement records in response to a file previously submitted.')
+				->when(fn(HDR $r) => $r->Transmission->getGroup('ACK') !== null)->mustBeEntered(),
+			Edit::field(13, 'SenderID')->er()
+				->describe('If the Sender Type is AA and the agency is sending on behalf of societies, Sender ID must be entered and must match an entry in the Society Code Table.')
+				->when(fn(HDR $r) => $isType('AA')($r) && !$r->field('SenderID')->isEmpty())
+				->check(fn(HDR $r) => (new LookupProcessor('SocietyCode'))->findValue($r->getSenderID()) !== false),
+		];
 	}
 }

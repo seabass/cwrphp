@@ -171,7 +171,7 @@ final class ExampleCrdTransmissionBuilder
 		// ---------------------------------------------------------------- RGT
 		$G = $T->createGroup('RGT');
 		$RGT = $records['RGT'] = $G->createTransaction();
-		$RGT->setDecimal('WExRemittedRoyaltyAmount', '114.45')
+		$RGT->setDecimal('WExRemittedRoyaltyAmount', '109.84')
 			->setSignedDecimal('ICCSourceSocietyContingencyAmount', 'ICCSourceSocietyContingencyAmountSign', '0')
 			->setSignedDecimal('ICCRemittingSocietyContingencyAmount', 'ICCRemittingSocietyContingencyAmountSign', '0')
 			->setSignedDecimal('ADJAdjustmentAmount', 'ADJAdjustmentAmountSign', '15.50')

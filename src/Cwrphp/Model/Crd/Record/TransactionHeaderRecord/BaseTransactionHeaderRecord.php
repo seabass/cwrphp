@@ -28,7 +28,7 @@ abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\Crd\Record\Base
 	 */
 	public function transactionEdits(): array
 	{
-		return [];
+		return \Cwrphp\Validation\Crd\CrdEdits::transactionEditsFor($this);
 	}
 
 	/**

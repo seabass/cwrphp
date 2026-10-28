@@ -136,6 +136,19 @@ abstract class BaseRecord extends Model
 
 	/**
 	 * ==============================================
+	 * VALIDATION
+	 * ==============================================
+	 */
+
+	/** Field and record level edits of this record (CRD specification numbering). */
+	public function edits(): array
+	{
+		return \Cwrphp\Validation\Crd\CrdEdits::editsFor($this);
+	}
+
+
+	/**
+	 * ==============================================
 	 * IMPLIED DECIMALS
 	 * ==============================================
 	 */

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Cwrphp\Validation;
 
 use Cwrphp\Model;
-use Cwrphp\Model\CWR22\Structure\TransactionGroup;
 
 /**
  * Edits that concern the shape of the file rather than a single record's content:
@@ -25,13 +24,13 @@ final class StructuralEdits
 		return array_map(fn(Edit $e) => $e->forRecordType('PFX'), [
 			Edit::transaction(2)->er()
 				->describe('If this is the first transaction header in the group, Transaction Sequence # must be equal to 0.')
-				->when(fn(TransactionGroup $tg) => self::indexInGroup($tg) === 0)
-				->check(fn(TransactionGroup $tg) => self::prefix($tg->getTransaction(), 'TransactionSequenceNumber') === 0),
+				->when(fn($tg) => self::indexInGroup($tg) === 0)
+				->check(fn($tg) => self::prefix($tg->getTransaction(), 'TransactionSequenceNumber') === 0),
 
 			Edit::transaction(3)->tr()
 				->describe("If this is a transaction header that is not the first transaction header in the group, the Transaction Sequence # must be equal to the previous transaction's Transaction Sequence # incremented by 1.")
-				->when(fn(TransactionGroup $tg) => self::indexInGroup($tg) > 0)
-				->check(function (TransactionGroup $tg) {
+				->when(fn($tg) => self::indexInGroup($tg) > 0)
+				->check(function ($tg) {
 					$previous = self::previousInGroup($tg);
 					return $previous === null
 						|| self::prefix($tg->getTransaction(), 'TransactionSequenceNumber') === self::prefix($previous->getTransaction(), 'TransactionSequenceNumber') + 1;
@@ -39,7 +38,7 @@ final class StructuralEdits
 
 			Edit::transaction(4)->tr()
 				->describe("If this is a detail record, the Transaction Sequence # must be equal to the previous record's Transaction Sequence #.")
-				->check(function (TransactionGroup $tg) {
+				->check(function ($tg) {
 					$expected = self::prefix($tg->getTransaction(), 'TransactionSequenceNumber');
 					foreach ($tg->getDetailRecords() as $record) {
 						if (self::prefix($record, 'TransactionSequenceNumber') !== $expected) {
@@ -51,11 +50,11 @@ final class StructuralEdits
 
 			Edit::transaction(5)->er()
 				->describe('If this is a transaction header record, the Record Sequence # must be equal to zero.')
-				->check(fn(TransactionGroup $tg) => self::prefix($tg->getTransaction(), 'RecordSequenceNumber') === 0),
+				->check(fn($tg) => self::prefix($tg->getTransaction(), 'RecordSequenceNumber') === 0),
 
 			Edit::transaction(6)->er()
 				->describe("If this is a detail record, the Record Sequence # must be equal to the previous record's Record Sequence # incremented by 1.")
-				->check(function (TransactionGroup $tg) {
+				->check(function ($tg) {
 					$expected = 1;
 					foreach ($tg->getDetailRecords() as $record) {
 						$actual = self::prefix($record, 'RecordSequenceNumber');
@@ -94,7 +93,7 @@ final class StructuralEdits
 
 			Edit::file(9)->er()
 				->describe('If the header (HDR) contains an invalid version number, the entire file will be rejected.')
-				->when(fn($t) => !$t->__getRecord('HDR')->field('Version')->isEmpty())
+				->when(fn($t) => $t->__getRecord('HDR')->hasField('Version') && !$t->__getRecord('HDR')->field('Version')->isEmpty())
 				->check(fn($t) => (string) $t->__getRecord('HDR')->field('Version')->getRawValue() === '2.2'),
 		]);
 	}
@@ -110,7 +109,7 @@ final class StructuralEdits
 		return $field ? $field->getRawValue() : null;
 	}
 
-	public static function indexInGroup(TransactionGroup $tg): int
+	public static function indexInGroup($tg): int
 	{
 		$i = 0;
 		foreach ($tg->getGroup()->__getStructure('TransactionGroups') as $other) {
@@ -122,7 +121,7 @@ final class StructuralEdits
 		return -1;
 	}
 
-	public static function previousInGroup(TransactionGroup $tg): ?TransactionGroup
+	public static function previousInGroup($tg)
 	{
 		$previous = null;
 		foreach ($tg->getGroup()->__getStructure('TransactionGroups') as $other) {

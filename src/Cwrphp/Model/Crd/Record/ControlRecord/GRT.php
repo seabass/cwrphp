@@ -7,6 +7,7 @@ namespace Cwrphp\Model\Crd\Record\ControlRecord;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Model\Crd\Structure\Group;
+use Cwrphp\Validation\Edit;
 
 /**
  * GRT: Group Trailer (CIS guidelines for EDI 2.1, SR09-0081 3.7; embedded in CRD 3.0 2.2.3).
@@ -120,5 +121,29 @@ abstract class GRT extends BaseControlRecord
 	public function getTotalMonetaryValue()
 	{
 		return $this->field('TotalMonetaryValue')->getRawValue();
+	}
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CIS guidelines for EDI 2.1, SR09-0081 3.7.3)
+	 * ==============================================
+	 */
+	public function edits(): array
+	{
+		return [
+			Edit::field(1, 'GroupID')->gr()
+				->describe('Group ID must be equal to the Group ID presented on the previous GRH record.')
+				->mustEqual(fn(GRT $r) => $r->Group->__getRecord('GRH')->getGroupID()),
+			Edit::field(2, 'TransactionCount')->gr()
+				->describe('Transaction count must be equal to the total number of transactions within this group.')
+				->mustEqual(fn(GRT $r) => $r->Group->countTransactions()),
+			Edit::field(3, 'RecordCount')->gr()
+				->describe('Record count must be equal to the total number of physical records inclusive of the GRH and GRT records.')
+				->mustEqual(fn(GRT $r) => $r->Group->countRecords()),
+			Edit::field(4, 'CurrencyIndicator')->gr()
+				->describe('Currency Indicator is mandatory if Total Monetary Value is provided.')
+				->when(fn(GRT $r) => is_int($r->getTotalMonetaryValue()) && $r->getTotalMonetaryValue() > 0)
+				->mustBeEntered()->mustMatchLookup(),
+		];
 	}
 }

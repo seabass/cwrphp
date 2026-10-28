@@ -47,8 +47,7 @@ final class ValidationContext
 	{
 		$ctx = new self();
 		$ctx->transmission = $transmission;
-		$ctx->fileVersion = self::detectFileVersion($transmission);
-		$ctx->fileRevision = self::detectFileRevision($transmission);
+		$ctx->detectFormat($transmission);
 		if (method_exists($transmission, 'getReceiverSocietyCode')) {
 			$code = Society::code($transmission->getReceiverSocietyCode());
 			if ($code !== null) {
@@ -61,11 +60,36 @@ final class ValidationContext
 	public function setTransmission($transmission): self
 	{
 		$this->transmission = $transmission;
+		$this->memo = [];
 		if ($this->fileVersion === null) {
-			$this->fileVersion = self::detectFileVersion($transmission);
-			$this->fileRevision = self::detectFileRevision($transmission);
+			$this->detectFormat($transmission);
 		}
 		return $this;
+	}
+
+	/** Format, version and revision from the transmission: CRD transmissions know theirs, CWR files declare them in HDR/GRH. */
+	private function detectFormat($transmission): void
+	{
+		if ($transmission instanceof \Cwrphp\Model\Crd\Structure\Transmission) {
+			$this->format = FormatVersion::CRD;
+			$this->fileVersion = $transmission->getVersion();
+			$this->fileRevision = $transmission->getRevision();
+			return;
+		}
+		$this->fileVersion = self::detectFileVersion($transmission);
+		$this->fileRevision = self::detectFileRevision($transmission);
+	}
+
+	/** @var array<string, mixed> per-validation cache for expensive derived data (reference indexes) */
+	private array $memo = [];
+
+	/** Compute once per transmission and remember the result under $key. */
+	public function memo(string $key, callable $compute)
+	{
+		if (!array_key_exists($key, $this->memo)) {
+			$this->memo[$key] = $compute($this);
+		}
+		return $this->memo[$key];
 	}
 
 	public function getTransmission()

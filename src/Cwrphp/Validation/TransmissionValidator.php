@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Validation;
 
 use Cwrphp\Model;
-use Cwrphp\Model\CWR22\Record\BaseRecord;
-use Cwrphp\Model\CWR22\Structure\TransactionGroup;
+use Cwrphp\Validation\Crd\CrdFileEdits;
 
 /**
  * Runs every applicable CWR edit against a Transmission (or part of one) and
@@ -45,6 +44,9 @@ final class TransmissionValidator
 		$this->validateRecord($transmission->__getRecord('TRL'), $ctx, $report);
 
 		$this->runEdits(StructuralEdits::fileEdits(), $transmission, $ctx, $report);
+		if ($transmission instanceof \Cwrphp\Model\Crd\Structure\Transmission) {
+			$this->runEdits(CrdFileEdits::fileEdits(), $transmission, $ctx, $report);
+		}
 		$this->runEdits($this->profileFileEdits($ctx), $transmission, $ctx, $report);
 		$this->runEdits($this->bind($ctx->getExtraEdits('FILE'), 'FILE'), $transmission, $ctx, $report);
 
@@ -54,7 +56,7 @@ final class TransmissionValidator
 	/**
 	 * Validate one transaction: its header, its detail records, and the transaction-level edits.
 	 */
-	public function validateTransaction(TransactionGroup $transactionGroup, ?ValidationContext $ctx = null, ?ValidationReport $report = null): ValidationReport
+	public function validateTransaction($transactionGroup, ?ValidationContext $ctx = null, ?ValidationReport $report = null): ValidationReport
 	{
 		$ctx = $ctx ?? new ValidationContext();
 		$report = $report ?? new ValidationReport();

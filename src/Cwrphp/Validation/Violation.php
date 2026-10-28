@@ -41,7 +41,7 @@ final class Violation implements \JsonSerializable
 	/** The record this violation points at, when the subject is a record. */
 	public function getRecord()
 	{
-		return $this->subject instanceof \Cwrphp\Model\CWR22\Record\BaseRecord ? $this->subject : null;
+		return $this->subject instanceof \Cwrphp\Model && $this->subject->getModelType() === \Cwrphp\Model::MODEL_TYPE_RECORD && method_exists($this->subject, 'getRecordType') ? $this->subject : null;
 	}
 
 	public function getRecordType(): ?string

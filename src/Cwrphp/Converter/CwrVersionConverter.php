@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Converter;
 
 use Cwrphp\TransmissionApp;
+use Cwrphp\Data\FormatData;
 use Cwrphp\Exception\ConfigurationException;
 use Cwrphp\Exception\StructureException;
 use Cwrphp\System\FileInterface;
@@ -56,7 +57,7 @@ final class CwrVersionConverter
 	 * have no counterpart: the PWR Publisher Sequence # (2.2) duplicates the link the Publisher IP #
 	 * already makes in 2.1.
 	 */
-	private const SILENT_DROP = ['PWR' => ['PublisherSequenceNumber']];
+	private const SILENT_DROP = ['PWR' => ['PublisherSequenceNumber'], 'ORN' => ['Filler']];
 
 	/** Fields that carry the same data under another key: direction => record type => source key => target key. */
 	private const RENAMED = [
@@ -202,11 +203,14 @@ final class CwrVersionConverter
 				continue;
 			}
 			$text = $element->getFormattedValue();
+			$field = $target->field($targetKey);
+			if ($element->getFormat() === FormatData::FORMAT_TYPE_NUMERIC && $field->getFormat() !== FormatData::FORMAT_TYPE_NUMERIC && (int) $element->getRawValue() === 0) {
+				continue; // an empty numeric field (zeros) becomes a blank text field, e.g. the 2.1 V-ISAN segments
+			}
 			if (in_array($key, $numericOnly, true) && trim($text) !== '' && !ctype_digit(trim($text))) {
 				$this->result->fieldDropped($type, $key, sprintf("%s: %s '%s' dropped, the CWR 2.1 field is numeric", $label, $element->getName(), trim($text)));
 				continue;
 			}
-			$field = $target->field($targetKey);
 			$field->setValue($text);
 			$field->disableDynamicValue();
 		}

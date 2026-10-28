@@ -197,6 +197,24 @@ final class CwrVersionConverterTest extends TestCase
 		$this->assertStringContainsString('numeric', implode(' ', $down->getNotes()));
 	}
 
+	public function testEmptyVisanSegmentsStayBlankAndTheFillerIsNotALoss(): void
+	{
+		$built = ExampleCwr21TransmissionBuilder::build();
+		$built['records']['NWR']->createORNRecord()->setIntendedPurpose('LIB')->setCDIdentifier('INTERNET')->setLibrary('SOME LIBRARY');
+		$this->assertStringContainsString('0000000000000000000000000', $built['transmission']->getFormattedText(), '2.1 writes the unused V-ISAN segments as zeros');
+
+		$up = (new CwrVersionConverter())->convert($built['transmission'], 2.2);
+		$orn22 = $up->getTransmission()->__getStructure('Groups')[0]->__getStructure('TransactionGroups')[0]->getDetailRecordsOfType('ORN')[0];
+		foreach (['ISAN', 'VISANEpisode', 'VISANCheckDigit1', 'VISANVersion'] as $key) {
+			$this->assertTrue($orn22->field($key)->isEmpty(), $key . ' must stay blank in 2.2');
+		}
+		$this->assertTrue($up->isLossless());
+
+		$down = (new CwrVersionConverter())->convert($up->getTransmission(), 2.1);
+		$this->assertTrue($down->isLossless(), 'the 2.2 filler is not a loss: ' . (string) $down);
+		$this->assertSame(self::lines($built['transmission']->getFormattedText()), self::lines($down->getFormattedText()));
+	}
+
 	public function testPublisherLinkIsDerivedFromTheSequenceNumberWhenTheIpNumberIsMissing(): void
 	{
 		$built = ExampleTransmissionBuilder::build();

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Cwrphp\Model\CWR22\Record\ControlRecord;
 
 use Cwrphp\Model;
-use Cwrphp\Formatter\CwrFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\LookupProcessor;
@@ -33,7 +32,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "HDR = Transmission Header",
 			"Value"			=> "HDR",
-			"LookupTable"	=> "RecordType",
+			"LookupTable"	=> "CWR22\RecordType",
 		]);
 		$this->_addField('SenderType', [
 			"Name"			=> "Sender Type",
@@ -114,7 +113,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "CWR version (2.2)",
-			"DynamicValue"	=> fn() => CwrFormatter::formatCWRVersionForHDR($this->getConfig("CWR_VERSION")),
+			"Value"			=> "2.2",
 		]);
 		$this->_addField('Revision', [
 			"Name"			=> "Revision",

@@ -201,7 +201,7 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			Edit::field(5, 'OriginalRecordType')->tr()
 				->describe('Record Type must be entered, and must correspond to the record being validated.')
 				->mustBeEntered()
-				->check(fn(MSG $r) => (new \Cwrphp\LookupProcessor('RecordType'))->findValue($r->field('OriginalRecordType')->getRawValue()) !== false),
+				->check(fn(MSG $r) => (new \Cwrphp\LookupProcessor('CWR22\RecordType'))->findValue($r->field('OriginalRecordType')->getRawValue()) !== false),
 
 			Edit::field(6, 'ValidationNumber')->tr()
 				->describe('Validation Number must be entered and must refer to a validation in this document.')

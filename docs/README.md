@@ -3,7 +3,7 @@
 Reference material for the Common Works Registration (CWR) standard and its companion
 standards, as published by CISAC and others. **Cwrphp implements CWR 2.2 Revision 2**
 (`specifications/cwr-2.2/CWR19-1070R1_..._Rev2_2022-02-03_EN.pdf`, `Model/CWR22`) **and CWR 2.1 Revision 8**
-(`specifications/cwr-2.1/CWR11-1991R4_..._Rev8_2019-10-18_EN.pdf`, `Model/CWR21`); the file name extension (`.V21`, `.V22`) selects the model.
+(`specifications/cwr-2.1/CWR11-1991R4_..._Rev8_2019-10-18_EN.pdf`, `Model/CWR21`); the file name extension (`.V21`, `.V22`) selects the model, and `Converter\CwrVersionConverter` converts transmissions between the two versions.
 
 CISAC document codes (e.g. `CWR19-1070R1`) are kept in file names so documents can be
 matched against the CISAC members portal. Most CISAC originals live behind a login at

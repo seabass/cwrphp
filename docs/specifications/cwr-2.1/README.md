@@ -41,6 +41,23 @@ The record and transaction edits follow the 2.1 Rev8 numbering, which 2.2 kept; 
 - SPU record edits 13/14 are ASCAP-only in 2.1 (MusicMark in 2.2).
 - NORD-IC edits use `Society::NORDIC` (STIM, KODA, TEOSTO, TONO, STEF).
 
+## Converting between 2.1 and 2.2
+
+`Cwrphp\Converter\CwrVersionConverter` converts a transmission (or a file, `convertFile()`) to the other
+version and returns a `ConversionResult` with the new transmission, the suggested file name and a list of
+notes. The target is rebuilt record by record with the target model, through the same parent methods the
+parser uses, so sequence numbers and control totals are recomputed (APDAYC's 16-character TRL comes out
+correct) while every field both versions share is copied as it stands on file.
+
+- 2.1 → 2.2 is lossless: the HDR gains the version, revision and software package of the writing library,
+  the PWR Publisher Sequence # is derived from the publisher its Publisher IP # points at, the ORN V-ISAN
+  segments move to 302-327, the new REC fields stay blank.
+- 2.2 → 2.1 drops OPT, OWT and XRF records, the REC recording fields, the ORN EIDR and second check digit,
+  and non-numeric V-ISAN segments; the PWR Publisher Sequence # is dropped silently (the IP # carries the
+  link) and, when the IP # is blank, IP # and name are taken from the chain the sequence number references.
+  Every dropped record and every dropped non-empty value is listed in the notes; `isLossless()` says whether
+  anything was lost.
+
 ## Sample files
 
 `tests/fixtures/cwr21/` holds five society acknowledgement files from 2015/2016 (APDAYC and MESAM

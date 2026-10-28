@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CWR22\Record\ControlRecord;
 
-use Cwrphp\Formatter\CwrFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Validation\Edit;
@@ -61,7 +60,7 @@ final class GRH extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Indicates the version of the previously referred to transaction type that will follow within this group. For CWR version 2.2, set to 02.20",
-			"DynamicValue"	=> fn() => CwrFormatter::formatCWRVersionForGRH($this->getConfig("CWR_VERSION")),
+			"Value"			=> "02.20",
 		]);
 		$this->_addField('BatchRequest', [
 			"Name"			=> "Batch request",

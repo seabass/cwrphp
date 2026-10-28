@@ -74,7 +74,7 @@ final class GRH extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		]);
 		$this->_addField('SubmissionType', [
 			"Name"			=> "Submission/Distribution type",
-			"Start"			=> 17,
+			"Start"			=> 27,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,

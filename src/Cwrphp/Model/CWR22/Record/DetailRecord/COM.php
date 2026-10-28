@@ -24,7 +24,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('COM');
 
@@ -61,10 +61,10 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		]);
 		$this->_addField('SubmitterWorkNumber', [
 			"Name"			=> "Submitter Work #",
-			"Start"			=> 80,
+			"Start"			=> 91,
 			"Size"			=> 14,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The number that the submitting party uses to refer to this composite component.",
 		]);
 		$this->_addField('Duration', [
@@ -72,7 +72,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 105,
 			"Size"			=> 6,
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
-			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The duration of this composite component.",
 		]);
 
@@ -100,6 +100,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the first writer of this component.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('Writer2LastName', [
 			"Name"			=> "Writer 2 Last Name",
@@ -125,6 +126,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the second writer of this component.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",

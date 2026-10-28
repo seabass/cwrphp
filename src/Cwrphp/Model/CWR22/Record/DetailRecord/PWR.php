@@ -50,7 +50,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		// Create DataElements
 		$this->addPrefixData();
 
-		$this->_addField('PublisherIPINumber', [
+		$this->_addField('PublisherIPNumber', [
 			"Name"			=> "Publisher IP #",
 			"Start"			=> 20,
 			"Size"			=> 9,
@@ -86,8 +86,8 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The unique number assigned to this agreement by the society",
 		]);
 
-		$this->_addField('Writer1IPINameNumber', [
-			"Name"			=> "Writer 1 IPI Name #",
+		$this->_addField('WriterIPNumber', [
+			"Name"			=> "Writer IP #",
 			"Start"			=> 102,
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -113,9 +113,9 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * SETTERS
 	 * ==============================================
 	 */
-	public function setPublisherIPINumber($value = null)
+	public function setPublisherIPNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherName($value = null)
@@ -133,9 +133,9 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->setValue($value);
 		return $this;
 	}
-	public function setWriter1IPINameNumber($value = null)
+	public function setWriterIPNumber($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['WriterIPNumber']->setValue($value);
 		return $this;
 	}
 	public function setPublisherSequenceNumber($value = null)
@@ -151,29 +151,29 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * GETTERS
 	 * ==============================================
 	 */
-	public function getPublisherIPINumber()
+	public function getPublisherIPNumber()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPINumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherIPNumber']->getRawValue();
 	}
 	public function getPublisherName()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherName']->getRawValue();
 	}
 	public function getSubmitterAgreementNumber()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SubmitterAgreementNumber']->getRawValue();
 	}
 	public function getSocietyAssignedAgreementNumber()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['SocietyAssignedAgreementNumber']->getRawValue();
 	}
-	public function getWriter1IPINameNumber()
+	public function getWriterIPNumber()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['Writer1IPINameNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WriterIPNumber']->getRawValue();
 	}
 	public function getPublisherSequenceNumber()
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PublisherSequenceNumber']->getRawValue();
 	}
 
 
@@ -243,7 +243,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			 * 8. For controlled chains (where the PWR follows an SWR) writer IP # must be entered.(TR)
 			 */
 			$this->addFieldLevelValidationRule(8, [
-				"FieldName"		=> "Writer1IPINameNumber",
+				"FieldName"		=> "WriterIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "For controlled chains (where the PWR follows an SWR) writer IP # must be entered.(TR)",
 				"Rules"			=> new Rules\AllOf(
@@ -256,7 +256,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			 * 9. For controlled chains (where the PWR follows an SWR) the Publisher IP # must be entered. (TR)
 			 */
 			$this->addFieldLevelValidationRule(9, [
-				"FieldName"		=> "PublisherIPINumber",
+				"FieldName"		=> "PublisherIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "For controlled chains (where the PWR follows an SWR) the Publisher IP # must be entered. (TR)",
 				"Rules"			=> new Rules\AllOf(
@@ -288,7 +288,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		if($this->SWR_OR_OWR_flag == 'SWR')
 		{
 			$this->addFieldLevelValidationRule(11, [
-				"FieldName"		=> "Writer1IPINameNumber",
+				"FieldName"		=> "WriterIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "Writer IP # must match the Interested Party # entered on the preceding SWR/OWR record. Note this can be blank on an OWR record. (TR)",
 				"Rules"			=> new Rules\AllOf(
@@ -300,7 +300,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		if($this->SWR_OR_OWR_flag == 'OWR')
 		{
 			$this->addFieldLevelValidationRule(11, [
-				"FieldName"		=> "Writer1IPINameNumber",
+				"FieldName"		=> "WriterIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "Writer IP # must match the Interested Party # entered on the preceding SWR/OWR record. Note this can be blank on an OWR record. (TR)",
 				"Rules"			=> new Rules\AllOf(
@@ -318,7 +318,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		if($this->SWR_OR_OWR_flag == 'SWR')
 		{
 			$this->addFieldLevelValidationRule(12, [
-				"FieldName"		=> "PublisherIPINumber",
+				"FieldName"		=> "PublisherIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "Publisher IP # must match the Interested Party # for the original publisher/income participant referenced by the publisher sequence # field. Note this can be blank on an OWR record. (TR)",
 				"Rules"			=> new Rules\AllOf(
@@ -330,7 +330,7 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		if($this->SWR_OR_OWR_flag == 'OWR')
 		{
 			$this->addFieldLevelValidationRule(12, [
-				"FieldName"		=> "PublisherIPINumber",
+				"FieldName"		=> "PublisherIPNumber",
 				"ErrorLevel"	=> "TR",
 				"Description"	=> "Publisher IP # must match the Interested Party # for the original publisher/income participant referenced by the publisher sequence # field. Note this can be blank on an OWR record. (TR)",
 				"Rules"			=> new Rules\AllOf(

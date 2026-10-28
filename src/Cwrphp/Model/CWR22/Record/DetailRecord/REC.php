@@ -26,7 +26,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('REC');
 
@@ -46,7 +46,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Date the work was or will be released for public consumption. This date can be a past, present, or future date.",
 		]);
 
-		$this->_addField('Constant', [
+		$this->_addField('Constant1', [
 			"Name"			=> "Constant",
 			"Start"			=> 28,
 			"Size"		 	=> 60,
@@ -64,7 +64,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Duration of the release of the work.",
 		]);
 
-		$this->_addField('Constant', [
+		$this->_addField('Constant2', [
 			"Name"			=> "Constant",
 			"Start"			=> 94,
 			"Size"		 	=> 5,

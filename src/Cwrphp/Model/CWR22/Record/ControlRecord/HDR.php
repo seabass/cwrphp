@@ -126,6 +126,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Cwr revision number",
+			"DynamicValue"	=> fn() => $this->getConfig('CWR_REVISION'),
 		]);
 		$this->_addField('SoftwarePackage', [
 			"Name"			=> "Software Package",
@@ -176,7 +177,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 
 	public function setEDIStandardVersionNumber($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->setValue($EDIStandardVersionNumber);
+		$this->_data[Model::MODEL_TYPE_FIELD]['EDIStandardVersionNumber']->setValue($value);
 		return $this;
 	}
 
@@ -194,7 +195,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 
 	public function setTransmissionDate($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->TransmissionDate($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['TransmissionDate']->setValue($value);
 		return $this;
 	}
 

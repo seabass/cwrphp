@@ -34,6 +34,7 @@ class Root
 	protected static $_config_defaults = [
 		'CWR_VERSION' => 2.2,
 		'EDI_VERSION' => "01.10",
+		'CWR_REVISION' => 1, // CWR 2.2 Rev2 spec, HDR edit 16: "the current value must be 1"
 
 		'CreationDate' => null,
 		'TransmissionDate' => null,

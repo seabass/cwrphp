@@ -32,6 +32,15 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 
 		$this->_addRecord('MSGRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
+		// The transaction this ACK refers to may follow (AGR, NWR, REV or EXC)
+		$this->_addRecord('AGRRecord', null);
+		$this->_addRecord('NWRRecord', null);
+		$this->_addRecord('REVRecord', null);
+		$this->_addRecord('EXCRecord', null);
+
+		// Create DataElements
+		$this->addPrefixData();
+
 
 
 		$this->_addField('CreationDate', [
@@ -50,11 +59,19 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The Creation Time of the original file that contained the transaction to which this ACK applies.",
 		]);
+		$this->_addField('OriginalGroupID', [
+			"Name"			=> "Original Group ID",
+			"Start"			=> 34,
+			"Size"			=> 5,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The Group ID within which the original transaction to which this ACK applies. Note that if the ACK is a result of a HDR or TRL record problem, set this field to zeroes.",
+		]);
 		$this->_addField('OriginalTransactionSequenceNumber', [
 			"Name"			=> "Original Transaction Sequence #",
 			"Start"			=> 39,
 			"Size"			=> 8,
-			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The Transaction Sequence # of the original transaction to which this ACK applies. Note that if the ACK is a result of a HDR or TRL record problem, set this field to zeroes.",
 		]);
@@ -103,7 +120,7 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 			"Start"			=> 158,
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
-			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The current status of this transaction. Values for this field reside in the Transaction Status Table.",
 			"LookupTable"	=> "TransactionStatus",
 		]);
@@ -128,6 +145,38 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 
 		$this->_data[Model::MODEL_TYPE_RECORD]['MSGRecords'][] = $MSG;
 		return $MSG;
+	}
+
+	private function attachEmbeddedTransaction(string $RecordType)
+	{
+		$Record = $this->TransactionGroup->attachEmbeddedTransactionHeader($RecordType);
+		$this->_data[Model::MODEL_TYPE_RECORD][$RecordType . 'Record'] = $Record;
+		return $Record;
+	}
+	public function createAGRRecord()
+	{
+		return $this->attachEmbeddedTransaction('AGR');
+	}
+	public function createNWRRecord()
+	{
+		return $this->attachEmbeddedTransaction('NWR');
+	}
+	public function createREVRecord()
+	{
+		return $this->attachEmbeddedTransaction('REV');
+	}
+	public function createEXCRecord()
+	{
+		return $this->attachEmbeddedTransaction('EXC');
+	}
+	public function getEmbeddedTransaction()
+	{
+		foreach (['AGR', 'NWR', 'REV', 'EXC'] as $t) {
+			if ($this->_data[Model::MODEL_TYPE_RECORD][$t . 'Record']) {
+				return $this->_data[Model::MODEL_TYPE_RECORD][$t . 'Record'];
+			}
+		}
+		return null;
 	}
 
 

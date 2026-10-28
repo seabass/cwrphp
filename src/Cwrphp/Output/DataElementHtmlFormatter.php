@@ -44,7 +44,7 @@ class DataElementHtmlFormatter
 		// Overrides
 
 		// Fillers
-		if (in_array($DataElement->key, ['Filler', 'Constant'])) {
+		if (preg_match('/^(Filler|Constant)\\d*$/', (string) $DataElement->key)) {
 			return $this->span_wrapper('#ccc', '#999', null, $extra);
 		}
 

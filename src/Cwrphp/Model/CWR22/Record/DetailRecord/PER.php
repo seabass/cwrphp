@@ -24,7 +24,7 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('PER');
 
@@ -47,7 +47,7 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Start"			=> 65,
 			"Size"			=> 30,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Last name of a person or full name of a group that has performed the work on a recording or in public. Note that if the performer is known by a single name, it should be entered in this field.",
 		]);
 		$this->_addField('PerformingArtistIPI', [
@@ -58,6 +58,7 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name # corresponding to this performing artist. Values reside in the IPI database.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 
 		// V 2.0

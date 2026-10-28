@@ -25,7 +25,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	public function __construct(
 		string $SPU_or_OPU,
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct($SPU_or_OPU);
 
@@ -105,6 +105,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The IPI Name # assigned to this publisher. If the record is of type SPU and followed by an SPT (and hence represents the file submitter), then the IPI Name Number is mandatory.",
 			"LookupTable"	=> "PublisherIpi",
+			"LookupNumeric"	=> true,
 		]);
 
 		$this->_addField('SubmitterAgreementNumber', [
@@ -124,6 +125,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Performing Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -144,6 +146,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -164,6 +167,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Society with which the publisher is affiliated for administration of synchronization rights. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -192,7 +196,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Name"			=> "First Recording Refusal Ind",
 			"Start"			=> 138,
 			"Size"			=> 1,
-			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
+			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates whether the submitter has refused to give authority for the first recording. Note that this field is mandatory for registrations with the UK societies.",
 		]);
@@ -240,7 +244,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		$this->_addField('AgreementType', [
 			"Name"			=> "Agreement Type",
 			"Start"			=> 181,
-			"Size"			=> 1,
+			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Code defining the category of agreement. The values reside in the Agreement Type Table.Code defining the category of agreement. The values reside in the Agreement Type Table.",

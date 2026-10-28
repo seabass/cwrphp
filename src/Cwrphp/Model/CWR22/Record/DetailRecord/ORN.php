@@ -24,7 +24,7 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('ORN');
 
@@ -128,7 +128,7 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Name"			=> "Year of Production",
 			"Start"			=> 280,
 			"Size"			=> 4,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The year in which the production of the film or episode was completed.",
 		]);
@@ -141,6 +141,7 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The Society code of the society whose audio visual work detail entry is referenced in the AV Index. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 		$this->_addField('AudioVisualNumber', [

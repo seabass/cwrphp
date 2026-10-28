@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Formatter;
 
 use Cwrphp\Formatter\TextFormatter;
+use Cwrphp\Exception\ConfigurationException;
 
 class CwrFormatter
 {
@@ -12,12 +13,12 @@ class CwrFormatter
 	public static function formatCWRVersionForGRH($v = "")
 	{
 		if (!$v) {
-			throw new Exception("CWR version missing");
+			throw new ConfigurationException("CWR version missing");
 		}
 		$chunks = explode('.', trim((string) $v));
 
 		if (sizeof($chunks) != 2) {
-			throw new Exception("Invalid CWR version format provided");
+			throw new ConfigurationException("Invalid CWR version format provided");
 		}
 
 		return ""
@@ -32,12 +33,12 @@ class CwrFormatter
 	public static function formatCWRVersionForHDR($v = "")
 	{
 		if (!$v) {
-			throw new Exception("CWR version missing");
+			throw new ConfigurationException("CWR version missing");
 		}
 		$chunks = explode('.', trim((string) $v));
 
 		if (sizeof($chunks) != 2) {
-			throw new Exception("Invalid CWR version format provided");
+			throw new ConfigurationException("Invalid CWR version format provided");
 		}
 
 		return ""

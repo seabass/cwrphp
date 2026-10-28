@@ -11,7 +11,7 @@
 
 namespace Cwrphp\Trait;
 
-use Cwr;
+use Cwrphp\Exception\ConfigurationException;
 
 trait ConfigTrait
 {
@@ -44,7 +44,7 @@ trait ConfigTrait
 	public function getConfig($key)
 	{
 		if (!array_key_exists($key, $this::$config)) {
-			die("Invalid configuration key [{$key}]");
+			throw new ConfigurationException("Invalid configuration key [{$key}]");
 		}
 
 		return $this::$config[$key];

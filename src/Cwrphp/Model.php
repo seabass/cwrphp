@@ -146,8 +146,8 @@ abstract class Model extends Root
 				*/
 			}
 			return true;
-		} catch (Exception $e) {
-			return false;
+		} catch (\Throwable $e) {
+			throw new \Cwrphp\Exception\ParseException('Cannot parse line into ' . static::class . ': ' . $e->getMessage(), 0, $e);
 		}
 
 	}

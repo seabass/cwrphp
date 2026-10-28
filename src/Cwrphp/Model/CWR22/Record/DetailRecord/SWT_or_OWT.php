@@ -20,19 +20,19 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 {
 	use PrefixHeader;
 	private $TransactionGroup;
-	private $SWR;
+	private $Writer; // SWR or OWR
 
 	public function __construct(
 		$SWT_or_OWT,
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR &$SWR,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR|\Cwrphp\Model\CWR22\Record\DetailRecord\OWR &$Writer,
 	) {
 
 		// SWT_or_OWT must be in ['SWT', 'OWT']
 		parent::__construct($SWT_or_OWT);
 
 		$this->TransactionGroup = $TransactionGroup;
-		$this->SWR = $SWR;
+		$this->Writer = $Writer;
 
 
 		// Create DataElements
@@ -93,6 +93,7 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "A territory within which this writer has the right to collect payment for performance of this work. These values reside in the TIS Code Table.",
 			"LookupTable"	=> "Tis",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('SharesChange', [
 			"Name"			=> "Shares change",
@@ -104,7 +105,7 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		]);
 		$this->_addField('SequenceNumber', [
 			"Name"			=> "Sequence #",
-			"Start"			=> 56,
+			"Start"			=> 50,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,

@@ -48,7 +48,9 @@
         }
     },
     "autoload-dev": {
-        "psr-4": {}
+        "psr-4": {
+            "Cwrphp\\Tests\\": "tests/Unit/"
+        }
     },
     "scripts": {
         "test": "phpunit",

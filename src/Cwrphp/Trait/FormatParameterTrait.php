@@ -12,6 +12,7 @@
 namespace Cwrphp\Trait;
 
 use Cwrphp\Data\FormatData;
+use Cwrphp\Exception\InvalidArgumentException;
 
 trait FormatParameterTrait
 {
@@ -32,7 +33,7 @@ trait FormatParameterTrait
 			$this->Format = $value;
 
 		} else {
-			die('bad format');
+			throw new InvalidArgumentException("Invalid field format [{$value}]; expected one of A, B, F, D, N, T, L");
 		}
 	}
 

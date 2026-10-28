@@ -75,6 +75,7 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Numeric identifier of a territory according to the new CISAC Territory Standard.",
 			"DefaultValue"	=> "2136", // World
 			"LookupTable"	=> "Tis",
+			"LookupNumeric"	=> true,
 		]);
 
 		return $this;

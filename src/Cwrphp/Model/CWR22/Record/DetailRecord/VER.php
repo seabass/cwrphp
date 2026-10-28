@@ -27,7 +27,7 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('VER');
 
@@ -103,6 +103,7 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the first writer of the original work.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",
@@ -137,10 +138,11 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI Name number assigned to the second writer of this original work.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('Writer2IPIBaseNumber', [
 			"Name"			=> "Writer 2 IPI Base Number",
-			"Start"			=> 140,
+			"Start"			=> 338,
 			"Size"			=> 13,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
@@ -167,11 +169,10 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 */
 	public function createNVTRecord()
 	{
-		$NET = $this->TransactionGroup->createDetailRecord('NET', $this);
-		//$NET->setTransactionSequenceNumber($this->countNVTRecords() + 1);
+		$NVT = $this->TransactionGroup->createDetailRecord('NVT', $this);
 
-		$this->NVTRecord = $NET;
-		return $NET;
+		$this->_data[Model::MODEL_TYPE_RECORD]['NVTRecord'] = $NVT;
+		return $NVT;
 	}
 
 

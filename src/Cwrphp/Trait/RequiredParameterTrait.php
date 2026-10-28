@@ -12,6 +12,7 @@
 namespace Cwrphp\Trait;
 
 use Cwrphp\Data\RequiredData;
+use Cwrphp\Exception\InvalidArgumentException;
 
 trait RequiredParameterTrait
 {
@@ -48,7 +49,7 @@ trait RequiredParameterTrait
 					break;
 
 				default:
-					die('bad Required');
+					throw new InvalidArgumentException("Invalid Required code [{$value}]; expected M, C or O");
 			}
 		}
 	}

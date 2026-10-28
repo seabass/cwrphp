@@ -14,4 +14,4 @@ tests/generated/*
 *.sublime-workspace
 
 # Windows crap
-.DS_Store
+.DS_Store.phpunit.result.cache

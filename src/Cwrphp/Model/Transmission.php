@@ -13,7 +13,7 @@ use Cwrphp\Model\Collection;
 
 abstract class Transmission extends \Cwrphp\Model\BaseStructure
 {
-	private $currentGroupID = 0;
+	private $currentGroupID = 1;
 
 	public $SendingEntity;
 	public $ReceivingEntity;

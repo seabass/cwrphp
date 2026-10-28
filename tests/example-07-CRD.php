@@ -32,7 +32,7 @@ $Transmission = $app->Transmission;
 
 
 $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__,
+	__DIR__ . DIRECTORY_SEPARATOR . 'fixtures',
 ));
 
 $testFileName = "CW00000000_000.V22";

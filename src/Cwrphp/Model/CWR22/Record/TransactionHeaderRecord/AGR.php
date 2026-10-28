@@ -28,7 +28,7 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		$this->TransactionGroup = $TransactionGroup;
 
 		// Create Records and Structures (in order of export)
-		$this->_addRecord('AGRRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
+		$this->_addRecord('IPARecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 		$this->_addRecord('TERRecords', new \Cwrphp\Model\CWR22\GenericDataStructure\Collection());
 
 
@@ -142,19 +142,11 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		$this->_addField('SalesAndManufactureClause', [
 			"Name"			=> "Sales / Manufacture Clause Date",
 			"Start"			=> 105,
-			"Size"			=> 8,
+			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Original copyright date of the work.",
 			"LookupTable"	=> "FilesManufactureClause",
-		]);
-		$this->_addField('CopyrightNumber', [
-			"Name"			=> "Copyright Number",
-			"Start"			=> 115,
-			"Size"			=> 12,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Original copyright number of the work.",
 		]);
 		$this->_addField('SharesChange', [
 			"Name"			=> "Shares change",

@@ -36,7 +36,7 @@ $testFileName = "CW00000000_003.v22";
  * */
 
 $LocalFilesystemAdapterFilesystem = new Filesystem(new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__,
+	__DIR__ . DIRECTORY_SEPARATOR . 'fixtures',
 ));
 
 // Exist?

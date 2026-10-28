@@ -28,7 +28,10 @@ return RectorConfig::configure()
 	->withSkip([
 
 		//__DIR__ . '/vendor/',
-		__DIR__ . '/src/Cwrphp/LookupTable/Tis.php',
+		// Generated lookup tables (see lib/generators, lib/tis)
+		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/Tis.php',
+		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SenderID.php',
+		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SocietyCode.php',
 
 		LongArrayToShortArrayRector::class,
 		RemoveParentCallWithoutParentRector::class,

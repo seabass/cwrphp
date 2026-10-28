@@ -25,7 +25,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	public function __construct(
 		$SWR_or_OWR,
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		// SPU_or_OPU must be in ['SWR', 'OWR']
 		parent::__construct($SWR_or_OWR);
@@ -112,6 +112,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "The IPI Name # assigned to this writer.",
 			"LookupTable"	=> "WriterIpi",
+			"LookupNumeric"	=> true,
 		]);
 
 
@@ -123,6 +124,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Performing Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 		]);
 
 		$this->_addField('PROwnershipShare', [
@@ -142,6 +144,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -162,6 +165,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -212,6 +216,36 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Fill with a blank",
 			"Value"			=> " ",
+		]);
+
+		// 2.0
+		$this->_addField('WriterIPIBaseNumber', [
+			"Name"			=> "Writer IPI Base Number",
+			"Start"			=> 155,
+			"Size"			=> 13,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The IPI base number assigned to this writer. These values reside in the IPI database.",
+			"LookupTable"	=> "WriterIPIBaseNumber",
+		]);
+		$this->_addField('PersonalNumber', [
+			"Name"			=> "Personal Number",
+			"Start"			=> 168,
+			"Size"			=> 12,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "The personal number assigned to this writer in the country of residence (e.g. Scandinavian personal number).",
+		]);
+
+		// 2.1
+		$this->_addField('USALicenseIndicator', [
+			"Name"			=> "USA License Ind",
+			"Start"			=> 180,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Indicates that rights flow through SESAC/BMI/ASCAP/AMRA in the US.",
+			"LookupTable"	=> "USALicenseIndicator",
 		]);
 
 		return $this;
@@ -271,7 +305,6 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	{
 
 		$PWR = $this->TransactionGroup->createDetailRecord('PWR', $this);
-		$PWR->setSequenceNumber($this->countPWRRecords() + 1);
 
 		$this->_data[Model::MODEL_TYPE_RECORD]['PWRRecords'][] = $PWR;
 
@@ -367,6 +400,22 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 
 
+	public function setWriterIPIBaseNumber($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['WriterIPIBaseNumber']->setValue($value);
+		return $this;
+	}
+	public function setPersonalNumber($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['PersonalNumber']->setValue($value);
+		return $this;
+	}
+	public function setUSALicenseIndicator($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['USALicenseIndicator']->setValue($value);
+		return $this;
+	}
+
 	/**
 	 * ==============================================
 	 * GETTERS
@@ -438,6 +487,19 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	}
 
 
+
+	public function getWriterIPIBaseNumber()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['WriterIPIBaseNumber']->getRawValue();
+	}
+	public function getPersonalNumber()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['PersonalNumber']->getRawValue();
+	}
+	public function getUSALicenseIndicator()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['USALicenseIndicator']->getRawValue();
+	}
 
 	/**
 	 * ==============================================

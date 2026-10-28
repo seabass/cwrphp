@@ -23,7 +23,7 @@ class DataElementColorFormatter
 		// Overrides
 
 		// Fillers
-		if (in_array($DataElement->key, ['Filler', 'Constant'])) {
+		if (preg_match('/^(Filler|Constant)\\d*$/', (string) $DataElement->key)) {
 			return Color::bg_gray();
 		}
 

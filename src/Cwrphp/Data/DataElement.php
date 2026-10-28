@@ -13,11 +13,29 @@ namespace Cwrphp\Data;
 
 use Cwrphp\Trait\RequiredParameterTrait;
 use Cwrphp\Trait\FormatParameterTrait;
-use Cwrphp\Data\FormatData;
-use Cwrphp\Data\RequiredData;
 use Cwrphp\Formatter\Formatter;
 use Cwrphp\LookupProcessor;
+use Cwrphp\Exception\InvalidArgumentException;
 
+/**
+ * A single fixed-width field of a CWR record.
+ *
+ * Values are stored internally in a normalised PHP representation:
+ *   A (alphanumeric)  string
+ *   B (boolean)       bool
+ *   F (flag)          "Y" | "N" | "U"
+ *   D (date)          \DateTimeInterface
+ *   N (numeric)       int
+ *   T (time/duration) int seconds
+ *   L (lookup)        string code (int when LookupNumeric is set)
+ *
+ * Unparseable input is kept as the raw (trimmed, upper-cased) string so that
+ * validation can report it; it is never silently dropped.
+ *
+ * getFormattedValue() always returns exactly Size characters, following the
+ * CWR conventions: alpha fields are left-justified and space-filled, numeric,
+ * date and time fields are zero-filled when empty.
+ */
 class DataElement
 {
 	use RequiredParameterTrait;
@@ -25,67 +43,55 @@ class DataElement
 
 	public $key;
 
-	private $Value;
-	private $DefaultValue;
-	private $DynamicValue;
+	private $Value = null;
+	private $DefaultValue = null;
+	private $DynamicValue = null;
 	private bool $DynamicValue_is_enabled = true;
 
-
 	private $Name;
-	private $Start;
-	private $Size;
-	private $Description;
+	private int $Start = 1;
+	private int $Size = 1;
+	private string $Description = "";
 
-	private $LookupTable;
+	private ?LookupProcessor $LookupTable = null;
 
-	public function __construct(
-		array $data = [],
-	) {
-		// Defaults
-		$this->Start = 1;
-		$this->Size = 1;
+	/** Lookup codes that are numeric on file (zero-filled), e.g. society codes, TIS codes */
+	private bool $LookupNumeric = false;
 
+	public function __construct(array $data = [])
+	{
 		$this->Format = new FormatData();
 		$this->Required = new RequiredData();
 
-		$this->Description = "";
-		$this->LookupTable = null;
+		$this->key = $data['key'] ?? null;
 
-		// non-data
-		$this->key = $data['key'];
+		// LookupTable and Format must come before Value so parsing works
+		$fields = ['LookupTable', 'LookupNumeric', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
-		// Parse data
-		// LookupTable must come before Value to ensure validation pass
-		// We populate everything except DefaultValue
-		$fields = ['LookupTable', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
-
-		foreach ($data as $key => $value) {
-			if (in_array($key, $fields)) {
-				$func = 'set' . $key;
-				if ($value) {
-					call_user_func([$this, $func], $value);
-				}
+		foreach ($fields as $field) {
+			if (!array_key_exists($field, $data)) {
+				continue;
 			}
+			$value = $data[$field];
+			if ($value === null || $value === '') {
+				continue;
+			}
+			call_user_func([$this, 'set' . $field], $value);
 		}
 
-
-		// DefaultValue is populated and propagated to Value ONLY if this is a required field
-		// TODO test
+		// An explicit DefaultValue is applied when no Value was given
 		if (
 			array_key_exists('DefaultValue', $data)
-			&& array_key_exists('Required', $data)
-			&& $data['DefaultValue']
-			&& $data['Required'] == RequiredData::REQUIRED_TYPE_MANDATORY
+			&& $data['DefaultValue'] !== null
+			&& $data['DefaultValue'] !== ''
 		) {
 			$this->setDefaultValue($data['DefaultValue']);
 		}
 
-		// Ensure DefaultValue is populated
-		if ($this->DefaultValue) {
+		if ($this->DefaultValue !== null && $this->Value === null) {
 			$this->Value = $this->DefaultValue;
 		}
 	}
-
 
 
 	/**
@@ -113,29 +119,26 @@ class DataElement
 		$this->Description = trim($value);
 	}
 
-	public function setDefaultValue(string $value)
+	public function setDefaultValue($value)
 	{
 		$this->DefaultValue = $this->parseValue($value);
 	}
 
 	public function setLookupTable(string $value)
 	{
-		if ($value) {
-			$this->LookupTable = new LookupProcessor($value);
-		} else {
-			die('bad implementation of LookupTable');
+		if ($value === '') {
+			throw new InvalidArgumentException("Empty LookupTable name for field [{$this->key}]");
 		}
+		$this->LookupTable = new LookupProcessor($value);
+	}
+
+	public function setLookupNumeric($value)
+	{
+		$this->LookupNumeric = (bool) $value;
 	}
 
 	public function setValue($value)
 	{
-
-		/**
-			TODO:
-				warnings/errors if field exceeds length
-				formatting based on field type
-		 */
-
 		$this->Value = $this->parseValue($value);
 	}
 
@@ -153,94 +156,162 @@ class DataElement
 		$this->DynamicValue_is_enabled = false;
 	}
 
+
+	/**
+	 * ==============================================
+	 * PARSING (input -> internal representation)
+	 * ==============================================
+	 */
 	private function parseValue($value)
 	{
-		// parses value based on current Format
-		$response = null;
-		switch ($this->getFormat()) {
-			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
-				$response = trim((string) $value);
-				break;
-
-			case FormatData::FORMAT_TYPE_BOOLEAN:
-				if ($value == "Y" || $value === true || intval($value) == 1) {
-					$response = true;
-				} else {
-					$response = false;
-				}
-				break;
-
-
-			case FormatData::FORMAT_TYPE_FLAG:
-				if ($value == "Y" || $value === true || intval($value) == 1) {
-					$response = "Y"; // Yes
-				} elseif ($value == "U") {
-					$response = "U"; // Unknown
-				} else {
-					$response = "N"; // No
-				}
-				break;
-
-
-			case FormatData::FORMAT_TYPE_DATE:
-				if ($value) {
-					try {
-						//date_create_from_format('Y-m-d', $value);
-						// Dates are communicated as Y-m-d
-
-						// If it's already a DateTime, great
-						if (is_a($value, 'DateTime')) {
-							$response = $value;
-						} else {
-							$response = date_create($value);
-						}
-					} catch (Exception $e) {
-					}
-				}
-				break;
-
-			case FormatData::FORMAT_TYPE_NUMERIC:
-				if ($value) {
-					$response = (int) $value;
-				}
-				break;
-
-			case FormatData::FORMAT_TYPE_TIME:
-				if ($value) {
-					$Time_in_sections = (int) $value;
-					$response = $Time_in_sections;
-				}
-				break;
-
-			case FormatData::FORMAT_TYPE_LOOKUP:
-				if ($value) {
-					if ($this->LookupTable && $this->LookupTable instanceof \Cwrphp\LookupProcessor) {
-						// standardize first for lookup
-						$valueKey = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
-
-						$foundValue = $this->LookupTable->findValue($valueKey);
-						if ($foundValue) {
-							// debug
-							//print_r($foundValue);
-
-							// Found it? return the standardized value
-							$response = $valueKey;
-						} else {
-							// throw stuff around
-						}
-					}
-				}
-				break;
-
-			default:
-				// code...
-				break;
+		if ($value === null) {
+			return null;
+		}
+		if (is_string($value)) {
+			$value = trim($value);
+			if ($value === '') {
+				return null;
+			}
 		}
 
-		return $response;
+		switch ($this->getFormat()) {
+			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
+				return (string) $value;
+
+			case FormatData::FORMAT_TYPE_BOOLEAN:
+				return self::parseBoolean($value);
+
+			case FormatData::FORMAT_TYPE_FLAG:
+				return self::parseFlag($value);
+
+			case FormatData::FORMAT_TYPE_DATE:
+				return self::parseDate($value);
+
+			case FormatData::FORMAT_TYPE_NUMERIC:
+				return self::parseNumeric($value);
+
+			case FormatData::FORMAT_TYPE_TIME:
+				return self::parseTime($value);
+
+			case FormatData::FORMAT_TYPE_LOOKUP:
+				return $this->parseLookup($value);
+		}
+
+		return $value;
 	}
 
+	public static function parseBoolean($value)
+	{
+		if (is_bool($value)) {
+			return $value;
+		}
+		if (is_int($value)) {
+			return $value === 1 ? true : ($value === 0 ? false : (string) $value);
+		}
+		$v = strtoupper(trim((string) $value));
+		if ($v === 'Y' || $v === '1') {
+			return true;
+		}
+		if ($v === 'N' || $v === '0') {
+			return false;
+		}
+		return $v; // unparseable: keep for validation
+	}
 
+	public static function parseFlag($value)
+	{
+		if ($value === true) {
+			return 'Y';
+		}
+		if ($value === false) {
+			return 'N';
+		}
+		if (is_int($value)) {
+			return $value === 1 ? 'Y' : ($value === 0 ? 'N' : (string) $value);
+		}
+		$v = strtoupper(trim((string) $value));
+		if ($v === '1') {
+			return 'Y';
+		}
+		if ($v === '0') {
+			return 'N';
+		}
+		return $v; // Y, N, U or an invalid value kept for validation
+	}
+
+	public static function parseDate($value)
+	{
+		if ($value instanceof \DateTimeInterface) {
+			return $value;
+		}
+		$v = trim((string) $value);
+		if ($v === '' || $v === '00000000') {
+			return null;
+		}
+		if (preg_match('/^(\d{4})(\d{2})(\d{2})$/', $v, $m)) {
+			if (checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+				return \DateTimeImmutable::createFromFormat('!Ymd', $v);
+			}
+			return $v; // invalid calendar date: keep for validation
+		}
+		try {
+			$dt = new \DateTimeImmutable($v);
+			return $dt->setTime(0, 0, 0);
+		} catch (\Exception $e) {
+			return $v;
+		}
+	}
+
+	public static function parseNumeric($value)
+	{
+		if (is_int($value)) {
+			return $value;
+		}
+		if (is_float($value)) {
+			return (int) round($value);
+		}
+		$v = trim((string) $value);
+		if (preg_match('/^\d+$/', $v)) {
+			return (int) $v;
+		}
+		return $v; // non-numeric: keep for validation
+	}
+
+	/**
+	 * Durations/times are stored as a number of seconds.
+	 * Accepts: int seconds, "HHMMSS" (6 digits, as on file), "H:MM:SS" / "MM:SS", DateInterval.
+	 */
+	public static function parseTime($value)
+	{
+		if ($value instanceof \DateInterval) {
+			return ($value->d * 86400) + ($value->h * 3600) + ($value->i * 60) + $value->s;
+		}
+		if (is_int($value)) {
+			return $value;
+		}
+		if (is_float($value)) {
+			return (int) round($value);
+		}
+		$v = trim((string) $value);
+		if (preg_match('/^(\d{2})(\d{2})(\d{2})$/', $v, $m)) {
+			return ((int) $m[1] * 3600) + ((int) $m[2] * 60) + (int) $m[3];
+		}
+		if (preg_match('/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/', $v, $m)) {
+			return ((int) $m[1] * 3600) + ((int) $m[2] * 60) + (int) $m[3];
+		}
+		if (preg_match('/^\d+$/', $v)) {
+			return (int) $v; // plain seconds
+		}
+		return $v; // keep for validation
+	}
+
+	private function parseLookup($value)
+	{
+		if ($this->LookupNumeric) {
+			return self::parseNumeric($value);
+		}
+		return strtoupper(trim((string) $value));
+	}
 
 
 	/**
@@ -248,80 +319,108 @@ class DataElement
 	 * GETTERS
 	 * ==============================================
 	 */
-
 	public function getName()
 	{
 		return (string) $this->Name;
 	}
 	public function getStart()
 	{
-		return (int) $this->Start;
+		return $this->Start;
 	}
 	public function getSize()
 	{
-		return (int) $this->Size;
+		return $this->Size;
+	}
+	public function getEnd()
+	{
+		return $this->Start + $this->Size - 1;
 	}
 	public function getDescription()
 	{
-		return (string) $this->Description;
+		return $this->Description;
+	}
+	public function getLookupTable()
+	{
+		return $this->LookupTable;
+	}
+	public function isLookupNumeric()
+	{
+		return $this->LookupNumeric;
+	}
+	public function hasDynamicValue()
+	{
+		return $this->DynamicValue !== null && is_callable($this->DynamicValue);
 	}
 
+	/**
+	 * Internal representation (see class docblock). Dynamic values are
+	 * parsed through the same rules as set values.
+	 */
 	public function getRawValue()
 	{
-		if ($this->DynamicValue && is_callable($this->DynamicValue) && $this->DynamicValue_is_enabled == true) {
+		if ($this->hasDynamicValue() && $this->DynamicValue_is_enabled) {
 			$fn = $this->DynamicValue;
-			return $fn();
-		} else {
-			return $this->Value;
+			return $this->parseValue($fn());
 		}
+		return $this->Value;
 	}
 
+	public function isEmpty()
+	{
+		$v = $this->getRawValue();
+		return $v === null || $v === '';
+	}
+
+	/**
+	 * Whether the lookup value matches an entry in the lookup table.
+	 * Returns null when the field has no lookup table.
+	 */
+	public function lookupMatches()
+	{
+		if (!$this->LookupTable) {
+			return null;
+		}
+		$v = $this->getRawValue();
+		if ($v === null || $v === '') {
+			return null;
+		}
+		return $this->LookupTable->findValue($v) !== false;
+	}
+
+	/**
+	 * The field exactly as it appears on file: Size characters wide.
+	 */
 	public function getFormattedValue()
 	{
-		// Get the raw value first
 		$value = $this->getRawValue();
+		$size = $this->getSize();
 
-
-		// parses value based on current Format
-		$response = null;
 		switch ($this->getFormat()) {
 			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
-				$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_A($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_BOOLEAN:
-				$response = (new Formatter($value))->standardFormat_B()->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_B($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_FLAG:
-				$response = (new Formatter($value))->standardFormat_F()->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_F($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_DATE:
-				$response = (new Formatter($value))->standardFormat_D()->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_D($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_NUMERIC:
-				$response = (new Formatter($value))->standardFormat_N($this->getSize())->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_N($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_TIME:
-				$response = (new Formatter($value))->standardFormat_T()->getValue();
-				break;
+				return (new Formatter($value))->standardFormat_T($size)->getValue();
 
 			case FormatData::FORMAT_TYPE_LOOKUP:
-				$response = $value;
-				// Formatting not neccesary; standardized/formatted on set
-				//$response = (new Formatter($value))->standardFormat_A($this->getSize())->getValue();
-				break;
-
-			default:
-				// code...
-				break;
+				if ($this->LookupNumeric) {
+					return (new Formatter($value))->standardFormat_N($size)->getValue();
+				}
+				return (new Formatter($value))->standardFormat_L($size)->getValue();
 		}
 
-		return (string) $response;
-
+		return (new Formatter($value))->standardFormat_A($size)->getValue();
 	}
-
 }

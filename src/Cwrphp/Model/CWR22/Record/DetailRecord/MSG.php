@@ -24,7 +24,7 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\ACK &$ACK,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\ACK &$ACK,
 	) {
 		parent::__construct('MSG');
 
@@ -33,24 +33,9 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 
 
-		// Controlled_Publisher_Info[]
-		$this->_addRecord('AGRRecord', null);
-		$this->_addRecord('NWRRecord', null);
-		$this->_addRecord('REVRecord', null);
-		$this->_addRecord('EXCRecord', null);
-
 
 		// Create DataElements
 		$this->addPrefixData();
-
-		$this->_addField('RecordPrefix', [
-			"Name"			=> "Record Prefix",
-			"Start"			=> 1,
-			"Size"			=> 19,
-			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
-			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Set Record Type = MSG (Message)",
-		]);
 
 		$this->_addField('MessageType', [
 			"Name"			=> "Message Type",
@@ -72,8 +57,8 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"DynamicValue"	=> fn() => $this->ACK->getOriginalTransactionSequenceNumber(),
 		]);
 
-		$this->_addField('RecordType', [
-			"Name"			=> "Record Type",
+		$this->_addField('OriginalRecordType', [
+			"Name"			=> "Original Record Type",
 			"Start"			=> 29,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
@@ -83,7 +68,7 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 		$this->_addField('MessageLevel', [
 			"Name"			=> "Message Level",
-			"Start"			=> 31,
+			"Start"			=> 32,
 			"Size"			=> 1,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
@@ -118,54 +103,10 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * SUB-RECORD COORDINATION
-	 * ==============================================
-	 */
-	public function createAGRRecord()
-	{
-		$AGR = $this->TransactionGroup->createDetailRecord('AGR', $this);
-		//$AGR->setTransactionSequenceNumber($this->countAGRRecords() + 1);
-
-		$this->_data[Model::MODEL_TYPE_RECORD]['AGRRecord'] = $AGR;
-		return $AGR;
-	}
-	public function createNWRRecord()
-	{
-		$NWR = $this->TransactionGroup->createDetailRecord('NWR', $this);
-		//$NWR->setTransactionSequenceNumber($this->countNWRRecords() + 1);
-
-		$this->_data[Model::MODEL_TYPE_RECORD]['NWRRecord'] = $NWR;
-		return $NWR;
-	}
-	public function createREVRecord()
-	{
-		$REV = $this->TransactionGroup->createDetailRecord('REV', $this);
-		//$REV->setTransactionSequenceNumber($this->countREVRecords() + 1);
-
-		$this->_data[Model::MODEL_TYPE_RECORD]['REVRecord'] = $REV;
-		return $REV;
-	}
-	public function createEXCRecord()
-	{
-		$EXC = $this->TransactionGroup->createDetailRecord('EXC', $this);
-		//$EXC->setTransactionSequenceNumber($this->countEXCRecords() + 1);
-
-		$this->_data[Model::MODEL_TYPE_RECORD]['EXCRecord'] = $EXC;
-		return $EXC;
-	}
-
-
-	/**
-	 * ==============================================
 	 * SETTERS
 	 * ==============================================
 	 */
 
-	public function setRecordPrefix($value = null)
-	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['RecordPrefix']->setValue($value);
-		return $this;
-	}
 	public function setMessageType($value = null)
 	{
 		$this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->setValue($value);
@@ -176,9 +117,9 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordSequenceNumber']->setValue($value);
 		return $this;
 	}
-	public function setRecordType($value = null)
+	public function setOriginalRecordType($value = null)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->setValue($value);
+		$this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordType']->setValue($value);
 		return $this;
 	}
 	public function setMessageLevel($value = null)
@@ -205,10 +146,6 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	public function getRecordPrefix()
-	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordPrefix']->getRawValue();
-	}
 	public function getMessageType()
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['MessageType']->getRawValue();
@@ -217,9 +154,9 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordSequenceNumber']->getRawValue();
 	}
-	public function getRecordType()
+	public function getOriginalRecordType()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType']->getRawValue();
+		return $this->_data[Model::MODEL_TYPE_FIELD]['OriginalRecordType']->getRawValue();
 	}
 	public function getMessageLevel()
 	{

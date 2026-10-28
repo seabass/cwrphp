@@ -72,6 +72,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "The IPI name # assigned to this interested party. These values reside in the IPI Database.",
 			"LookupTable"	=> "PublisherIpi",
+			"LookupNumeric"	=> true,
 		]);
 
 		$this->_addField('InterestedPartyIPIBaseNumber', [
@@ -117,6 +118,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the performing rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if PR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -137,6 +139,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the mechanical rights society with which this interested party is affiliated. These values reside on the Society Code Table. Required if MR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 
@@ -157,6 +160,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Number assigned to the synchronization rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if SR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
+			"LookupNumeric"	=> true,
 			"DefaultValue"	=> 0,
 		]);
 

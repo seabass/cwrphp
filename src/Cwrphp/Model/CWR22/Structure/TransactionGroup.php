@@ -48,6 +48,9 @@ final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 
 		// Get the class and constructor params
 		$class_name = '\Cwrphp\Model\CWR22\Record\DetailRecord\\' . $DetailRecordType;
+		if (!class_exists($class_name)) {
+			throw new \Cwrphp\Exception\StructureException("Unknown detail record type [{$DetailRecordType}]");
+		}
 		$ReflectionMethod = new ReflectionMethod($class_name,  '__construct');
 
 		$params = $ReflectionMethod->getParameters();
@@ -76,6 +79,25 @@ final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 		$this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords'][] = $DetailRecord;
 
 		return $DetailRecord;
+	}
+
+	/**
+	 * Attach a transaction header record (AGR/NWR/REV/EXC) that is embedded in this
+	 * transaction, as happens after an ACK. It shares the transaction sequence number
+	 * and continues the record sequence numbering.
+	 */
+	public function attachEmbeddedTransactionHeader(string $RecordType)
+	{
+		$fqcn = '\\Cwrphp\\Model\\CWR22\\Record\\TransactionHeaderRecord\\' . $RecordType;
+		if (!class_exists($fqcn)) {
+			throw new \Cwrphp\Exception\StructureException("Unknown transaction header record type [{$RecordType}]");
+		}
+		$Record = new $fqcn($this);
+		$Record->setRecordSequenceNumber($this->iterateRecordSequenceNumber());
+
+		$this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords'][] = $Record;
+
+		return $Record;
 	}
 
 	protected function iterateRecordSequenceNumber()

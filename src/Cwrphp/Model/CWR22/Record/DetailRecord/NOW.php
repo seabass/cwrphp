@@ -44,7 +44,7 @@ final class NOW extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 		$this->_addField('WriterLastName', [
 			"Name"			=> "Writer Last Name",
-			"Start"			=> 29,
+			"Start"			=> 20,
 			"Size"			=> 160,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,

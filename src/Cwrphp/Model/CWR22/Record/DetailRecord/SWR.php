@@ -24,7 +24,7 @@ final class SWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR &$NWR,
+		\Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
 	) {
 		parent::__construct('SWR', $TransactionGroup, $NWR);
 	}

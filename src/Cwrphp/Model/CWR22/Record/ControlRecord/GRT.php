@@ -73,7 +73,7 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		]);
 		$this->_addField('TotalMonetaryValue', [
 			"Name"			=> "Total monetary value",
-			"Start"			=> 25,
+			"Start"			=> 28,
 			"Size"			=> 10,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,

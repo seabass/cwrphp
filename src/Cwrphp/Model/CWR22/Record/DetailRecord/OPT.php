@@ -101,6 +101,7 @@ final class OPT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Numeric identifier of a territory according to the new CISAC Territory Standard.",
 			//"DefaultValue"	=> "NWR",
 			"LookupTable"	=> "Tis",
+			"LookupNumeric"	=> true,
 		]);
 		$this->_addField('SharesChange', [
 			"Name"			=> "Shares change",

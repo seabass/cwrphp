@@ -6,7 +6,7 @@ namespace Cwrphp\System;
 
 class Guid
 {
-	public static function generate()
+	public static function generate(bool $trim = true)
 	{
 		//https://www.php.net/manual/en/function.com-create-guid.php
 

@@ -11,183 +11,70 @@
 
 namespace Cwrphp\Validation;
 
-use Cwr;
-use Cwrphp\Data\DataElement;
-use Cwrphp\Data\FormatData;
-use Cwrphp\Data\RequiredData;
-use Respect\Validation\Validator as Validator;
-use Respect\Validation\Rules;
-use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\ValidationException;
-use Respect\Validation\Exceptions\NestedValidationException;
-
+/**
+ * Read-only view of an Edit bound to a record, kept for the ModelValidator API.
+ */
 class FieldLevelValidationRule
 {
 	private $Record;
+	private Edit $edit;
 
-	protected string $RecordType;
-	protected string $RuleNumber;
-	protected string$FieldName;
-	protected mixed $Rules;
-	protected string $ErrorLevel;
-	protected string $Description;
-
-	protected bool $IsEnabled;
-	protected $EnabledQualifier;
-
-	public const DefaultEnabledQualifier = "Enabled by Default";
-
-
-	public function __construct(
-		mixed $Record,
-		array $data,
-	) {
-		//parent::__construct('HDR');
+	public function __construct($Record, Edit $edit)
+	{
 		$this->Record = $Record;
-
-
-		// Defaults
-		$this->RecordType = $Record->__getFieldRawValue('RecordType');
-
-
-		// Parse data
-		$fields = ['RuleNumber', 'FieldName', 'Rules', 'ErrorLevel', 'Description'];
-
-		foreach ($data as $key => $value) {
-			if (in_array($key, $fields)) {
-				$func = 'set' . $key;
-				if ($value) {
-					call_user_func([$this, $func], $value);
-				}
-			}
-		}
-
-		// Enabled by default
-		$this->IsEnabled = true;
-		$this->EnabledQualifier = self::DefaultEnabledQualifier;
+		$this->edit = $edit;
 	}
 
-
-	/**
-	 * ==============================================
-	 * DATA ACCESSOR
-	 * ==============================================
-	 */
-	public function getFormattedValue()
+	public function getEdit(): Edit
 	{
-		// We pull data from the provided model constructor -> Data -> Content -> Field -> Formatted value
-		try {
-			return $this->Record->__getFieldFormattedValue($this->FieldName);
-		} catch (Exception $e) {
-
-		}
-
+		return $this->edit;
 	}
 
-	/**
-	 * ==============================================
-	 * VALIDATION
-	 * ==============================================
-	 */
-
-	public function validate()
-	{
-		// IMPORTANT: FieldLevelValidation uses the internally stored value, not the formatted field
-
-		$FormattedValue = $this->getFormattedValue();
-
-		// We trim whitespace
-		//$FormattedValue = trim($FormattedValue);
-
-
-		// We run validation for provided Rules
-		//$result = $this->Rules->validate($FormattedValue);
-		//var_dump($result);
-
-		$ValidationResult = true;
-		$ValidationResultMessages = [];
-
-		try {
-			if ($this->Record->__getFieldRequiredValue($this->FieldName) == RequiredData::REQUIRED_TYPE_MANDATORY) {
-				// Required, cannot be blank.
-				// Chain rules together
-				(new Rules\AllOf(
-					$this->Rules,
-					new Rules\notBlank(),
-					//new Rules\notOptional(),
-				))->assert($FormattedValue);
-			} else {
-				// If there's a value, validate it.
-				// If it's blank, return true
-				(new Rules\AnyOf(
-					$this->Rules,
-					new Rules\Equals(""),
-					//new Rules\notOptional(),
-				))->assert($FormattedValue);
-			}
-		} catch(NestedValidationException $exception) {
-			$ValidationResult = false;
-			$ValidationResultMessages = $exception->getFullMessage();
-		}
-		return [$ValidationResult, $ValidationResultMessages];
-	}
-
-
-	/**
-	 * ==============================================
-	 * SETTERS
-	 * ==============================================
-	 */
-	public function setRuleNumber($value)
-	{
-		$this->RuleNumber = $value;
-	}
-	public function setFieldName($value)
-	{
-		$this->FieldName = $value;
-	}
-	public function setRules($value)
-	{
-		$this->Rules = $value;
-	}
-	public function setErrorLevel($value)
-	{
-		$this->ErrorLevel = $value;
-	}
-	public function setDescription($value)
-	{
-		$this->Description = $value;
-	}
-
-
-
-	/**
-	 * ==============================================
-	 * GETTERS
-	 * ==============================================
-	 */
 	public function getRecord()
 	{
 		return $this->Record;
 	}
-	public function getRuleNumber()
+
+	public function getRuleNumber(): string
 	{
-		return $this->RuleNumber;
+		return $this->edit->getNumber();
 	}
-	public function getFieldName()
+
+	public function getId(): string
 	{
-		return $this->FieldName;
+		return $this->edit->getId();
 	}
-	public function getRules()
+
+	public function getFieldName(): ?string
 	{
-		return $this->Rules;
+		return $this->edit->getFieldKey();
 	}
-	public function getErrorLevel()
+
+	public function getErrorLevel(): string
 	{
-		return $this->ErrorLevel;
+		return $this->edit->getLevel();
 	}
-	public function getDescription()
+
+	public function getDescription(): string
 	{
-		return $this->Description;
+		return $this->edit->getDescription();
+	}
+
+	/** The field's on-file text, trimmed; null for record level edits. */
+	public function getFormattedValue(): ?string
+	{
+		$key = $this->edit->getFieldKey();
+		if ($key === null) {
+			return null;
+		}
+		$field = $this->Record->field($key);
+		return $field ? trim($field->getFormattedValue()) : null;
+	}
+
+	/** @return array{0: bool, 1: string[]} */
+	public function validate(ValidationContext $ctx = null): array
+	{
+		$violation = $this->edit->evaluate($this->Record, $ctx ?? new ValidationContext());
+		return [$violation === null, $violation ? [$violation->getMessage()] : []];
 	}
 }

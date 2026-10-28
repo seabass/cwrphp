@@ -5,18 +5,15 @@ declare(strict_types=1);
 namespace Cwrphp\Model\CWR22\Record\ControlRecord;
 
 use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
 use Cwrphp\Formatter\CwrFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Validator as Validator;
-use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
-use Cwrphp\Formatter\TextFormatter;
-use Cwrphp\Formatter\Formatter;
+use Cwrphp\Validation\Edit;
 
+/**
+ * HDR: Transmission Header (CWR 2.2 Rev2, 3.5)
+ */
 final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlRecord
 {
 	private $Transmission;
@@ -44,7 +41,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.",
+			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.",
 			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityType(),
 		]);
 		$this->_addField('SenderID', [
@@ -53,7 +50,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 9,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned Cwr IPI # in this field. These values reside in the Cwr Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If Cwr Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the Cwr Sender ID.",
+			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned CWR IPI # in this field. These values reside in the CWR Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If CWR Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the CWR Sender ID.",
 			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityID(),
 		]);
 		$this->_addField('SenderName', [
@@ -81,7 +78,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was created.",
-			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
+			"DynamicValue"	=> fn() => $this->getConfig('CreationDate'),
 		]);
 		$this->_addField('CreationTime', [
 			"Name"			=> "Creation Time",
@@ -90,7 +87,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_TIME,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The time of day that this file was created.",
-			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::TIME_FORMAT),
+			"DynamicValue"	=> fn() => self::timeOfDay($this->getConfig('CreationDate')),
 		]);
 		$this->_addField('TransmissionDate', [
 			"Name"			=> "Transmission Date",
@@ -99,7 +96,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_DATE,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The date that this file was transmitted to all receiving entities.",
-			"DynamicValue"	=> fn() => date_format($this->getConfig('CreationDate'), self::DATE_FORMAT),
+			"DynamicValue"	=> fn() => $this->getConfig('TransmissionDate') ?? $this->getConfig('CreationDate'),
 		]);
 		$this->_addField('CharacterSet', [
 			"Name"			=> "Character Set",
@@ -116,7 +113,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Cwr version (2.2)",
+			"Description"	=> "CWR version (2.2)",
 			"DynamicValue"	=> fn() => CwrFormatter::formatCWRVersionForHDR($this->getConfig("CWR_VERSION")),
 		]);
 		$this->_addField('Revision', [
@@ -125,7 +122,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Cwr revision number",
+			"Description"	=> "CWR revision number",
 			"DynamicValue"	=> fn() => $this->getConfig('CWR_REVISION'),
 		]);
 		$this->_addField('SoftwarePackage', [
@@ -150,6 +147,14 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		return $this;
 	}
 
+	private static function timeOfDay($dateTime)
+	{
+		if ($dateTime instanceof \DateTimeInterface) {
+			return ((int) $dateTime->format('G')) * 3600 + ((int) $dateTime->format('i')) * 60 + (int) $dateTime->format('s');
+		}
+		return null;
+	}
+
 
 	/**
 	 * ==============================================
@@ -159,49 +164,62 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 
 	public function setSenderType($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SenderType']->setValue($value);
+		$this->field('SenderType')->setValue($value);
 		return $this;
 	}
-
 	public function setSenderID($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SenderID']->setValue($value);
+		$this->field('SenderID')->setValue($value);
 		return $this;
 	}
-
 	public function setSenderName($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['SenderName']->setValue($value);
+		$this->field('SenderName')->setValue($value);
 		return $this;
 	}
-
 	public function setEDIStandardVersionNumber($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['EDIStandardVersionNumber']->setValue($value);
+		$this->field('EDIStandardVersionNumber')->setValue($value);
 		return $this;
 	}
-
 	public function setCreationDate($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['CreationDate']->setValue($value);
+		$this->field('CreationDate')->setValue($value);
 		return $this;
 	}
-
 	public function setCreationTime($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['CreationTime']->setValue($value);
+		$this->field('CreationTime')->setValue($value);
 		return $this;
 	}
-
 	public function setTransmissionDate($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['TransmissionDate']->setValue($value);
+		$this->field('TransmissionDate')->setValue($value);
 		return $this;
 	}
-
 	public function setCharacterSet($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['CharacterSet']->setValue($value);
+		$this->field('CharacterSet')->setValue($value);
+		return $this;
+	}
+	public function setVersion($value)
+	{
+		$this->field('Version')->setValue($value);
+		return $this;
+	}
+	public function setRevision($value)
+	{
+		$this->field('Revision')->setValue($value);
+		return $this;
+	}
+	public function setSoftwarePackage($value)
+	{
+		$this->field('SoftwarePackage')->setValue($value);
+		return $this;
+	}
+	public function setSoftwarePackageVersion($value)
+	{
+		$this->field('SoftwarePackageVersion')->setValue($value);
 		return $this;
 	}
 
@@ -214,353 +232,191 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 
 	public function getSenderType()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderType']->getRawValue();
+		return $this->field('SenderType')->getRawValue();
 	}
 	public function getSenderID()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderID']->getRawValue();
+		return $this->field('SenderID')->getRawValue();
 	}
 	public function getSenderName()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SenderName']->getRawValue();
+		return $this->field('SenderName')->getRawValue();
 	}
 	public function getEDIStandardVersionNumber()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['EDIStandardVersionNumber']->getRawValue();
+		return $this->field('EDIStandardVersionNumber')->getRawValue();
 	}
 	public function getCreationDate()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['CreationDate']->getRawValue();
+		return $this->field('CreationDate')->getRawValue();
 	}
 	public function getCreationTime()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['CreationTime']->getRawValue();
+		return $this->field('CreationTime')->getRawValue();
 	}
 	public function getTransmissionDate()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['TransmissionDate']->getRawValue();
+		return $this->field('TransmissionDate')->getRawValue();
 	}
 	public function getCharacterSet()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['CharacterSet']->getRawValue();
+		return $this->field('CharacterSet')->getRawValue();
 	}
 	public function getVersion()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['Version']->getRawValue();
+		return $this->field('Version')->getRawValue();
 	}
 	public function getRevision()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['Revision']->getRawValue();
+		return $this->field('Revision')->getRawValue();
 	}
 	public function getSoftwarePackage()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SoftwarePackage']->getRawValue();
+		return $this->field('SoftwarePackage')->getRawValue();
 	}
 	public function getSoftwarePackageVersion()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['SoftwarePackageVersion']->getRawValue();
-	}
-
-
-
-	public function applyStandardFieldLevelValidationRules()
-	{
-
-		// TODO: Validation suppression
-
-		/**
-		 * ============================================================
-		 * Field Level Validation
-		 * ============================================================
-		 */
-
-		/**
-		 * 1. Record Type must be equal to HDR. (ER)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "RecordType",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Record Type must be equal to HDR. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals('HDR'),
-			),
-		]);
-
-
-		/**
-		 * 2. Sender Type must be equal to PB (publisher), SO (society), WR (writer), or AA (administrative agency) except where sender needs to use the Sender Type field to supply the leading 2 numbers of their IPNN. (ER)
-		 */
-
-		$LookupProcessor_SenderType = new LookupProcessor('SenderType');
-
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "SenderType",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Sender Type must be equal to PB (publisher), SO (society), WR (writer), or AA (administrative agency) except where sender needs to use the Sender Type field to supply the leading 2 numbers of their IPNN. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_SenderType->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 3. If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the Cwr Sender ID and Codes Table
-		 *
-		 * and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the Cwr Sender ID and Codes Table. (ER)
-		 */
-		$LookupProcessor_SenderId = new LookupProcessor('SenderID');
-
-		if (in_array($this->__getFieldFormattedValue('SenderType'), ['PB', 'WR', 'AA'])) {
-
-			$expected_SenderID = null;
-			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
-			if ($foundValue) {
-				$expected_SenderID = (new Formatter($foundValue['SenderID']))->standardFormat_N(9)->getValue();
-			} else {
-				// throw stuff around
-			}
-
-			$this->addFieldLevelValidationRule(3, [
-				"FieldName"		=> "SenderID",
-				"ErrorLevel"	=> "ER",
-				"Description"	=> "If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the CWR Sender ID and Codes Table and if Sender Type has the leading 2 numbers of the Sender’s IPNN, then Sender Type plus Sender ID must match the assigned entry in the CWR Sender ID and Codes Table. (ER)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderID),
-				),
-			]);
-		}
-
-
-		/**
-		 * 4. If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table. (ER)
-		 */
-		$LookupProcessor_SocietyCode = new LookupProcessor('SocietyCode');
-		if ($this->__getFieldFormattedValue('SenderType') == "SO") {
-
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "SenderID",
-				"ErrorLevel"	=> "ER",
-				"Description"	=> "If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table. (ER)",
-				"Rules"			=> new Rules\AllOf(
-					//new Rules\NotBlank(),
-					new Rules\In($LookupProcessor_SocietyCode->getDataKeys()),
-				),
-			]);
-		}
-
-
-		/**
-		 * 5. If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)
-		 */
-		if ($this->__getFieldFormattedValue('SenderType') == "PB") {
-			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SenderId->findValue($this->__getFieldFormattedValue('SenderID'));
-			
-			if ($foundValue && array_key_exists('SenderName', $foundValue)) {
-				// Lookup
-				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
-			} else {
-				// throw stuff around
-			}
-
-			$this->addFieldLevelValidationRule(5, [
-				"FieldName"		=> "SenderName",
-				"ErrorLevel"	=> "ER",
-				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderName),
-				),
-			]);
-		}
-
-
-		/**
-		 * 6. If Sender Type is equal to SO, Sender Name must match the name on the corresponding entry in the Society Code Table. (ER)
-		 */
-		if ($this->__getFieldFormattedValue('SenderType') == "SO") {
-			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
-
-			if ($foundValue && array_key_exists('SenderName', $foundValue)) {
-				$expected_SenderName = (new Formatter($foundValue['SenderName']))->standardFormat_A(45)->getValue();
-			} else {
-				// throw stuff around
-			}
-
-			$this->addFieldLevelValidationRule(6, [
-				"FieldName"		=> "SenderName",
-				"ErrorLevel"	=> "ER",
-				"Description"	=> "If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the Cwr Sender ID and Codes Table. (ER)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderName),
-				),
-			]);
-		}
-
-
-		/**
-		 * 7. If Sender Type is equal to AA, Sender ID must contain the IPI# of the Publisher that the Administrative Agency is acting on behalf of. Note that transactions for multiple submitting publishers cannot be co-mingled in a single file. (ER)
-		 */
-
-
-		/**
-		 * 8. If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table. (ER)
-		 */
-		if ($this->__getFieldFormattedValue('SenderType') == "AA") {
-			$expected_SenderName = null;
-			$foundValue = $LookupProcessor_SocietyCode->findValue($this->__getFieldFormattedValue('SenderID'));
-			if ($foundValue) {
-				$expected_SenderName = (new Formatter($foundValue['code']))->standardFormat_A(45)->getValue();
-			} else {
-				// throw stuff around
-			}
-
-			$this->addFieldLevelValidationRule(8, [
-				"FieldName"		=> "SenderName",
-				"ErrorLevel"	=> "ER",
-				"Description"	=> "If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table. (ER)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals($expected_SenderName),
-				),
-			]);
-		}
-
-
-		/**
-		 * 9. EDI Standard Version Number must be equal to the constant value “01.10”. (ER)
-		 */
-		$this->addFieldLevelValidationRule(9, [
-			"FieldName"		=> "EDIStandardVersionNumber",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "EDI Standard Version Number must be equal to the constant value “01.10”. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals('01.10'),
-			),
-		]);
-
-
-		/**
-		 * 10. Creation Date must be a valid date. (ER)
-		 */
-		$this->addFieldLevelValidationRule(10, [
-			"FieldName"		=> "CreationDate",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Creation Date must be a valid date. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Date('Ymd'),
-			),
-		]);
-
-
-		/**
-		 * 11. Transmission Date must be a valid date. (ER)
-		 */
-		$this->addFieldLevelValidationRule(11, [
-			"FieldName"		=> "TransmissionDate",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Transmission Date must be a valid date. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Date('Ymd'),
-			),
-		]);
-
-		/**
-		 * 12. If the Sender Type is PB, the Sender ID must be for an approved Cwr participant. (ER)
-		 */
-
-
-		/**
-		 * 13. If the Sender Type is equal to WR, Sender ID must be a valid IPI # for a writer. (ER)
-		 */
-
-
-		/**
-		 * 14. If entered, the Character Set must be one of Traditional [Big5] or Simplified [GB] or a value from the Unicode table, UTF-8 (reference www.unicode.org/charts) (ER)
-		 */
-		$LookupProcessor_CharacterSet = new LookupProcessor('CharacterSet');
-
-		$this->addFieldLevelValidationRule(14, [
-			"FieldName"		=> "CharacterSet",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "If entered, the Character Set must be one of Traditional [Big5] or Simplified [GB] or a value from the Unicode table, UTF-8 (reference www.unicode.org/charts) (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_CharacterSet->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 15. Version if entered and must be 2.2 (ER)
-		 */
-		$this->addFieldLevelValidationRule(15, [
-			"FieldName"		=> "Version",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Version if entered and must be 2.2 (ER)",
-			"Rules"			=> new Rules\AnyOf(
-				//new Rules\Equals(""),
-				new Rules\Equals('2.2'),
-			),
-		]);
-
-
-		/**
-		  * 16. Revision number if entered must be a valid Cwr version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)
-		  */
-		/*
-		$this->addFieldLevelValidationRule(16, [
-			"FieldName"		=> "Revision",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Revision number if entered must be a valid Cwr version 2.2 revision number from the version number lookup table, the current value must be 1 (for this revision 1) (ER)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\Equals(""),
-				new Rules\Equals('2.2'),
-			),
-		]);
-		*/
-
-
-
+		return $this->field('SoftwarePackageVersion')->getRawValue();
 	}
 
 
 	/**
 	 * ==============================================
-	 * HELPERS
+	 * VALIDATION (CWR 2.2 Rev2, 3.5 HDR Field Level Validation)
 	 * ==============================================
 	 */
 
-
-	/**
-	 * Indicates if the sender of the file is a society or a publisher. Values are
-	 * 		PB = Publisher
-	 * 		SO = Society
-	 * 		AA = Administrative Agency
-	 * 		WR = Writer
-	 *
-	 * If Cwr Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the Cwr Sender ID.
-	 */
-	protected function __getSenderTypes()
+	/** The sender's entry in the CWR Sender ID and Codes table, when the sender is a publisher/agency/writer. */
+	public function lookupSender(): ?array
 	{
-		return [
-			'PB',
-			'SO',
-			'AA',
-			'WR',
-		];
+		$id = $this->getSenderID();
+		if ($id === null || $id === '') {
+			return null;
+		}
+		$found = (new LookupProcessor('SenderID'))->findValue($id);
+		return is_array($found) ? $found : null;
 	}
 
-
-	/**
-	 * Haha fuck
-	 */
-	protected function __getCharacterSets()
+	/** The sender's entry in the Society Code table, when the sender is a society. */
+	public function lookupSenderSociety(): ?array
 	{
-		return [
-			'ASCII',
-			'Traditional',
-			'Simplified',
-		];
+		$id = $this->getSenderID();
+		if ($id === null || $id === '') {
+			return null;
+		}
+		$found = (new LookupProcessor('SocietyCode'))->findValue($id);
+		return is_array($found) ? $found : null;
 	}
 
+	private static function sameName(?string $a, ?string $b): bool
+	{
+		$norm = fn(?string $s) => preg_replace('/[^A-Z0-9]/', '', strtoupper(\Cwrphp\Formatter\Formatter::toAscii((string) $s)));
+		$a = $norm($a);
+		$b = $norm($b);
+		if ($a === '' || $b === '') {
+			return false;
+		}
+		// The 45-character field may truncate the registered name
+		return $a === $b || str_starts_with($b, $a) || str_starts_with($a, $b);
+	}
 
+	public function edits(): array
+	{
+		$isType = fn(string ...$types) => fn(HDR $r) => in_array($r->getSenderType(), $types, true);
+
+		return [
+			Edit::field(1, 'RecordType')->er()
+				->describe('Record Type must be equal to HDR.')
+				->mustEqual('HDR'),
+
+			Edit::field(2, 'SenderType')->er()
+				->describe('Sender Type must be equal to PB (publisher), SO (society), WR (writer), or AA (administrative agency) except where sender needs to use the Sender Type field to supply the leading 2 numbers of their IPNN.')
+				->check(fn(HDR $r) => in_array($r->getSenderType(), ['PB', 'SO', 'WR', 'AA'], true) || preg_match('/^\d{2}$/', (string) $r->getSenderType()) === 1),
+
+			Edit::field(3, 'SenderID')->er()
+				->describe('If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the CWR Sender ID and Codes Table (Sender Type plus Sender ID when the Sender Type carries the leading digits of the IPNN).')
+				->when(fn(HDR $r) => $isType('PB', 'WR', 'AA')($r) || preg_match('/^\d{2}$/', (string) $r->getSenderType()) === 1)
+				->check(function (HDR $r) {
+					$id = (string) $r->getSenderID();
+					if ($id === '') {
+						return false;
+					}
+					if (preg_match('/^\d{2}$/', (string) $r->getSenderType())) {
+						$id = $r->getSenderType() . str_pad($id, 9, '0', STR_PAD_LEFT);
+					}
+					return (new LookupProcessor('SenderID'))->findValue($id) !== false;
+				}),
+
+			Edit::field(4, 'SenderID')->er()
+				->describe('If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table.')
+				->when($isType('SO'))
+				->check(fn(HDR $r) => $r->lookupSenderSociety() !== null),
+
+			Edit::field(5, 'SenderName')->er()
+				->describe('If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the CWR Sender ID and Codes Table.')
+				->when(fn(HDR $r) => $isType('PB')($r) && $r->lookupSender() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
+
+			Edit::field(6, 'SenderName')->er()
+				->describe('If Sender Type is equal to SO, Sender Name must match the name on the corresponding entry in the Society Code Table.')
+				->when(fn(HDR $r) => $isType('SO')($r) && $r->lookupSenderSociety() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSenderSociety()['code'] ?? null)),
+
+			Edit::field(7, 'SenderID')->er()
+				->describe('If Sender Type is equal to AA, Sender ID must contain the IPI# of the Publisher that the Administrative Agency is acting on behalf of.')
+				->when($isType('AA'))
+				->check(fn(HDR $r) => $r->lookupSender() !== null),
+
+			Edit::field(8, 'SenderName')->er()
+				->describe('If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table.')
+				->when(fn(HDR $r) => $isType('AA')($r) && $r->lookupSender() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
+
+			Edit::field(9, 'EDIStandardVersionNumber')->er()
+				->describe('EDI Standard Version Number must be equal to the constant value "01.10".')
+				->mustEqual('01.10'),
+
+			Edit::field(10, 'CreationDate')->er()
+				->describe('Creation Date must be a valid date.')
+				->mustBeEntered()->mustBeValidDate(),
+
+			Edit::field(11, 'TransmissionDate')->er()
+				->describe('Transmission Date must be a valid date.')
+				->mustBeEntered()->mustBeValidDate(),
+
+			Edit::field(12, 'SenderID')->er()
+				->describe('If the Sender Type is PB, the Sender ID must be for an approved CWR participant.')
+				->when($isType('PB'))
+				->check(function (HDR $r) {
+					$sender = $r->lookupSender();
+					if ($sender === null) {
+						return false;
+					}
+					return empty($sender['EndDate']) || $sender['EndDate'] >= date('Y-m-d');
+				}),
+
+			Edit::field(13, 'SenderID')->er()
+				->describe('If the Sender Type is equal to WR, Sender ID must be a valid IPI # for a writer.')
+				->when($isType('WR'))
+				->external('IPI database'),
+
+			Edit::field(14, 'CharacterSet')->er()
+				->describe('If entered, the Character Set must be one of Traditional [Big5] or Simplified [GB] or a value from the Unicode table, UTF-8.')
+				->check(function (HDR $r) {
+					$e = $r->field('CharacterSet');
+					return $e->isEmpty() || $e->lookupMatches() || in_array(strtoupper((string) $e->getRawValue()), ['UTF-8', 'UTF8'], true);
+				}),
+
+			Edit::field(15, 'Version')->er()
+				->describe('Version if entered must be 2.2.')
+				->mustBeIn(['2.2']),
+
+			Edit::field(16, 'Revision')->er()
+				->describe('Revision number if entered must be a valid CWR version 2.2 revision number from the version number lookup table.')
+				->check(function (HDR $r) {
+					$e = $r->field('Revision');
+					return $e->isEmpty() || (is_int($e->getRawValue()) && $e->getRawValue() >= 0 && $e->getRawValue() <= 2);
+				}),
+		];
+	}
 }

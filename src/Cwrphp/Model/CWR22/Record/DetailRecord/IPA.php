@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 
 	private $TER_OR_AGR_flag;
 	private $TER;
@@ -320,188 +322,126 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.2 IPA)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function isAssignor(): bool
 	{
-
-		/**
-		 * 1. Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)
-		 */
-		$LookupProcessor_AgreementRole = new LookupProcessor('AgreementRole');
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "AgreementRole",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_AgreementRole->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 2. If entered, Interested Party IPI Name # must match an entry in the IPI system. (FR)
-		 */
-
-
-		/**
-		 * 3. Interested Party # cannot duplicate the number of a different interested party currently or previously controlled by the submitting publisher. (TR)
-		 */
-
-
-		/**
-		 * 4. The Interested Party Writer First Name entry is only allowed if the Agreement type is “OS” or “OG” and the Agreement Role Code is Assignor. (FR)
-		 */
-		if($this->AGR && in_array($this->AGR->getAgreementType(), ['OS', 'OG']) && $this->getAgreementRole() == 'AS')
-		{
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "InterestedPartyFirstName",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		} else {
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "InterestedPartyFirstName",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "Agreement Role Code must be entered and must be either “AS” for assignor or “AC” for acquirer. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Not(new Rules\NotBlank()),
-				),
-			]);
-		}
-
-
-		/**
-		 * 5. If the PR Affiliation Society is entered, it must be held in the Society Code Table. (FR)
-		 */
-
-
-		/**
-		 * 6. PR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
-		 */
-		$this->addFieldLevelValidationRule(6, [
-			"FieldName"		=> "PRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "PR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,10000),
-			),
-		]);
-
-
-		/**
-		 * 7. If the MR Affiliation Society is entered, it must reside in the Society Code Table. (FR)
-		 */
-
-
-		/**
-		 * 8. The MR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
-		 */
-		$this->addFieldLevelValidationRule(8, [
-			"FieldName"		=> "MRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "MR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,10000),
-			),
-		]);
-
-
-		/**
-		 * 9. If the SR Affiliation Society is present, it must reside in the Society Code Table. (FR)
-		 */
-
-
-		/**
-		 * 10. The SR Share must be numeric and in the range 00000 (0%) to 10000 (100%). (TR)
-		 */
-		$this->addFieldLevelValidationRule(10, [
-			"FieldName"		=> "SRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "SR Collection Share must be between 00000 (0%) and 10000 (100%). (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,10000),
-			),
-		]);
-
-
-		/**
-		 * 11. One of PR Affiliation Society or MR Affiliation Society must be entered. (TR)
-		 */
-
-
-		/**
-		 * 12. If PR Share is entered, then PR Affiliation must be entered. (TR)
-		 */
-
-
-		/**
-		 * 13. If MR Share is entered, then MR Affiliation must be entered. (TR)
-		 */
-
-
-		/**
-		 * 14. If SR Share is entered, then SR Affiliation must be entered. (TR)
-		 */
-
-
-		/**
-		 * 15. Interested Party Last Name must be entered. (TR)
-		 */
-		$this->addFieldLevelValidationRule(15, [
-			"FieldName"		=> "InterestedPartyLastName",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Interested Party Last Name must be entered. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 16. Interested Party # must be entered (TR)
-		 */
-		$this->addFieldLevelValidationRule(16, [
-			"FieldName"		=> "InterestedPartyNumber",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Interested Party # must be entered (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 17. If IPI Base Number is entered, it must match an entry in the IPI database. (FR)
-		 */
-
-
-		/**
-		 * 18. Interested Party Last Name must contain only valid ASCII characters from within the “Names” section of the allowed CIS character set. (TR)
-		 */
-
-
-		/**
-		 * 19. If entered, Interested Party Writer First Name must contain only valid ASCII characters from within the “Names” section of the allowed CIS character set. (TR)
-		 */
-
-
-
-
+		return $this->field('AgreementRoleCode')->getRawValue() === 'AS';
 	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function isAcquirer(): bool
+	{
+		return $this->field('AgreementRoleCode')->getRawValue() === 'AC';
+	}
 
+	public function hasShares(): bool
+	{
+		return (int) $this->field('PRShare')->getRawValue() > 0 || (int) $this->field('MRShare')->getRawValue() > 0 || (int) $this->field('SRShare')->getRawValue() > 0;
+	}
+
+	public function edits(): array
+	{
+		$shareNeedsSociety = fn(string $share, string $society) => fn(IPA $r) => (int) $r->field($share)->getRawValue() > 0 && $r->field($society)->isEmpty();
+
+		return [
+			Edit::record(1)->tr()
+				->describe('Must follow a TER or IPA record.')
+				->check(function (IPA $r) {
+					$previous = $r->getPreviousRecord();
+					return $previous && in_array($previous->getRecordType(), ['TER', 'IPA', 'NPA'], true);
+				}),
+
+			Edit::record(3)->tr()
+				->describe('At least one of PR share, MR share, or SR share must be greater than 0 in an acquirer IPA record.')
+				->when(fn(IPA $r) => $r->isAcquirer())
+				->check(fn(IPA $r) => $r->hasShares()),
+
+			Edit::field(1, 'AgreementRoleCode')->tr()
+				->describe('Agreement Role Code must be entered and must be either "AS" for assignor or "AC" for acquirer.')
+				->mustBeEntered()->mustBeIn(['AS', 'AC']),
+
+			Edit::field(2, 'InterestedPartyIPINameNumber')->fr()->default(null)
+				->describe('If entered, Interested Party IPI Name # must match an entry in the IPI system.')
+				->when(fn(IPA $r) => !$r->field('InterestedPartyIPINameNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(3, 'InterestedPartyNumber')->tr()
+				->describe('Interested Party # cannot duplicate the number of a different interested party currently or previously controlled by the submitting publisher.')
+				->external("the submitter's interested party database"),
+
+			Edit::field(4, 'InterestedPartyFirstName')->fr()->default(null)
+				->describe('The Interested Party Writer First Name entry is only allowed if the Agreement type is "OS" or "OG" and the Agreement Role Code is Assignor.')
+				->when(fn(IPA $r) => !$r->field('InterestedPartyFirstName')->isEmpty())
+				->check(function (IPA $r) {
+					$header = $r->getTransactionHeader();
+					$type = $header && $header->hasField('AgreementType') ? $header->field('AgreementType')->getRawValue() : null;
+					return $r->isAssignor() && in_array($type, ['OS', 'OG'], true);
+				}),
+
+			Edit::field(5, 'PRAffiliationSociety')->fr()->default(null)
+				->describe('If the PR Affiliation Society is entered, it must be held in the Society Code Table.')
+				->mustMatchLookup(),
+
+			Edit::field(6, 'PRShare')->tr()
+				->describe('PR Share must be numeric and in the range 00000 (0%) to 10000 (100%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(7, 'MRAffiliationSociety')->fr()->default(null)
+				->describe('If the MR Affiliation Society is entered, it must reside in the Society Code Table.')
+				->mustMatchLookup(),
+
+			Edit::field(8, 'MRShare')->tr()
+				->describe('The MR Share must be numeric and in the range 00000 (0%) to 10000 (100%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(9, 'SRAffiliationSociety')->fr()->default(null)
+				->describe('If the SR Affiliation Society is present, it must reside in the Society Code Table.')
+				->mustMatchLookup(),
+
+			Edit::field(10, 'SRShare')->tr()
+				->describe('The SR Share must be numeric and in the range 00000 (0%) to 10000 (100%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::record(11)->tr()
+				->describe('One of PR Affiliation Society or MR Affiliation Society must be entered.')
+				->check(fn(IPA $r) => !$r->field('PRAffiliationSociety')->isEmpty() || !$r->field('MRAffiliationSociety')->isEmpty()),
+
+			Edit::field(12, 'PRAffiliationSociety')->tr()
+				->describe('If PR Share is entered, then PR Affiliation must be entered.')
+				->when(fn(IPA $r) => (int) $r->field('PRShare')->getRawValue() > 0)
+				->mustBeEntered(),
+
+			Edit::field(13, 'MRAffiliationSociety')->tr()
+				->describe('If MR Share is entered, then MR Affiliation must be entered.')
+				->when(fn(IPA $r) => (int) $r->field('MRShare')->getRawValue() > 0)
+				->mustBeEntered(),
+
+			Edit::field(14, 'SRAffiliationSociety')->tr()
+				->describe('If SR Share is entered, then SR Affiliation must be entered.')
+				->when(fn(IPA $r) => (int) $r->field('SRShare')->getRawValue() > 0)
+				->mustBeEntered(),
+
+			Edit::field(15, 'InterestedPartyLastName')->tr()
+				->describe('Interested Party Last Name must be entered.')
+				->mustBeEntered(),
+
+			Edit::field(16, 'InterestedPartyNumber')->tr()
+				->describe('Interested Party # must be entered.')
+				->mustBeEntered(),
+
+			Edit::field(17, 'InterestedPartyIPIBaseNumber')->fr()->default(null)
+				->describe('If IPI Base Number is entered, it must match an entry in the IPI database.')
+				->when(fn(IPA $r) => !$r->field('InterestedPartyIPIBaseNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(18, 'InterestedPartyLastName')->tr()
+				->describe('Interested Party Last Name must contain only valid ASCII characters from within the "Names" section of the allowed CIS character set.')
+				->check(fn(IPA $r) => CharacterSets::isValidName(trim($r->field('InterestedPartyLastName')->getFormattedValue()))),
+
+			Edit::field(19, 'InterestedPartyFirstName')->tr()
+				->describe('If entered, Interested Party Writer First Name must contain only valid ASCII characters from within the "Names" section of the allowed CIS character set.')
+				->check(fn(IPA $r) => CharacterSets::isValidName(trim($r->field('InterestedPartyFirstName')->getFormattedValue()))),
+		];
+	}
 }

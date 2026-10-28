@@ -12,14 +12,12 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $SWR;
 
 	public function __construct(
@@ -130,64 +128,37 @@ final class NWN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.11 NWN)
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules()
+	/** The SWR/OWR this name belongs to: the record immediately preceding it. */
+	private function writer(): ?SWR_or_OWR
 	{
-		/*
-		 * 1. Interested Party # must be entered and must match the Interested Party # of the corresponding SWR record. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "InterestedPartyNumber",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Interested Party # must be entered and must match the Interested Party # of the corresponding SWR record. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-				new Rules\Equals($this->SWR->getInterestedPartyNumber()),
-			),
-		]);
-
-
-
-		/*
-		 * 2. Writer Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "WriterLastName",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Writer Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-
-		/*
-		 * 3. Language code, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-
+		$previous = $this->getPreviousRecord();
+		return $previous instanceof SWR_or_OWR ? $previous : null;
 	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function edits(): array
+	{
+		return [
+			Edit::record(1)->rr()
+				->describe('This record must immediately follow an SWR that refers to the writer named here.')
+				->check(fn(NWN $r) => $r->writer() !== null),
 
+			Edit::field(1, 'InterestedPartyNumber')->rr()
+				->describe('Interested Party # must be entered and must match the Interested Party # of the corresponding SWR record.')
+				->mustBeEntered()
+				->when(fn(NWN $r) => $r->writer() !== null)
+				->mustEqual(fn(NWN $r) => $r->writer()->getInterestedPartyNumber()),
+
+			Edit::field(2, 'WriterLastName')->rr()
+				->describe('Writer Name must be entered.')
+				->mustBeEntered(),
+
+			Edit::field(3, 'LanguageCode')->fr()->default(null)
+				->describe('Language code, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
+		];
+	}
 }

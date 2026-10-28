@@ -19,7 +19,6 @@ use Respect\Validation\Exceptions\NestedValidationException;
 final class SPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(

@@ -11,32 +11,43 @@
 
 namespace Cwrphp\Validation;
 
+/**
+ * The outcome of one edit against one record (pass or fail).
+ */
 class ModelValidatorResult
 {
-	private $FieldLevelValidationRule;
+	private FieldLevelValidationRule $FieldLevelValidationRule;
+	private ?Violation $violation;
 
-	private $ValidationResult;
-	private $ValidationResultMessages;
-
-	public function __construct(FieldLevelValidationRule $FieldLevelValidationRule)
+	public function __construct(FieldLevelValidationRule $FieldLevelValidationRule, ?Violation $violation = null)
 	{
 		$this->FieldLevelValidationRule = $FieldLevelValidationRule;
-		$validation_response = $FieldLevelValidationRule->validate();
-		list($this->ValidationResult, $this->ValidationResultMessages) = $validation_response;
+		$this->violation = $violation;
 	}
 
-	public function getFieldLevelValidationRule()
+	public function getFieldLevelValidationRule(): FieldLevelValidationRule
 	{
 		return $this->FieldLevelValidationRule;
 	}
 
-	public function getValidationResult()
+	public function getViolation(): ?Violation
 	{
-		return $this->ValidationResult;
+		return $this->violation;
 	}
 
-	public function getValidationResultMessages()
+	/** True when the edit passed (unverifiable edits count as passed). */
+	public function getValidationResult(): bool
 	{
-		return $this->ValidationResultMessages;
+		return $this->violation === null || $this->violation->isUnverifiable();
+	}
+
+	public function isUnverifiable(): bool
+	{
+		return $this->violation !== null && $this->violation->isUnverifiable();
+	}
+
+	public function getValidationResultMessages(): string
+	{
+		return $this->violation ? $this->violation->getMessage() : '';
 	}
 }

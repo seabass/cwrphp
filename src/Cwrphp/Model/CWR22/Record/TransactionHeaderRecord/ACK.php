@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 
 	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup)
 	{
@@ -279,297 +281,80 @@ final class ACK extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 4.1 ACK)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-
-
-		// TODO: Validation suppression
-
-
-
-		/**
-		 * 1. Only one NWR or REV or ISW or EXC is allowed per transaction. (TR)
-		 */
-
-
-		/**
-		 * 2. If Record Type is equal to REV and this work has not been successfully registered with the receiving society in a CWR transaction, then the record type will be changed to NWR. (FR)
-		 */
-
-
-		/**
-		 * 3. Edit Replaced
-		 */
-
-
-		/**
-		 * 4. Total Ownership shares across all SPU and OPU records must be less than or equal to 05000 (50%) for PR Shares and must be less than or equal to 10000 (100%) for MR Shares and SR Shares. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-		// Delegated to Group
-
-
-		/**
-		 * 5. Edit has been removed.
-		 */
-
-
-		/**
-		 * 6. Edit has been removed
-		 */
-
-
-		/**
-		 * 7. For each publisher controlled by the submitter that has collection shares, there must be at least one SPT record. (TR)
-		 */
-
-
-		/**
-		 * 8. Detail records other than those listed in the Transaction Format table may not be submitted for this transaction (RR)
-		 */
-
-
-		/**
-		 * 9. Total Ownership shares across all SWR and OWR records must be either 00000 (0%) or greater than or equal to 05000 (50%) for performing rights shares and less than or equal to 10000 (100%) for all rights. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 10. If Version Type is equal to “MOD”, at least one SWR or OWR record must contain a Writer Designation Code equal to “AR” (Arranger), “AD”: (Adapter), “SR” (Sub-Arranger), “SA” (Sub-Author), or “TR” (Translator). (TR)
-		 */
-
-
-		/**
-		 * 11. The total ownership shares for all writers and publishers for each right must total either 10000 (100%) plus or minus 00006 (0.06%) or 00000 (0%). (TR)
-		 */
-
-
-		/**
-		 * 12. A transaction must contain at least one writer record, SWR, or OWR. (TR)
-		 */
-
-
-		/**
-		 * 13. If Record Type is "NWR", the work can not previously have been sent and accepted on a CWR transaction. (TR)
-		 */
-
-
-		/**
-		 * 14. The total of collection shares cannot exceed 100% for a given right for a territory. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 15. There must be at least one writer (Writer Designation Code = “CA”, “A”, “C”) in a work. (TR)
-		 */
-
-
-		/**
-		 * 16. A non-controlled publisher (OPU) can not appear in a chain started with a controlled original publisher (SPU). (TR)
-		 */
-
-
-		/**
-		 * 17. There can only be one original publisher (Publisher Type = “E”) in a publisher chain. (TR)
-		 */
-
-
-		/**
-		 * 18. Edit has been removed
-		 */
-
-
-		/**
-		 * 19. Edit has been removed.
-		 */
-
-
-		/**
-		 * 20. For each writer controlled by the submitter that has collection shares, there must be at least one SWT. (TR)
-		 */
-
-
-		/**
-		 * 21. Edit has been removed.
-		 */
-
-
-		/**
-		 * 22. The Transaction Record Type (e.g. NWR or REV) must be the same as the Transaction Type of the immediately preceding GRH record. (GR)
-		 */
-
-
-		/**
-		 * 23. If Version Type is equal to “ORI”, there cannot be an SWR or OWR record that contains a Writer Designation Code equal to “AR” (Arranger), “AD”: (Adapter), “SR” (Sub-Arranger), “SA” (Sub-Author), or “TR” (Translator). (TR)
-		 */
-
-
-		/**
-		 * 24. If all writers (SWR/OWR) are in the public domain, then the total ownership shares for performing rights must equal zero. (Since a PD work cannot be registered for performing rights). (TR)
-		 */
-
-
-		/**
-		 * 25. For each SPU publisher chain (but not OPUs), the sum of at least one of PR Ownership Share, MR Ownership Share, or SR Ownership Share for SPU records with publisher type ‘E’ and ‘AQ’ must be greater than zero. (TR)
-		 */
-
-
-		/**
-		 * 26. If an SPU record with publisher type “AQ” appears in a chain of title then the Ownership shares on the preceding Original publisher must be zero. (TR)
-		 */
-
-
-		/**
-		 * 27. For performing rights: Within each chain of title, the sum of Collection Shares for any group of SPT records within a territory must equal the total of Ownership shares on the preceding Original Publisher and Acquirer SPU records provided:
-		 *
-		 * 		 • The Shares Changed when sub-published is ‘N’
-		 * 		 • There is no interested party (SPU/POP/SWR/OWR) with a role code of ‘PA’ (income participant)
-		 *
-		 * 		 Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 		28. Edit Removed
-		 */
-
-
-		/**
-		 * 		29. Edit Removed
-		 */
-
-
-		/**
-		 * 30. For registrations to GEMA only - A work transaction must contain at least one SPU with either “PR Affiliation society” or “MR Affiliation society” set to 035 (GEMA), otherwise the work will be rejected with the transaction status set to “NP”. (TR – GEMA only)
-		 */
-
-
-		/**
-		 * 31. For registrations to GEMA only – If all the Writer’s Last Names are entered as “DP” (i.e. Public Domain), then the work will be rejected with Transaction Status “NP”. (TR – GEMA only)
-		 */
-
-
-		/**
-		 * 32. For registrations to Harry Fox only – A transaction must contain at least one SWR record. (TR – Harry Fox only)
-		 */
-
-
-		/**
-		 * 33. Edit has been removed.
-		 */
-
-
-		/**
-		 * 34. Edit has been removed
-		 */
-
-
-		/**
-		 * 35. For registrations to SGAE only - All SPU records for Spanish sub-publishers must include a Society-assigned Agreement Number, or a Specific agreement must already have been notified to SGAE. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 36. For Registrations to SGAE only - For SGAE territories, the total Ownership shares of non-controlled right-owners (OPUs and OWRs) and the Collection shares of controlled right-owners (SPTs and SWTs) must equal 100% for each right. Note that a tolerance of plus or minus 00006 (0.06%) is allowed. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 37. For Registrations to SGAE only - For SGAE territories, the total of PR Ownership shares of Non-Controlled publishers (OPUs) and the PR Collection shares of controlled publishers (SPTs) must be less or equal to 50%. Note that a tolerance of plus or minus 00006 (0.06%) is allowed. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 38. For registrations to SGAE only – If all the Writers are Public Domain, then the work will be rejected. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 39. If CWR Work Type is equal to “FM”, the transaction must include an ORN (Work Origin) record with a Production Title. (TR)
-		 */
-
-
-		/**
-		 * 40. For registrations to ABRAMUS and UBC only – all SPU records for final Sub-Publisher’s collecting shares in the territory of Brazil must include the start date of the sub-publishing agreement in the Society-assigned Agreement Number field. The date should be left-justified in the format YYYYMMDD, and the rest of the field should be left blank. Invalid dates will be rejected. (TR – ABRAMUS and UBC only)
-		 */
-
-
-		/**
-		 * 41. For registrations to SACEM only - A work transaction must contain at least one SPU with either “PR Affiliation society” or “MR Affiliation society” set to 058 (SACEM), otherwise the work will be rejected with the transaction status set to “NP”. (TR – SACEM only).
-		 */
-
-
-		/**
-		 * 42. For registration SIAE only – There must be at least one writer designation code of C or CA on a transaction. (TR – SIAE only)
-		 */
-
-
-		/**
-		 * 43. The sequence of records within the transaction must be as follows: NWR/REV/ISW/EXC, SPU, NPN, SPT, OPT, OPU, NPN, OPT, SWR, NWN, SWT, PWR, OWR, NWN, OWT, PWR, ALT, NAT, EWT, NET, NOW, VER, NVT, NOW, PER, NPR, REC, ORN, INS, IND,COM, NCT, NOW, ARI, XRF (TR)
-		 */
-
-
-		/**
-		 * 44. For any territory and any right type the total controlled collection (SPT/SWT)and non-controlled collection (OPT/OWT) must not be greater than 100. Note that a tolerance of plus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 45. If the Text Music Relationship indicator is MUS (music only), then there should be no CA or A or SA or TR role codes among the work creators in SWR and OWR records (they should only be C or AR) (TR)
-		 */
-
-
-		/**
-		 * 46. For registrations to ICE Societies only – If writer designation code AR on work, a different writer's designation code must be C or CA (TR – ICE only)
-		 */
-
-
-		/**
-		 * 47. For registrations to ICE Societies only – If writer designation code SA on work, a different writer's designation code must be A or CA (TR – ICE only)
-		 */
-
-
-		/**
-		 * 48. For registrations to MusicMark societies only. If SWR is BMI then any related publisher must be BMI or non-US PRO. If SWR is ASCAP then any related publisher must be ASCAP or non-US PRO (TR- MusicMark only)
-		 */
-
-
-		/**
-		 * 49. For registrations to SGAE only. Part of the agreements hierarchy missed. There is no agreements link registered (notified) between original publisher and the submitter of the work (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 50. For registrations to SGAE only.The sub-publisher of the work is not the registered (notified) for the original publisher (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 51. For registrations to SGAE only.The shares for the sub-publisher are different from the shares registered (notified) in the agreement (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 52. For Registrations to ASCAP only: The sum of collection shares for the performing rights across all writers and publishers for the territory of US must equal 100% (plus or minus the usual tolerance). Note: if no OPT or OWT is present for the US, collection will be defaulted to ownership.
-		 */
-
-
-		/**
-		 * 53. If Musical Work Distribution Category is equal to ‘SER’, the transaction must include an INS (Instrumentation Summary) record or an IND (Instrumentation Detail) record. (TR)
-		 */
-
-
-
+		return [
+			Edit::record(1)->tr()
+				->describe('The combination of Creation Date and Creation Time must match the same fields found on the HDR record of a file generated by the submitter.')
+				->external("the submitter's original file"),
+
+			Edit::record(2)->tr()
+				->describe('The combination of Original Group Number and Transaction Sequence # must be valid within the file referred to by Creation Date and Creation Time.')
+				->external("the submitter's original file"),
+
+			Edit::record(3)->tr()
+				->describe('Original Transaction Type must match the transaction referred to by the combination of Creation Date, Creation Time, Original Group #, and Original Transaction Sequence #.')
+				->external("the submitter's original file"),
+
+			Edit::field(4, 'CreationTitle')->tr()
+				->describe('Creation Title must match the corresponding title associated with the Submitter Creation #.')
+				->when(fn(ACK $r) => !$r->field('CreationTitle')->isEmpty())
+				->external("the submitter's work database"),
+
+			Edit::field(5, 'SubmitterCreationNumber')->tr()
+				->describe("Submitter Creation # must match an entry in the submitter's data base.")
+				->when(fn(ACK $r) => !$r->field('SubmitterCreationNumber')->isEmpty())
+				->external("the submitter's work database"),
+
+			Edit::field(6, 'RecipientCreationNumber')->tr()
+				->describe("If entered, Recipient Creation # must match an entry in the recipient's data base.")
+				->when(fn(ACK $r) => !$r->field('RecipientCreationNumber')->isEmpty())
+				->external("the recipient's work database"),
+
+			Edit::field(7, 'ProcessingDate')->tr()
+				->describe('Processing Date must be a valid date.')
+				->mustBeEntered()->mustBeValidDate(),
+
+			Edit::field(8, 'TransactionStatus')->tr()
+				->describe('Transaction Status must match an entry in the Transaction Status table.')
+				->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(9, 'CreationTitle')->tr()
+				->describe('Creation Title is required if the ACK is in response to an NWR or REV transaction.')
+				->when(fn(ACK $r) => in_array($r->field('OriginalTransactionType')->getRawValue(), ['NWR', 'REV'], true))
+				->mustBeEntered(),
+
+			Edit::field('OTT', 'OriginalTransactionType')->tr()
+				->describe('Original Transaction Type must be a transaction type, HDR or TRL.')
+				->mustBeEntered()->mustBeIn(['AGR', 'NWR', 'REV', 'ISW', 'EXC', 'ACK', 'HDR', 'TRL']),
+		];
 	}
 
+	public function transactionEdits(): array
+	{
+		return [
+			Edit::transaction(2)->tr()
+				->describe('The ACK transaction must be followed by one of NWR, REV, or AGR transactions.')
+				->when(fn($tg) => !in_array($tg->getTransaction()->field('OriginalTransactionType')->getRawValue(), ['HDR', 'TRL'], true))
+				->check(fn($tg) => count($tg->getDetailRecordsOfType('NWR', 'REV', 'AGR')) >= 1),
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
+			Edit::transaction(3)->tr()
+				->describe('The EXC transaction must follow an NWR or REV transaction within the ACK transaction.')
+				->when(fn($tg) => count($tg->getDetailRecordsOfType('EXC')) > 0)
+				->check(function ($tg) {
+					$seen = false;
+					foreach ($tg->getDetailRecords() as $record) {
+						if (in_array($record->getRecordType(), ['NWR', 'REV'], true)) {
+							$seen = true;
+						} elseif ($record->getRecordType() === 'EXC' && !$seen) {
+							return false;
+						}
+					}
+					return true;
+				}),
+		];
+	}
 }

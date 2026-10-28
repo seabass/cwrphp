@@ -12,14 +12,13 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Support\CharacterSets;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class ALT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -113,49 +112,34 @@ final class ALT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.15 ALT)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		$national = fn(ALT $r) => in_array($r->getTitleType(), ['OL', 'AL'], true);
 
+		return [
+			Edit::field(1, 'AlternateTitle')->rr()
+				->describe('Alternate Title must be entered.')
+				->mustBeEntered(),
 
-		// TODO: Validation suppression
+			Edit::field(2, 'TitleType')->fr()->default('AT')
+				->describe('Title Type must be entered and must match an entry in the Title Type table other than "OT" (Original Title).')
+				->mustBeEntered()->mustMatchLookup()->mustNotBeIn(['OT']),
 
-		/**
-		 * 1. Alternate Title must be entered. (RR)
-		 */
+			Edit::field(3, 'LanguageCode')->rr()
+				->describe('If Language Code is entered, it must match an entry in the Language Code Table.')
+				->mustMatchLookup(),
 
-		/**
-		 * 2. Title Type must be entered and must match an entry in the Title Type table other than “OT” (Original Title). (FR - default to Alternative Title)
-		 */
+			Edit::field(4, 'AlternateTitle')->rr()
+				->describe('The Alternate Title must contain only valid ASCII characters from within the "Titles" section of the allowed CIS character set unless the Title Type is equal to "OL" or "AL".')
+				->when(fn(ALT $r) => !$national($r))
+				->check(fn(ALT $r) => CharacterSets::isValidTitle(trim($r->field('AlternateTitle')->getFormattedValue()))),
 
-		/**
-		 * 3. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
-		 */
-
-		/**
-		 * 4. The Alternate Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set unless the Title Type is equal to “OL” or “AL”. (RR)
-		 */
-
-		/**
-		 * 5. If the Title Type is equal to “OL” or “AL”, the Alternate Title must contain only valid ASCII characters from within the “CWR National Titles” section of the allowed CIS character set. (RR).
-		 */
-
-		/**
-		 * 6. If the Title Type is equal to “OL” or “AL”, Language Code must be entered. (RR)
-		 */
-
-
-
+			Edit::field(6, 'LanguageCode')->rr()
+				->describe('If the Title Type is equal to "OL" or "AL", Language Code must be entered.')
+				->when($national)->mustBeEntered(),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

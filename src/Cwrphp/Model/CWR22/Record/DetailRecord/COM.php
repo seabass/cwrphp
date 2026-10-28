@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -305,124 +306,83 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.25 COM)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::record(1)->rr()
+				->describe('COM records can only be entered for works where the Composite Type is entered.')
+				->when(fn(COM $r) => $r->getTransactionHeader() !== null && $r->getTransactionHeader()->hasField('CompositeType'))
+				->check(fn(COM $r) => !$r->getTransactionHeader()->field('CompositeType')->isEmpty()),
 
+			Edit::field(1, 'Title')->rr()
+				->describe('Title must be entered.')
+				->mustBeEntered(),
 
+			Edit::field(2, 'ISWCofComponent')->fr()->default(null)
+				->describe('If entered, the ISWC of Component must be a valid ISWC.')
+				->check(fn(COM $r) => $r->field('ISWCofComponent')->isEmpty() || Identifiers::isValidIswc((string) $r->field('ISWCofComponent')->getRawValue())),
 
-		/**
-		 * 1. Title must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "Title",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Title must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+			Edit::field(3, 'Duration')->fr()->default(null)
+				->describe('If entered, Duration must consist of a valid combination of hours, minutes, and seconds.')
+				->mustBeValidTime(),
 
+			Edit::field(4, 'Writer1LastName')->rr()
+				->describe('Writer 1 Last Name must be entered.')
+				->mustBeEntered(),
 
-		/**
-		 * 2. If entered, the ISWC of Component must be a valid ISWC. (FR - default to blank)
-		 */
+			Edit::field(5, 'Writer1IPINameNumber')->fr()->default(null)
+				->describe('If entered, Writer 1 IPI Name # must match an entry for the Writer in the IPI database.')
+				->when(fn($r) => !$r->field('Writer1IPINameNumber')->isEmpty())
+				->external('IPI database'),
 
+			Edit::field(6, 'Writer2IPINameNumber')->fr()->default(null)
+				->describe('If entered, Writer 2 IPI Name # must match an entry for the Writer in the IPI database.')
+				->when(fn($r) => !$r->field('Writer2IPINameNumber')->isEmpty())
+				->external('IPI database'),
 
-		/**
-		 * 3. If entered, Duration must consist of a valid combination of hours, minutes, and seconds. (FR - default to zeros)
-		 */
+			Edit::field(7, 'Writer2LastName')->fr()->default(null)
+				->describe('Writer 2 Last Name is required if Writer 2 First Name is entered.')
+				->when(fn(COM $r) => !$r->field('Writer2FirstName')->isEmpty())
+				->mustBeEntered(),
 
+			Edit::field(8, 'Writer1IPIBaseNumber')->fr()->default(null)
+				->describe('If entered, Writer 1 IPI base Number must match an entry in the IPI database.')
+				->when(fn($r) => !$r->field('Writer1IPIBaseNumber')->isEmpty())
+				->external('IPI database'),
 
-		/**
-		 * 4. Writer 1: Last Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "Writer1LastName",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Writer 1: Last Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+			Edit::field(9, 'Writer2IPIBaseNumber')->fr()->default(null)
+				->describe('If entered, Writer 2 IPI base Number must match an entry in the IPI database.')
+				->when(fn($r) => !$r->field('Writer2IPIBaseNumber')->isEmpty())
+				->external('IPI database'),
 
+			Edit::field(10, 'SubmitterWorkNumber')->fr()->default(null)
+				->describe('If entered, the Submitter Work Number must uniquely identify the work.')
+				->when(fn($r) => !$r->field('SubmitterWorkNumber')->isEmpty())
+				->external("the submitter work database"),
 
-		/**
-		 * 5. If entered, Writer 1 IPI Name # must match an entry for the Writer in the IPI database. (FR - default to spaces)
-		 */
+			Edit::field(11, 'Title')->rr()
+				->describe('Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('Title')->getFormattedValue()))),
 
+			Edit::field(12, 'Writer1LastName')->fr()
+				->describe('If entered, Writer 1 Last Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('Writer1LastName')->getFormattedValue()))),
 
-		/**
-		 * 6. If entered, Writer 2 IPI Name # must match an entry for the Writer in the IPI database. (FR - default to spaces)
-		 */
+			Edit::field(13, 'Writer1FirstName')->fr()
+				->describe('If entered, Writer 1 First Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('Writer1FirstName')->getFormattedValue()))),
 
+			Edit::field(14, 'Writer2LastName')->fr()
+				->describe('If entered, Writer 2 Last Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('Writer2LastName')->getFormattedValue()))),
 
-		/**
-		 * 7. Writer 2 Last Name is required if Writer 2 First Name is entered. (FR - default both names to blank)
-		 */
-		if($this->getWriter2FirstName())
-		{
-			$this->addFieldLevelValidationRule(1, [
-				"FieldName"		=> "Writer2LastName",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> " Writer 2 Last Name is required if Writer 2 First Name is entered. (FR - default both names to blank)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
+			Edit::field(15, 'Writer2FirstName')->fr()
+				->describe('If entered, Writer 2 First Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('Writer2FirstName')->getFormattedValue()))),
 
-
-		/**
-		 * 8. If entered, Writer 1 IPI base Number must match an entry in the IPI database. (FR- default to spaces)
-		 */
-
-
-		/**
-		 * 9. If entered, Writer 2 IPI base Number must match an entry in the IPI database. (FR- default to spaces)
-		 */
-
-
-		/**
-		 * 10. If entered, the Submitter Work Number must uniquely identify the work. (FR- default to spaces)
-		 */
-
-
-		/**
-		 * 11. Title must contain only valid ASCII characters from within the ‘Titles’ section of the allowed CIS character set. (RR)
-		 */
-
-
-		/**
-		 * 12. If entered, Writer 1 Last Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
-		 */
-
-
-		/**
-		 * 13. If entered, Writer 1 First Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
-		 */
-
-
-		/**
-		 * 14. If entered, Writer 2 Last Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
-		 */
-
-
-		/**
-		 * 15. If entered, Writer 2 First Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set. (FR)
-		 */
-
-
-
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

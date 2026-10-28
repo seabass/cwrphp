@@ -14,14 +14,15 @@ use Cwrphp\Formatter\EanFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -375,119 +376,99 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.21 REC)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	/** Whether any SPU/SWR in this transaction is affiliated with the given society. */
+	private function transactionHasInterest(int $society): bool
 	{
-
-
-		/**
-		 * 1. At least one of the optional fields must be entered. (RR)
-		 */
-
-
-		/**
-		 * 2. If entered, Release Date must be a valid date. (FR - default to zeros)
-		 */
-
-
-		/**
-		 * 3. If entered, Release Duration must be a valid combination of hours, minutes, and seconds. (FR - default to zeros)
-		 */
-
-
-		/**
-		 * 4. Edit has been removed.
-		 */
-
-
-		/**
-		 * 5. Edit has been removed.
-		 */
-
-
-		/**
-		 * 6. Edit has been removed.
-		 */
-
-
-		/**
-		 * 7. Edit has been removed.
-		 */
-
-
-		/**
-		 * 8. Edit has been removed.
-		 */
-
-
-		/**
-		 * 9. If entered, EAN must be a valid European Article Number of release. (FR- default to spaces)
-		 */
-
-
-		/**
-		 * 10. If entered, ISRC must be a valid International Standard Recording Code. (FR- default to spaces)
-		 */
-
-
-		/**
-		 * 11. If entered, Recording Format must be “A” for Audio or “V” for video. (FR - default to 'A')
-		 */
-
-
-		/**
-		 * 12. If entered, Recording Technique must be “A” for analogue, “D” for digital or “U” for unknown. (FR - default to “U”)
-		 */
-
-
-		/**
-		 * 13. For registration to SESAC only - If the work registration contains a SESAC interest, then Recording Format, Recording Technique, EP Cassette EP CD Flag, Album CD Album Cassette Flag, Single Flag, and Twelve Inch Single Flag must be entered. (TR – SESAC only)
-		 */
-
-
-		/**
-		 * 14. If entered, the Media type must match an entry from the BIEM/CISAC list of Media Types. (FR)
-		 */
-
-
-		/**
-		 * 15. If entered, the First Album Title must contain only valid ASCII characters from within the ‘Titles’ section of the allowed CIS character set. (FR)
-		 */
-
-
-		/**
-		 * 16. If entered, Recording Title must contain only valid ASCII characters from within the ‘Titles’ section of the allowed CIS character set. (TR)
-		 */
-
-
-		/**
-		 * 17. If entered, Version Title must contain only valid ASCII characters from within the ‘Titles’ section of the allowed CIS character set. (TR)
-		 */
-
-
-		/**
-		 * 18. If an ISRC is supplied, ISRC Validity must be Y, N, or U. (RR)
-		 */
-
-
-		/**
-		 * 19. If entered, the Submitter Recording Identifier must uniquely identify the recording.(RR)
-		 */
-
-
-
-
-
-
+		if (!$this->TransactionGroup) {
+			return false;
+		}
+		foreach ($this->TransactionGroup->getDetailRecordsOfType('SPU', 'SWR', 'OPU', 'OWR') as $party) {
+			if (method_exists($party, 'getAffiliations') && in_array($society, $party->getAffiliations(), true)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function edits(): array
+	{
+		return [
+			Edit::record(1)->rr()
+				->describe('At least one of the optional fields must be entered.')
+				->check(function (REC $r) {
+					foreach ($r->getFields() as $key => $field) {
+						if (!in_array($key, ['RecordType', 'TransactionSequenceNumber', 'RecordSequenceNumber', 'Constant1', 'Constant2'], true) && !$field->isEmpty()) {
+							return true;
+						}
+					}
+					return false;
+				}),
 
+			Edit::field(2, 'ReleaseDate')->fr()->default(null)
+				->describe('If entered, Release Date must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(3, 'ReleaseDuration')->fr()->default(null)
+				->describe('If entered, Release Duration must be a valid combination of hours, minutes, and seconds.')
+				->mustBeValidTime(),
+
+			Edit::field(9, 'EAN')->fr()->default(null)
+				->describe('If entered, EAN must be a valid European Article Number of release.')
+				->check(fn(REC $r) => $r->field('EAN')->isEmpty() || Identifiers::isValidEan((string) $r->field('EAN')->getRawValue())),
+
+			Edit::field(10, 'ISRC')->fr()->default(null)
+				->describe('If entered, ISRC must be a valid International Standard Recording Code.')
+				->check(fn(REC $r) => $r->field('ISRC')->isEmpty() || Identifiers::isValidIsrc((string) $r->field('ISRC')->getRawValue())),
+
+			Edit::field(11, 'RecordingFormat')->fr()->default('A')
+				->describe('If entered, Recording Format must be "A" for Audio or "V" for video.')
+				->mustBeIn(['A', 'V']),
+
+			Edit::field(12, 'RecordingTechnique')->fr()->default('U')
+				->describe('If entered, Recording Technique must be "A" for analogue, "D" for digital or "U" for unknown.')
+				->mustBeIn(['A', 'D', 'U']),
+
+			Edit::record(13)->tr()->societies(Society::SESAC)
+				->describe('If the work registration contains a SESAC interest, then Recording Format and Recording Technique must be entered.')
+				->when(fn(REC $r) => $r->transactionHasInterest(Society::SESAC))
+				->check(fn(REC $r) => !$r->field('RecordingFormat')->isEmpty() && !$r->field('RecordingTechnique')->isEmpty()),
+
+			Edit::field(14, 'MediaType')->fr()->default(null)
+				->describe('If entered, the Media type must match an entry from the BIEM/CISAC list of Media Types.')
+				->mustMatchLookup(),
+
+			Edit::field(15, 'AlbumTitle')->fr()
+				->describe('If entered, the First Album Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('AlbumTitle')->getFormattedValue()))),
+
+			Edit::field(16, 'RecordingTitle')->since(2.2)->tr()
+				->describe('If entered, Recording Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('RecordingTitle')->getFormattedValue()))),
+
+			Edit::field(17, 'VersionTitle')->since(2.2)->tr()
+				->describe('If entered, Version Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('VersionTitle')->getFormattedValue()))),
+
+			Edit::field(18, 'ISRCValidity')->since(2.2)->rr()
+				->describe('If an ISRC is supplied, ISRC Validity must be Y, N, or U.')
+				->when(fn(REC $r) => !$r->field('ISRC')->isEmpty())
+				->mustBeEntered()->mustBeIn(['Y', 'N', 'U']),
+
+			Edit::field(19, 'SubmitterRecordingIdentifier')->since(2.2)->rr()
+				->describe('If entered, the Submitter Recording Identifier must uniquely identify the recording.')
+				->when(fn(REC $r) => !$r->field('SubmitterRecordingIdentifier')->isEmpty() && $r->getTransactionGroup() !== null)
+				->check(function (REC $r) {
+					$mine = trim((string) $r->field('SubmitterRecordingIdentifier')->getRawValue());
+					foreach ($r->getTransactionGroup()->getDetailRecordsOfType('REC') as $other) {
+						if ($other !== $r && trim((string) $other->field('SubmitterRecordingIdentifier')->getRawValue()) === $mine) {
+							return 'Submitter Recording Identifier ' . $mine . ' is used by more than one REC record';
+						}
+					}
+					return true;
+				}),
+		];
+	}
 }

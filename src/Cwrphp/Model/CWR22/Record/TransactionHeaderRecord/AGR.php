@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 
 	public function __construct(\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup)
 	{
@@ -383,265 +385,212 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 4.1 AGR)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\IPA[] */
+	public function getIPARecords(): array
 	{
-
-		/**
-		 * 1. Submitter Agreement Number must be entered and must be unique within the submitter’s database. (TR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "SubmitterAgreementNumber",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Submitter Agreement Number must be entered and must be unique within the submitter’s database. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 2. The International Standard Agreement Code must, if entered, be a valid code. (FR - default to spaces)
-		 */
-
-
-		/**
-		 * 3. Agreement Type must be entered and must be a valid entry in the Agreement Type Table. (TR)
-		 */
-		$LookupProcessor_AgreementType = new LookupProcessor('AgreementType');
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "AgreementType",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Agreement Type must be entered and must be a valid entry in the Agreement Type Table. (TR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 4. The Agreement Start Date must be a valid date. (TR)
-		 */
-
-
-		/**
-		 * 5. The Agreement Start Date must be entered for all agreement types. (TR)
-		 */
-		$this->addFieldLevelValidationRule(5, [
-			"FieldName"		=> "AgreementDateStart",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "The Agreement Start Date must be entered for all agreement types. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 6. If entered, the Agreement End Date must be a valid date. (TR)
-		 */
-
-
-		/**
-		 * 7. If entered, the Retention End Date must be a valid date equal to or later than the Agreement End Date. (TR)
-		 */
-
-
-		/**
-		 * 8. Prior Royalty Status must be entered, and must be “N” for none, or “A” for all, or “D” for date. (TR)
-		 */
-		$LookupProcessor_PriorRoyaltyStatus = new LookupProcessor('PriorRoyaltyStatus');
-		$this->addFieldLevelValidationRule(8, [
-			"FieldName"		=> "PriorRoyaltyStatus",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Prior Royalty Status must be entered, and must be “N” for none, or “A” for all, or “D” for date. (TR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_PriorRoyaltyStatus->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 9. If the Prior Royalty Status is “D”, the Prior Royalty Start Date must be entered and must be earlier than the Agreement Start Date. (TR)
-		 */
-		if($this->getPriorRoyaltyStatus() == 'D')
-		{
-			$this->addFieldLevelValidationRule(9, [
-				"FieldName"		=> "PriorRoyaltyStartDate",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If the Prior Royalty Status is “D”, the Prior Royalty Start Date must be entered and must be earlier than the Agreement Start Date. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
-
-
-		/**
-		 * 10. If the Prior Royalty Status is “N” or “A”, the Prior Royalty Start Date must not be entered. (TR)
-		 */
-		if(in_array($this->getPriorRoyaltyStatus(), ['N', 'A']))
-		{
-			$this->addFieldLevelValidationRule(9, [
-				"FieldName"		=> "PriorRoyaltyStartDate",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If the Prior Royalty Status is “N” or “A”, the Prior Royalty Start Date must not be entered. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Not(new Rules\NotBlank()),
-				),
-			]);
-		}
-
-
-		/**
-		 * 11. If Prior Royalty Start Date is entered, it must be a valid date. (TR).
-		 */
-
-
-		/**
-		 * 12. If Prior Royalty Start Date is entered, Prior Royalty Status must be “D”. (TR)
-		 */
-		if($this->getPriorRoyaltyStartDate())
-		{
-			$this->addFieldLevelValidationRule(9, [
-				"FieldName"		=> "PriorRoyaltyStatus",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Prior Royalty Start Date is entered, Prior Royalty Status must be “D”. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals('D'),
-				),
-			]);
-		}
-
-
-		/**
-		 * 13. If entered, the Post-term Collection End Date must be a valid date and must be after the Retention End Date (if it exists), or else the Agreement End Date. (TR)
-		 */
-
-
-		/**
-		 * 14. If Post-Term Collection Status is “D”, the Post-term Collection End-Date must be entered. (TR)
-		 */
-
-
-		/**
-		 * 15. If Post-Term Collection Status is “N” or “O”, the Post-term Collection End-Date must not be entered. (TR)
-		 */
-
-
-		/**
-		 * 16. Post-term Collection Status must be entered, and must be “N” for no or “O” for open-ended or “D” for date. (TR)
-		 */
-
-
-		/**
-		 * 17. If Post-Term Collection End Date is entered, Post-term Collection Status must be “D”. (TR)
-		 */
-		if($this->getPostTermCollectionEndDate())
-		{
-			$this->addFieldLevelValidationRule(17, [
-				"FieldName"		=> "PostTermCollectionStatus",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Post-Term Collection End Date is entered, Post-term Collection Status must be “D”. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Equals('D'),
-				),
-			]);
-		}
-
-
-		/**
-		 * 18. If entered, the Date of Signature of Agreement must be a valid date. (FR- default to zeros)
-		 */
-
-
-		/**
-		 * 19. If entered, the Sales/Manufacture Clause must be “S” or “M”. (FR- default to space)
-		 */
-		$LookupProcessor_SalesManufactureClause = new LookupProcessor('SalesManufactureClause');
-		$this->addFieldLevelValidationRule(19, [
-			"FieldName"		=> "SalesManufactureClause",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "If entered, the Sales/Manufacture Clause must be “S” or “M”. (FR- default to space)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_SalesManufactureClause->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 20. The Sales/Manufacture Clause must be entered for Agreement Type “OS” or “PS”. (TR)
-		 */
-		if(in_array($this->getAgreementType(), ['OS', 'PS']))
-		{
-			$this->addFieldLevelValidationRule(19, [
-				"FieldName"		=> "SalesManufactureClause",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "The Sales/Manufacture Clause must be entered for Agreement Type “OS” or “PS”. (TR)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
-
-
-		/**
-		 * 21. Number of works must be numeric and greater than zero. (TR)
-		 */
-		$this->addFieldLevelValidationRule(21, [
-			"FieldName"		=> "NumberOfWorks",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Number of works must be numeric and greater than zero. (TR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\GreaterThan(0),
-			),
-		]);
-
-
-		/**
-		 * 22. If Shares change is entered, it must be “Y” or “N”. (FR - default to “N”)
-		 */
-		$this->addFieldLevelValidationRule(22, [
-			"FieldName"		=> "PriorRoyaltyStatus",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "If Shares change is entered, it must be “Y” or “N”. (FR - default to “N”)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In(['Y', 'N']),
-			),
-		]);
-
-
-
-		/**
-		 * 23. If Advance Given is entered, it must be “Y” or “N”. (FR - default to “N”)
-		 */
-		$this->addFieldLevelValidationRule(23, [
-			"FieldName"		=> "AdvanceGiven",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "If Advance Given is entered, it must be “Y” or “N”. (FR - default to “N”)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In(['Y', 'N']),
-			),
-		]);
-
-
-		/**
-		 * 24. Edit has been removed.
-		 */
-
-
-
-
+		return $this->getDetailRecordsOfType('IPA');
 	}
 
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\TER[] */
+	public function getTERRecords(): array
+	{
+		return $this->getDetailRecordsOfType('TER');
+	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function edits(): array
+	{
+		$date = fn(string $key) => fn(AGR $r) => $r->field($key)->getRawValue();
+		$isDate = fn($v) => $v instanceof \DateTimeInterface;
 
+		return [
+			Edit::field(1, 'SubmitterAgreementNumber')->tr()
+				->describe("Submitter Agreement Number must be entered and must be unique within the submitter's database.")
+				->mustBeEntered(),
+
+			Edit::field(2, 'InternationalStandardAgreementCode')->fr()->default(null)
+				->describe('The International Standard Agreement Code must, if entered, be a valid code.')
+				->when(fn(AGR $r) => !$r->field('InternationalStandardAgreementCode')->isEmpty())
+				->external('international agreements database'),
+
+			Edit::field(3, 'AgreementType')->tr()
+				->describe('Agreement Type must be entered and must be a valid entry in the Agreement Type Table.')
+				->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(4, 'AgreementDateStart')->tr()
+				->describe('The Agreement Start Date must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(5, 'AgreementDateStart')->tr()
+				->describe('The Agreement Start Date must be entered for all agreement types.')
+				->mustBeEntered(),
+
+			Edit::field(6, 'AgreementDateEnd')->tr()
+				->describe('If entered, the Agreement End Date must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(7, 'RetentionDateEnd')->tr()
+				->describe('If entered, the Retention End Date must be a valid date equal to or later than the Agreement End Date.')
+				->mustBeValidDate()
+				->check(function (AGR $r) use ($date, $isDate) {
+					$retention = $date('RetentionDateEnd')($r);
+					$end = $date('AgreementDateEnd')($r);
+					return !$isDate($retention) || !$isDate($end) || $retention >= $end;
+				}),
+
+			Edit::field(8, 'PriorRoyaltyStatus')->tr()
+				->describe('Prior Royalty Status must be entered, and must be "N" for none, or "A" for all, or "D" for date.')
+				->mustBeEntered()->mustBeIn(['N', 'A', 'D']),
+
+			Edit::field(9, 'PriorRoyaltyStartDate')->tr()
+				->describe('If the Prior Royalty Status is "D", the Prior Royalty Start Date must be entered and must be earlier than the Agreement Start Date.')
+				->when(fn(AGR $r) => $r->field('PriorRoyaltyStatus')->getRawValue() === 'D')
+				->mustBeEntered()
+				->check(function (AGR $r) use ($date, $isDate) {
+					$prior = $date('PriorRoyaltyStartDate')($r);
+					$start = $date('AgreementDateStart')($r);
+					return !$isDate($prior) || !$isDate($start) || $prior < $start;
+				}),
+
+			Edit::field(10, 'PriorRoyaltyStartDate')->tr()
+				->describe('If the Prior Royalty Status is "N" or "A", the Prior Royalty Start Date must not be entered.')
+				->when(fn(AGR $r) => in_array($r->field('PriorRoyaltyStatus')->getRawValue(), ['N', 'A'], true))
+				->mustBeBlank(),
+
+			Edit::field(11, 'PriorRoyaltyStartDate')->tr()
+				->describe('If Prior Royalty Start Date is entered, it must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(12, 'PriorRoyaltyStatus')->tr()
+				->describe('If Prior Royalty Start Date is entered, Prior Royalty Status must be "D".')
+				->when(fn(AGR $r) => !$r->field('PriorRoyaltyStartDate')->isEmpty())
+				->mustEqual('D'),
+
+			Edit::field(13, 'PostTermCollectionEndDate')->tr()
+				->describe('If entered, the Post-term Collection End Date must be a valid date and must be after the Retention End Date (if it exists), or else the Agreement End Date.')
+				->mustBeValidDate()
+				->check(function (AGR $r) use ($date, $isDate) {
+					$post = $date('PostTermCollectionEndDate')($r);
+					if (!$isDate($post)) {
+						return true;
+					}
+					$reference = $isDate($date('RetentionDateEnd')($r)) ? $date('RetentionDateEnd')($r) : $date('AgreementDateEnd')($r);
+					return !$isDate($reference) || $post > $reference;
+				}),
+
+			Edit::field(14, 'PostTermCollectionEndDate')->tr()
+				->describe('If Post-Term Collection Status is "D", the Post-term Collection End-Date must be entered.')
+				->when(fn(AGR $r) => $r->field('PostTermCollectionStatus')->getRawValue() === 'D')
+				->mustBeEntered(),
+
+			Edit::field(15, 'PostTermCollectionEndDate')->tr()
+				->describe('If Post-Term Collection Status is "N" or "O", the Post-term Collection End-Date must not be entered.')
+				->when(fn(AGR $r) => in_array($r->field('PostTermCollectionStatus')->getRawValue(), ['N', 'O'], true))
+				->mustBeBlank(),
+
+			Edit::field(16, 'PostTermCollectionStatus')->tr()
+				->describe('Post-term Collection Status must be entered, and must be "N" for no or "O" for open-ended or "D" for date.')
+				->mustBeEntered()->mustBeIn(['N', 'O', 'D']),
+
+			Edit::field(17, 'PostTermCollectionStatus')->tr()
+				->describe('If Post-Term Collection End Date is entered, Post-term Collection Status must be "D".')
+				->when(fn(AGR $r) => !$r->field('PostTermCollectionEndDate')->isEmpty())
+				->mustEqual('D'),
+
+			Edit::field(18, 'DateOfSignatureOfAgreement')->fr()->default(null)
+				->describe('If entered, the Date of Signature of Agreement must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(19, 'SalesAndManufactureClause')->fr()->default(null)
+				->describe('If entered, the Sales/Manufacture Clause must be "S" or "M".')
+				->mustBeIn(['S', 'M']),
+
+			Edit::field(20, 'SalesAndManufactureClause')->tr()
+				->describe('The Sales/Manufacture Clause must be entered for Agreement Type "OS" or "PS".')
+				->when(fn(AGR $r) => in_array($r->field('AgreementType')->getRawValue(), ['OS', 'PS'], true))
+				->mustBeEntered(),
+
+			Edit::field(21, 'NumberOfWorks')->tr()
+				->describe('Number of works must be numeric and greater than zero.')
+				->mustBeEntered()->mustBeNumeric()->mustBeBetween(1, 99999),
+
+			Edit::field(22, 'SharesChange')->fr()->default('N')
+				->describe('If Shares change is entered, it must be "Y" or "N".')
+				->mustBeIn(['Y', 'N']),
+
+			Edit::field(23, 'AdvanceGiven')->fr()->default('N')
+				->describe('If Advance Given is entered, it must be "Y" or "N".')
+				->mustBeIn(['Y', 'N']),
+		];
+	}
+
+	public function transactionEdits(): array
+	{
+		return [
+			Edit::transaction(2)->tr()
+				->describe('There must be at least one TER record per AGR transaction.')
+				->check(fn($tg) => count($tg->getDetailRecordsOfType('TER')) >= 1),
+
+			Edit::transaction(3)->tr()
+				->describe('There must be at least two IPA records per AGR transaction - one with an agreement role code of assignor; and one with an agreement role code of acquirer.')
+				->check(function ($tg) {
+					$assignors = $acquirers = 0;
+					foreach ($tg->getDetailRecordsOfType('IPA') as $ipa) {
+						if ($ipa->isAssignor()) {
+							$assignors++;
+						} elseif ($ipa->isAcquirer()) {
+							$acquirers++;
+						}
+					}
+					return $assignors >= 1 && $acquirers >= 1;
+				}),
+
+			Edit::transaction(4)->tr()
+				->describe('The number of NWR/REV transactions in this file that contain reference to this agreement must be less than or equal the Number of Works.')
+				->when(fn($tg, $ctx) => $ctx->getTransmission() !== null && is_int($tg->getTransaction()->field('NumberOfWorks')->getRawValue()))
+				->check(function ($tg, $ctx) {
+					$number = trim((string) $tg->getTransaction()->field('SubmitterAgreementNumber')->getRawValue());
+					if ($number === '') {
+						return true;
+					}
+					$references = 0;
+					foreach ($ctx->getTransmission()->__getStructure('Groups') as $group) {
+						if (!in_array($group->getTransactionType(), ['NWR', 'REV'], true)) {
+							continue;
+						}
+						foreach ($group->__getStructure('TransactionGroups') as $work) {
+							foreach ($work->getDetailRecordsOfType('SPU', 'OPU', 'PWR') as $record) {
+								if (trim((string) $record->field('SubmitterAgreementNumber')->getRawValue()) === $number) {
+									$references++;
+									break;
+								}
+							}
+						}
+					}
+					$max = (int) $tg->getTransaction()->field('NumberOfWorks')->getRawValue();
+					return $references <= $max ? true : sprintf('%d works reference agreement %s but Number of Works is %d', $references, $number, $max);
+				}),
+
+			Edit::transaction(5)->tr()
+				->describe('The shares within the assignor and acquirer(s) records must total 100% for each type of right covered by the agreement within a tolerance of .06%.')
+				->check(function ($tg) {
+					$ipas = $tg->getDetailRecordsOfType('IPA');
+					foreach (['PRShare', 'MRShare', 'SRShare'] as $share) {
+						$total = 0;
+						$any = false;
+						foreach ($ipas as $ipa) {
+							$v = (int) $ipa->field($share)->getRawValue();
+							$total += $v;
+							$any = $any || $v > 0;
+						}
+						if ($any && !Shares::equalsWithinTolerance($total, Shares::FULL)) {
+							return sprintf('%s totals %s, expected 100.00%%', $share, Shares::percent($total));
+						}
+					}
+					return true;
+				}),
+		];
+	}
 }

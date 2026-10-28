@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -410,183 +411,70 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.22 ORN)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-		/*
-		 * 1. Intended Purpose must be entered and must match an entry in the Intended Purpose Table. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "IntendedPurpose",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Intended Purpose must be entered and must match an entry in the Intended Purpose Table. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+		return [
+			Edit::field(1, 'IntendedPurpose')->rr()
+				->describe('Intended Purpose must be entered and must match an entry in the Intended Purpose Table.')
+				->mustBeEntered()->mustMatchLookup(),
 
+			Edit::field(4, 'CDIdentifier')->rr()
+				->describe('If Intended Purpose is equal to "LIB" (Library Work), CD Identifier is required.')
+				->when(fn(ORN $r) => $r->field('IntendedPurpose')->getRawValue() === 'LIB')
+				->mustBeEntered(),
 
-		/*
-		 * 2. Edit has been removed.
-		 */
+			Edit::field(5, 'CutNumber')->fr()->default(null)
+				->describe('If entered, Cut Number must be numeric.')
+				->mustBeNumeric(),
 
+			Edit::field(6, 'BLTVR')->fr()->default(null)
+				->describe('If entered, BLTVR must contain one of "B" for background, "L" for logo, "T" for theme, "V" for visual or "R" for rolled up cues.')
+				->mustBeIn(['B', 'L', 'T', 'V', 'R']),
 
+			Edit::record(7)->fr()
+				->describe('If entered, the V-ISAN must be valid.')
+				->when(fn(ORN $r) => !$r->field('ISAN')->isEmpty())
+				->check(fn(ORN $r) => Identifiers::isValidIsan(
+					(string) $r->field('ISAN')->getRawValue(),
+					(string) $r->field('VISANEpisode')->getRawValue(),
+					(string) $r->field('VISANCheckDigit1')->getRawValue(),
+					(string) $r->field('VISANVersion')->getRawValue(),
+					(string) $r->field('VISANCheckDigit2')->getRawValue(),
+				)),
 
-		/*
-		 * 3. Edit has been removed.
-		 */
+			Edit::field(8, 'YearofProduction')->fr()->default(null)
+				->describe('If entered, Year of Production must be a valid year.')
+				->check(fn(ORN $r) => $r->field('YearofProduction')->isEmpty() || Identifiers::isValidYear($r->field('YearofProduction')->getRawValue())),
 
+			Edit::record(9)->fr()
+				->describe('If entered, AVI Key must match an entry in the AV Index.')
+				->when(fn(ORN $r) => !$r->field('AudioVisualNumber')->isEmpty())
+				->external('AV Index'),
 
+			Edit::record(10)->rr()
+				->describe('Production Title or Library must be entered.')
+				->check(fn(ORN $r) => !$r->field('ProductionTitle')->isEmpty() || !$r->field('Library')->isEmpty()),
 
-		/*
-		 * 4. If Intended Purpose is equal to “LIB” (Library Work), CD Identifier is required. (RR)
-		 */
-		if($this->getIntendedPurpose() == 'LIB')
-		{
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "CDIdentifier",
-				"ErrorLevel"	=> "RR",
-				"Description"	=> "If Intended Purpose is equal to “LIB” (Library Work), CD Identifier is required. (RR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
+			Edit::field(11, 'ProductionTitle')->rr()
+				->describe('If entered, Production Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('ProductionTitle')->getFormattedValue()))),
 
+			Edit::field(12, 'EpisodeTitle')->fr()
+				->describe('If entered, Episode Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('EpisodeTitle')->getFormattedValue()))),
 
+			Edit::field(13, 'ProductionTitle')->tr()
+				->describe('If Intended Purpose is equal to "FIL" or "TEL" then a Production Title must be entered.')
+				->when(fn(ORN $r) => in_array($r->field('IntendedPurpose')->getRawValue(), ['FIL', 'TEL'], true))
+				->mustBeEntered(),
 
-		/*
-		 * 5. If entered, Cut Number must be numeric. (FR)
-		 */
-		$this->addFieldLevelValidationRule(5, [
-			"FieldName"		=> "CutNumber",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If entered, Cut Number must be numeric. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\Numeric(),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-		/*
-		 * 6. If entered, BLTVR must contain one of “B” for background, “L” for logo, or “T” for theme, “V” for visual or “R” for rolled up cues. (FR)
-		 */
-		$this->addFieldLevelValidationRule(6, [
-			"FieldName"		=> "BLTVR",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If entered, BLTVR must contain one of “B” for background, “L” for logo, or “T” for theme, “V” for visual or “R” for rolled up cues. (FR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In(['B', 'L', 'T', 'V', 'R']),
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-		/*
-		 * 7. If entered, the V-ISAN must be valid. (FR)
-		 */
-
-
-
-		/*
-		 * 8. If entered, Year of Production must be a valid year. (FR)
-		 */
-		$this->addFieldLevelValidationRule(5, [
-			"FieldName"		=> "YearofProduction",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If entered, Year of Production must be a valid year. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\Between(1000,9999),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-		/*
-		 * 9. If entered, AVI Key must match an entry in the AV Index. (FR)
-		 */
-
-
-
-		/*
-		 * 10. Production Title or Library must be entered. (RR)
-		 */
-
-		// TODO: discern between either; Record validation, not field validation
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "ProductionTitle",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Production Title or Library must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "Library",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Production Title or Library must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/*
-		 * 11. If entered, Production Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set. (RR)
-		 */
-
-
-
-		/*
-		 * 12. If entered, Episode Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set. (FR)
-		 */
-
-
-
-		/*
-		 * 13. If Intended Purpose is equal to “FIL” or “TEL” then a Production Title must be entered (TR).
-		 */
-
-		if(in_array($this->getIntendedPurpose(), ['FIL', 'TEL']))
-		{
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "ProductionTitle",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Intended Purpose is equal to “FIL” or “TEL” then a Production Title must be entered (TR).",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
-
-
-		/*
-		 * 14. If entered, the V-ISAN must be valid. (FR)
-		 */
-
-
-
-		/*
-		 * 15. If Entered, The EIDR must be valid. (FR)
-		 */
-
-
-
+			Edit::record(15)->since(2.2)->fr()
+				->describe('If entered, the EIDR must be valid.')
+				->when(fn(ORN $r) => !$r->field('EIDR')->isEmpty())
+				->check(fn(ORN $r) => Identifiers::isValidEidr((string) $r->field('EIDR')->getRawValue(), (string) $r->field('EIDRCheckDigit')->getRawValue())),
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

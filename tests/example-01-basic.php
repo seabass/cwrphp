@@ -32,12 +32,6 @@ $app->setConfig([
 	'defaultContactID' => 1,
 	'CWR_VERSION' => 2.2,
 ]);
-/*
-$Contact = new Cwrphp\Contact;
-$app->setDefaultContact($Contact); ?
-$Sender = new Cwrphp\Sender; // Sender is an abstraction of an interested party
-$Recipient = new Cwrphp\Recipient; // Recipient is an abstraction of an interested party
-*/
 
 $Transmission = $app->Transmission;
 
@@ -58,9 +52,8 @@ $Transmission
 	->setSenderName($Sender['SenderName'])
 	->setSenderID($Sender['SenderID'])
 	->setSenderSocietyCode($Sender['Code'])
+	->setReceiverSocietyCode('010') // ASCAP; activates ASCAP-specific edits when validating
 ;
-
-
 
 
 
@@ -68,6 +61,10 @@ $Transmission
  * =================================================================
  * NWR / New Work Registration
  * =================================================================
+ *
+ * A spec-valid registration: the writer keeps 50% of the performing right,
+ * the original publisher owns the other 50% PR and 100% MR and collects
+ * worldwide; a PWR links the writer to the publisher.
  * */
 $Group = $Transmission->createGroup("NWR");
 $TransactionGroup = $Group->createTransactionGroup();
@@ -84,8 +81,7 @@ $NWR
 	->setCopyrightDate("2017-04-27")
 	->setCopyrightNumber("SR0000784995")
 
-	// Recording
-
+	// Recording. Durations are given in seconds and written as HHMMSS
 	->setDuration(600)
 	->setRecordedIndicator("Y")
 
@@ -93,8 +89,6 @@ $NWR
 	->setMusicalWorkDistribution("POP")
 	->setTextMusicRelationship("MUS")
 	->setVersionType("ORI")
-	->setMusicArrangement("ORI")
-	->setLyricAdaptation("ORI")
 
 	/* Contact override
 	->setContactName("aaaaaaaaaaaaaa")
@@ -103,11 +97,6 @@ $NWR
 
 	->setCWRWorkType("PP")
 	->setGrandRightsIndicator(false)
-
-	//
-	->setExcerptType()
-	->setCompositeType()
-	->setCompositeComponentCount()
 
 	// GEMA
 	/*
@@ -125,39 +114,32 @@ $NWR
 
 
 $SocietyCode_LookupProcessor = new LookupProcessor('SocietyCode');
+$ASCAP = $SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP');
+$HFA = $SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA');
 
+// Original publisher (publisher chain 1)
 $SPU_1 = $NWR->createSPURecord();
 $SPU_1
-	->setPublisherSequenceNumber("00")
+	->setPublisherSequenceNumber(1)
 	->setInterestedPartyNumber(817344242)
 	->setPublisherName("Materia Collections")
-	->setPublisherUnknownIndicator("N")
 	->setPublisherType("E")
+	->setPublisherIPINameNumber(817344242) // mandatory for the collecting publisher
+
+	// Performance: a publisher may own at most 50%
+	->setPRAffiliationSocietyNumber($ASCAP)
+	->setPROwnershipShare(5000)
+
+	// Mechanical
+	->setMRSociety($HFA)
+	->setMROwnershipShare(10000)
 
 	/*
 	->setTaxIDNumber("AAAAAAAAAAAAA")
-	->setPublisherIPINameNumber("AAAAAAAAAAAAA")
 	->setSubmitterAgreementNumber("AAAAAAAAAAAAA")
-	*/
-	// Performance
-	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
-	->setPROwnershipShare(10000)
-
-	// Mechanical
-	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
-	->setMROwnershipShare(10000)
-
-	// Sync
-	->setSRSociety()
-	->setSROwnershipShare()
-
-	/*
 	->setSpecialAgreementsIndicator()
 	->setFirstRecordingRefusalIndicator()
-	*/
-
 	->setPublisherIPIBaseNumber()
-	/*
 	->setInternationalStandardAgreementCode()
 	->setSocietyassignedAgreementNumber()
 	->setAgreementType()
@@ -165,37 +147,33 @@ $SPU_1
 	*/
 ;
 
+// Territory of control: collects worldwide (TIS 2136) what it owns
 $SPT_1 = $SPU_1->createSPTRecord();
 $SPT_1
 	->setPRCollectionShare(5000)
 	->setMRCollectionShare(10000)
-	->setSRCollectionShare(10000)
+	->setSRCollectionShare(0)
 
-	->setTISNumericCode("810")
+	->setTISNumericCode(2136)
 	->setInclusionExclusionIndicator("I")
 ;
 
+// Controlled writer
 $SWR_1 = $NWR->createSWRRecord();
 $SWR_1
 	->setInterestedPartyNumber(858132718)
 	->setWriterLastName("Fox")
 	->setWriterFirstName("Toby")
-	->setWriterUnknownIndicator(false)
 	->setWriterDesignationCode("C")
-	->setTaxIDNumber()
 	->setWriterIPINameNumber(858132718)
 
-	// Performance
-	->setPRAffiliationSocietyNumber($SocietyCode_LookupProcessor->customSearch('findByCode', 'ASCAP'))
-	->setPROwnershipShare(50)
+	// Performance: writers keep their share of the performing right
+	->setPRAffiliationSocietyNumber($ASCAP)
+	->setPROwnershipShare(5000)
 
-	// Mechanical
-	->setMRSociety($SocietyCode_LookupProcessor->customSearch('findByCode', 'HFA'))
-	->setMROwnershipShare(100)
-
-	// Sync
-	->setSRSociety()
-	->setSROwnershipShare()
+	// Mechanical: all assigned to the publisher
+	->setMRSociety($HFA)
+	->setMROwnershipShare(0)
 
 	/*
 	->setReversionaryIndicator()
@@ -203,3 +181,17 @@ $SWR_1
 	->setWorkForHireIndicator()
 	*/
 ;
+
+// Writer territory of control
+$SWT_1 = $SWR_1->createSWTRecord();
+$SWT_1
+	->setPRCollectionShare(5000)
+	->setMRCollectionShare(0)
+	->setSRCollectionShare(0)
+	->setTISNumericCode(2136)
+	->setInclusionExclusionIndicator("I")
+;
+
+// Publisher for writer: links the writer to publisher chain 1
+$PWR_1 = $SWR_1->createPWRRecord();
+$PWR_1->setPublisher($SPU_1);

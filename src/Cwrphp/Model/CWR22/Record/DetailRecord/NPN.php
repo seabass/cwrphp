@@ -12,14 +12,12 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $SPU;
 
 	public function __construct(
@@ -130,77 +128,43 @@ final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.6 NPN)
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules()
+	/** The SPU/OPU this name belongs to: the record immediately preceding it. */
+	private function publisher(): ?SPU_or_OPU
 	{
-		/*
-		 * 1. Publisher Sequence # must be entered and must match the Publisher Sequence # of the corresponding SPU record. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "PublisherSequenceNumber",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Publisher Sequence # must be entered and must match the Publisher Sequence # of the corresponding SPU record. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/*
-		 * 2. Interested Party # must be entered and must match the Interested Party # of the corresponding SPU record. (RR)
-		 */
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "InterestedPartyNumber",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Interested Party # must be entered and must match the Interested Party # of the corresponding SPU record. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-				new Rules\Equals($this->SPU->getInterestedPartyNumber()),
-			),
-		]);
-
-
-
-		/*
-		 * 3. Publisher Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "PublisherName",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Publisher Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-
-		/*
-		 * 4. Language code, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(4, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
+		$previous = $this->getPreviousRecord();
+		return $previous instanceof SPU_or_OPU ? $previous : null;
 	}
-	
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function edits(): array
+	{
+		return [
+			Edit::record(1)->rr()
+				->describe('This record must immediately follow an SPU that refers to the publisher named here.')
+				->check(fn(NPN $r) => $r->publisher() !== null),
 
+			Edit::field(1, 'PublisherSequenceNumber')->rr()
+				->describe('Publisher Sequence # must be entered and must match the Publisher Sequence # of the corresponding SPU record.')
+				->mustBeEntered()
+				->when(fn(NPN $r) => $r->publisher() !== null)
+				->mustEqual(fn(NPN $r) => $r->publisher()->getPublisherSequenceNumber()),
+
+			Edit::field(2, 'InterestedPartyNumber')->rr()
+				->describe('Interested Party # must be entered and must match the Interested Party # of the corresponding SPU record.')
+				->mustBeEntered()
+				->when(fn(NPN $r) => $r->publisher() !== null)
+				->mustEqual(fn(NPN $r) => $r->publisher()->getInterestedPartyNumber()),
+
+			Edit::field(3, 'PublisherName')->rr()
+				->describe('Publisher Name must be entered.')
+				->mustBeEntered(),
+
+			Edit::field(4, 'LanguageCode')->fr()->default(null)
+				->describe('Language code, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
+		];
+	}
 }

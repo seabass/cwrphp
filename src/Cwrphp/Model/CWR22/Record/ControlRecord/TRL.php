@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CWR22\Record\ControlRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
-use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
+use Cwrphp\Validation\Edit;
 
+/**
+ * TRL: Transmission Trailer (CWR 2.2 Rev2, 3.8)
+ */
 final class TRL extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlRecord
 {
 	private $Transmission;
@@ -65,88 +63,39 @@ final class TRL extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		return $this;
 	}
 
-
-	/**
-	 * ==============================================
-	 * SETTERS
-	 * ==============================================
-	 */
-
-
-	/**
-	 * ==============================================
-	 * GETTERS
-	 * ==============================================
-	 */
 	public function getGroupCount()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['GroupCount']->getRawValue();
+		return $this->field('GroupCount')->getRawValue();
 	}
 	public function getTransactionCount()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
+		return $this->field('TransactionCount')->getRawValue();
 	}
 	public function getRecordCount()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
+		return $this->field('RecordCount')->getRawValue();
 	}
 
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 3.8 TRL Field Level Validation)
 	 * ==============================================
 	 */
-
-	public function getFieldLevelValidationRules()
+	public function edits(): array
 	{
-		return $this->_data['FieldLevelValidationRules'];
+		return [
+			Edit::field(1, 'GroupCount')->er()
+				->describe('Group Count must be equal to the number of groups within the entire file.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countGroups()),
+
+			Edit::field(2, 'TransactionCount')->er()
+				->describe('Transaction count must be equal to the number of transactions within the entire file.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countTransactions()),
+
+			Edit::field(3, 'RecordCount')->er()
+				->describe('Record count must be equal to the number of physical records inclusive of the HDR and TRL records.')
+				->mustEqual(fn(TRL $r) => $r->Transmission->countRecords()),
+		];
 	}
-
-	public function setFieldLevelValidationRules()
-	{
-
-
-		/**
-		 * 1. Group Count must be equal to the number of groups within the entire file. (ER)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "GroupCount",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Group Count must be equal to the number of groups within the entire file. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Transmission->countGroups()),
-			),
-		]);
-
-
-
-		/**
-		 * 2. Transaction count must be equal to the number of transactions within the entire file. (ER)
-		 */
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "TransactionCount",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Transaction count must be equal to the number of transactions within the entire file. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Transmission->countTransactions()),
-			),
-		]);
-
-
-		/**
-		 * 3. Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)
-		 */
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "RecordCount",
-			"ErrorLevel"	=> "ER",
-			"Description"	=> "Record count must be equal to the number of physical records inclusive of the HDR and TRL records. (ER)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Transmission->countRecords()),
-			),
-		]);
-
-
-	}
-
 }

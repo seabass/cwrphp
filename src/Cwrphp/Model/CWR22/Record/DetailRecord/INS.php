@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class INS extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 	private $INDRecords;	// Instrumentation_Information[]
 
@@ -54,7 +55,7 @@ final class INS extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
 			"Description"	=> "Describes instrumentation if standard instrumentation is used on this work. Note that this field is required if IND records are not entered and if Instrumentation Description is blank. These values reside in the Standard Instrumentation Table.",
-			"LookupTable"	=> "InstrumentCode",
+			"LookupTable"	=> "StandardInstrumentationType",
 		]);
 		$this->_addField('InstrumentationDescription', [
 			"Name"			=> "Instrumentation Description",
@@ -135,50 +136,22 @@ final class INS extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.23 INS)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	/** @return IND[] */
+	public function getINDRecords(): array
 	{
-
-
-		/*
-		 * 1. Edit has been removed.
-		 */
-
-		/*
-		 * 2. Edit has been removed.
-		 */
-
-		/*
-		 * 3. Edit has been removed.
-		 */
-
-		/*
-		 * 4. Edit has been removed.
-		 */
-
-		/*
-		 * 5. Edit has been removed.
-		 */
-
-		/*
-		 * 6. Edit has been removed.
-		 */
-
-		/*
-		 * 7. If Standard Instrumentation Type and/or IND records exist, the Instrumentation Description will be ignored. (FR)
-		 */
-
-
-
+		return $this->_data[Model::MODEL_TYPE_RECORD]['INDRecords']->getArrayCopy();
 	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
+	public function edits(): array
+	{
+		return [
+			Edit::field(7, 'InstrumentationDescription')->fr()->default(null)
+				->describe('If Standard Instrumentation Type and/or IND records exist, the Instrumentation Description will be ignored.')
+				->when(fn(INS $r) => !$r->field('StandardInstrumentationType')->isEmpty() || count($r->getINDRecords()) > 0)
+				->mustBeBlank(),
+		];
+	}
 }

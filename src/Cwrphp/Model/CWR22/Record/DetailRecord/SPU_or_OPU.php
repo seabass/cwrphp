@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\Territories;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -517,515 +518,450 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * CHAIN HELPERS
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules()
+	public function isSPU(): bool
 	{
-		/*
-		 * 1. Publisher Sequence # must be entered. The first publisher chain on a work must have Publisher Sequence # set to 1. Each subsequent publisher chain must be set to the Publisher Sequence # of the prior publisher chain incremented by 1. (TR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "PublisherSequenceNumber",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Publisher Sequence # must be entered. The first publisher chain on a work must have Publisher Sequence # set to 1. Each subsequent publisher chain must be set to the Publisher Sequence # of the prior publisher chain incremented by 1. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+		return $this->getRecordType() === 'SPU';
+	}
 
+	public function isOPU(): bool
+	{
+		return $this->getRecordType() === 'OPU';
+	}
 
+	/** Publisher types that may carry ownership shares. */
+	public const OWNING_PUBLISHER_TYPES = ['E', 'AQ'];
+	/** Publisher types that start a chain. */
+	public const CHAIN_START_TYPES = ['E', 'PA'];
 
-		/*
-		 * 2. If Record Type is equal to SPU, Interested Party # must be entered. (TR)
-		 */
-		if($this->getRecordType() == 'SPU')
-		{
-			$this->addFieldLevelValidationRule(2, [
-				"FieldName"		=> "InterestedPartyNumber",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "2. If Record Type is equal to SPU, Interested Party # must be entered. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
+	/**
+	 * All SPU/OPU records of this transaction sharing this record's Publisher Sequence #, in file order.
+	 *
+	 * @return SPU_or_OPU[]
+	 */
+	public function getChainRecords(): array
+	{
+		if (!$this->TransactionGroup) {
+			return [$this];
 		}
+		$sequence = $this->getPublisherSequenceNumber();
+		return array_values(array_filter(
+			$this->TransactionGroup->getDetailRecordsOfType('SPU', 'OPU'),
+			fn(SPU_or_OPU $r) => $r->getPublisherSequenceNumber() === $sequence,
+		));
+	}
 
+	/** The first record of this record's chain (its original publisher / income participant). */
+	public function getChainStart(): SPU_or_OPU
+	{
+		$chain = $this->getChainRecords();
+		return $chain[0] ?? $this;
+	}
 
+	public function isFirstInChain(): bool
+	{
+		return $this->getChainStart() === $this;
+	}
 
-		/*
-		 * 3. Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties. (TR)
-		 */
-
-
-
-		/*
-		 * 4. If Record Type is equal to SPU or Publisher Unknown Indicator is not equal to “Y”, Publisher Name must be entered. (TR)
-		 */
-		if($this->getRecordType() == 'SPU' || $this->getPublisherUnknownIndicator === 'Y')
-		{
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "PublisherName",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Record Type is equal to SPU or Publisher Unknown Indicator is not equal to “Y”, Publisher Name must be entered. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
+	/** SPU/OPU records of this transaction that precede this one, in file order. */
+	public function getPrecedingPublishers(): array
+	{
+		if (!$this->TransactionGroup) {
+			return [];
 		}
-
-
-
-		/*
-		 * 3. Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties. (TR)
-
-
-
-		/*
-		 * 5. If Record Type is equal to SPU, Publisher Type must be entered. (TR)
-		 */
-		if($this->getRecordType() == 'SPU')
-		{
-			$this->addFieldLevelValidationRule(5, [
-				"FieldName"		=> "PublisherType",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Record Type is equal to SPU, Publisher Type must be entered. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
+		$preceding = [];
+		foreach ($this->TransactionGroup->getDetailRecordsOfType('SPU', 'OPU') as $record) {
+			if ($record === $this) {
+				break;
+			}
+			$preceding[] = $record;
 		}
+		return $preceding;
+	}
 
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\SPT[] */
+	public function getSPTRecords(): array
+	{
+		return $this->_data[Model::MODEL_TYPE_RECORD]['SPTRecords']->getArrayCopy();
+	}
 
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\OPT[] */
+	public function getOPTRecords(): array
+	{
+		return $this->_data[Model::MODEL_TYPE_RECORD]['OPTRecords']->getArrayCopy();
+	}
 
-		/*
-		 * 6. If Publisher Type is entered in an SPU record, it must match an entry in the Publisher Type table. (TR)
-		 */
+	/** Territory records (SPT for SPU, OPT for OPU) in file order. */
+	public function getTerritoryRecords(): array
+	{
+		return $this->isSPU() ? $this->getSPTRecords() : $this->getOPTRecords();
+	}
 
-
-
-		/*
-		 * 7. If Record Type is equal to SPU, Publisher Unknown Indicator must be blank. (TR)
-		 */
-		if($this->getRecordType() == 'SPU')
-		{
-			$this->addFieldLevelValidationRule(6, [
-				"FieldName"		=> "PublisherType",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Record Type is equal to SPU, Publisher Unknown Indicator must be blank. (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Not(new Rules\NotBlank()),
-				),
-			]);
+	/** Whether any territory record carries a collection share greater than zero. */
+	public function hasCollectionShares(): bool
+	{
+		foreach ($this->getTerritoryRecords() as $t) {
+			if ((int) $t->getPRCollectionShare() > 0 || (int) $t->getMRCollectionShare() > 0 || (int) $t->getSRCollectionShare() > 0) {
+				return true;
+			}
 		}
-
-
-
-		/*
-		 * 8. If Record Type is equal to OPU and Publisher Unknown Indicator is entered, it must be equal to “Y” or “N” (FR - default to “N”)
-		 */
-		if($this->getRecordType() == 'OPU')
-		{
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "PublisherUnknownIndicator",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "If Record Type is equal to OPU and Publisher Unknown Indicator is entered, it must be equal to “Y” or “N” (FR - default to “N”)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\In(['Y','N']),
-					new Rules\Optional(),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 9. If Record Type is equal to OPU and Publisher Unknown Indicator is equal to “Y”, Publisher Name must be blank. (FR - default Publisher Unknown Indicator to “N”)
-		 */
-
-
-
-		/*
-		 * 10. If Publisher IPI Name # is entered, it must match a publisher entry in the IPI database. (FR – default to blank)
-		 */
-		if($this->getPublisherIPINameNumber())
-		{
-			$LookupProcessor_CharacterSet = new LookupProcessor('PublisherIpi');
-			$this->addFieldLevelValidationRule(10, [
-				"FieldName"		=> "PublisherIPINameNumber",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "If Publisher IPI Name # is entered, it must match a publisher entry in the IPI database. (FR – default to blank)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\In($LookupProcessor_CharacterSet->getDataKeys()),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 11. If Submitter Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring party or it must match an identifier in the AGR transaction. (FR - default to spaces)
-		 */
-
-
-
-		/*
-		 * 12. If entered, PR Affiliation Society # must match an entry in the Society Code table. (FR – default to spaces)
-		 */
-
-
-
-		/*
-		 * 13. PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 05000 (50.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
-		 */
-		$this->addFieldLevelValidationRule(13, [
-			"FieldName"		=> "PRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 05000 (50.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,5000),
-			),
-		]);
-
-
-
-		/*
-		 * 14. Edit has been removed.
-		 */
-
-
-
-		/*
-		 * 15. If entered, MR Affiliation Society # must match an entry in the Society Code table (FR – default to spaces)
-		 */
-
-
-
-		/*
-		 * 16. MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
-		 */
-		$this->addFieldLevelValidationRule(16, [
-			"FieldName"		=> "MRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,10000),
-			),
-		]);
-
-
-
-		/*
-		 * 17. If entered, SR Affiliation Society # must match an entry in the Society Code table. (FR – default to spaces)
-		 */
-
-
-
-		/*
-		 * 18. SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)
-		 */
-		$this->addFieldLevelValidationRule(18, [
-			"FieldName"		=> "SRCollectionShare",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%). Note that the decimal point on this field is implied and should not be present within the field. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-				new Rules\Between(0,10000),
-			),
-		]);
-
-
-
-		/*
-		 * 19. All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)
-		 */
-		if(!in_array($this->getPublisherType(), ['E', 'AQ']))
-		{
-			$this->addFieldLevelValidationRule(19.1, [
-				"FieldName"		=> "PRCollectionShare",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Intval(),
-					new Rules\Equals(0),
-				),
-			]);
-			$this->addFieldLevelValidationRule(19.2, [
-				"FieldName"		=> "MRCollectionShare",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Intval(),
-					new Rules\Equals(0),
-				),
-			]);
-			$this->addFieldLevelValidationRule(19.2, [
-				"FieldName"		=> "SRCollectionShare",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "All ownership shares must be equal to 0 if Publisher Type is not equal to “E” or “AQ” (i.e. only Original Publishers can have ownership shares greater than zero). (TR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\Intval(),
-					new Rules\Equals(0),
-				),
-			]);
-		}
-
-
-		/*
-		 * 20. If entered, Special Agreement Indicator must match an entry in the Special Agreement Indicator table. (FR - default to spaces)
-		 */
-
-
-
-		/*
-		 * 21. If entered, First Recording Refusal Ind must be equal to Y or N. (FR - default to spaces)
-		 */
-		$this->addFieldLevelValidationRule(21, [
-			"FieldName"		=> "FirstRecordingRefusalIndicator",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If entered, First Recording Refusal Ind must be equal to Y or N. (FR - default to spaces)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In(['Y','N']),
-			),
-		]);
-
-
-
-		/*
-		 * 22. Edit has been removed.
-		 */
-
-
-
-		/*
-		 * 23. If entered, Tax ID must be numeric. (FR - default to zeros)
-		 */
-		$this->addFieldLevelValidationRule(23, [
-			"FieldName"		=> "TaxIDNumber",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If entered, Tax ID must be numeric. (FR - default to zeros)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Intval(),
-			),
-		]);
-
-
-
-		/*
-		 * 24. If Publisher IPI Base Number is entered, it must match an entry in the IPI database. (FR)
-		 */
-
-
-
-		/*
-		 * 25. If International Standard Agreement Code is entered, it must match an entry in the international agreements database. (FR - default to spaces).
-		 */
-
-
-
-		/*
-		 * 26. If Society-Assigned Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring publisher. (FR - default to spaces)
-		 */
-
-
-
-		/*
-		 * 27. If Record Type is “OPU”, Special Agreements Indicator can only be “L” or blank. (FR - default to space)
-		 */
-		if($this->getRecordType() == 'OPU') {
-			$this->addFieldLevelValidationRule(21, [
-				"FieldName"		=> "SpecialAgreementIndicator",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "If Record Type is “OPU”, Special Agreements Indicator can only be “L” or blank. (FR - default to space)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\Equals('L'),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 28. If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)
-		 */
-		if($this->getRecordType() == 'OPU') {
-			$this->addFieldLevelValidationRule(21, [
-				"FieldName"		=> "PublisherType",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\Equals('E'),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 29. If the Publisher Name matches the name of a society in the Society Code table, and the Publisher IPI Name # is missing or invalid, then the registration is invalid. (TR)
-		 */
-
-
-
-		/*
-		 * 30. If Agreement Type is entered, it must match an entry in the Agreement Type table. (FR)
-		 */
-		$LookupProcessor_AgreementType = new LookupProcessor('AgreementType');
-		$this->addFieldLevelValidationRule(30, [
-			"FieldName"		=> "AgreementType",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If Agreement Type is entered, it must match an entry in the Agreement Type table. (FR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
-			),
-		]);
-
-
-
-		/*
-		 * 31. If USA License Ind is entered, it must match a value in the USA License Indicator table. (FR)
-		 */
-		$LookupProcessor_USALicenseIndicator = new LookupProcessor('USALicenseIndicator');
-		$this->addFieldLevelValidationRule(31, [
-			"FieldName"		=> "USALicenseIndicator",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "If USA License Ind is entered, it must match a value in the USA License Indicator table. (FR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_AgreementType->getDataKeys()),
-			),
-		]);
-
-
-
-		/*
-		 * 32. If the role code is ‘AQ’, this SPU record must follow an SPU record with a role code of ‘E’. (TR)
-		 */
-		if($this->getPublisherType() == 'AQ')
-		{
-			$this->addFieldLevelValidationRule(21, [
-				"FieldName"		=> "PublisherType",
-				"ErrorLevel"	=> "FR",
-				"Description"	=> "If Record type is “OPU”, and Publisher type is invalid or missing, default to “E”. (FR - default to “E”)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\Equals('E'),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 33. For registrations to GEMA only - If Agreement Type is equal to “PS”, the Submitter Agreement Number must be entered and must match an entry in a corresponding AGR-record. (TR - GEMA only)
-		 */
-		// TODO: Bumping to receiver-specific validation rules
-
-
-
-		/*
-		 * 34. For registrations to GEMA only – If Record Type is equal to “SPU” and Publisher Type is equal to “SE”, an Agreement Type must be entered. (TR – GEMA only).
-		 */
-		// TODO: Bumping to receiver-specific validation rules
-
-
-
-		/*
-		 * 35. Edit has been removed.
-		 */
-
-
-
-		/*
-		 * 36. Edit has been replaced
-		 */
-
-
-
-		/*
-		 * 37. If entered, Publisher Name must contain only valid ASCII characters from within the “Names” section of the allowed CIS character set (TR)
-		 */
-
-
-
-		/*
-		 * 38. For registrations to SACEM only – If Record Type is equal to “SPU” and Publisher Type is equal to “SE”, an Agreement Type must be entered. All SPU records for final Sub-Publishers in the FR must supply pre-notified Society-assigned Agreement Number. (TR – SACEM only).
-		 */
-		// TODO: Bumping to receiver-specific validation rules
-
-
-
-		/*
-		 * 39. Edit Replaced (see 46)
-		 */
-
-
-
-		/*
-		 * 40. If Record Type is equal to SPU and is the collecting publisher the Publisher IPI Name Number must be entered. (TR)
-		 */
-		if($this->getRecordType() == 'SPU')
-			// TODO: extra conditional for collection shares > 0
-		{
-			$this->addFieldLevelValidationRule(40, [
-				"FieldName"		=> "PublisherIPINameNumber",
-				"ErrorLevel"	=> "TR",
-				"Description"	=> "If Record Type is equal to SPU and is the collecting publisher the Publisher IPI Name Number must be entered. (TR)",
-				"Rules"			=> new Rules\AnyOf(
-					new Rules\Equals('E'),
-				),
-			]);
-		}
-
-
-
-		/*
-		 * 41. For registrations to Societies requiring Society Assigned Agreement Numbers only: A Society Assigned Agreement Number must be provided missing on SPU (TR)
-		 */
-
-
-
-		/*
-		 * 42. For registrations to Societies requiring Society Assigned Agreement Numbers only:– The provided Society Assigned Agreement Number must be not represent a terminated agreement (TR)
-		 */
-
-
-
-		/*
-		 * 43. For registrations to Societies requiring Society Assigned Agreement Numbers only: The provided Society Assigned Agreement Number must exist in the Society system (TR)
-		 */
-
-
-
-		/*
-		 * 44. For registrations to Societies requiring Society Assigned Agreement Numbers only:– The claimed territory on the provided Society Assigned Agreement Number must be included in the agreement on file at the Society (TR)
-		 */
-
-
-
-		/*
-		 * 45. For registrations to ICE Societies only – The Society Assigned Agreement Number must refer to the quoted combination of Submitter, Assignor and Agreement number on SPU on transaction (TR – ICE only) For registrations to SACEM only: The IPI-name-number provided for the Original Publisher SPU must be equal to the assignor IPI-name-number for the agreement represented by the first 7 characters of the Society Provided Agreement Number.
-		 */
-		// TODO: Bumping to receiver-specific validation rules
-
-
-
-		/*
-		 * 46. For registrations to SACEM only: The IPI-name-number provided for the Sub-Publisher SPU must be equal to the assignee IPI-name-number for the agreement represented by the last 7 characters of the Society Provided Agreement Number.
-		 */
-		// TODO: Bumping to receiver-specific validation rules
-
-
-
-
+		return false;
+	}
+
+	public function hasOwnershipShares(): bool
+	{
+		return (int) $this->getPROwnershipShare() > 0 || (int) $this->getMROwnershipShare() > 0 || (int) $this->getSROwnershipShare() > 0;
+	}
+
+	/** Society codes (PR, MR, SR) this publisher is affiliated with. */
+	public function getAffiliations(): array
+	{
+		return array_values(array_filter([
+			$this->getPRAffiliationSocietyNumber(),
+			$this->getMRSociety(),
+			$this->getSRSociety(),
+		], fn($s) => is_int($s) && $s > 0));
+	}
+
+	public function isAffiliatedWith(array $societies): bool
+	{
+		return array_intersect($this->getAffiliations(), $societies) !== [];
 	}
 
 
 	/**
 	 * ==============================================
-	 * HELPERS
+	 * VALIDATION (CWR 2.2 Rev2, 5.4/5.5 SPU/OPU)
 	 * ==============================================
 	 */
 
+	/** Characters allowed in names per the CIS character set ("Names" section). */
+	private const NAME_CHARACTERS = "/^[ !#$%&'()+\\-.\\/0-9?@A-Z`,]*$/";
+
+	public function edits(): array
+	{
+		$spu = fn(SPU_or_OPU $r) => $r->isSPU();
+		$opu = fn(SPU_or_OPU $r) => $r->isOPU();
+		$societyNames = null;
+
+		return [
+			// ---------------- Record level
+			Edit::record(2)->tr()
+				->describe('The first SPU record within a chain must be for an Original Publisher or Income Participant (Publisher Type = "E" or "PA").')
+				->when(fn(SPU_or_OPU $r) => $r->isFirstInChain() && !$r->field('PublisherType')->isEmpty())
+				->check(fn(SPU_or_OPU $r) => in_array($r->getPublisherType(), self::CHAIN_START_TYPES, true)),
+
+			Edit::record(3)->tr()
+				->describe('If Publisher Type is equal to "SE" or "AM" or "PA" or "ES", Ownership Shares must be equal to zero.')
+				->when(fn(SPU_or_OPU $r) => in_array($r->getPublisherType(), ['SE', 'AM', 'PA', 'ES'], true))
+				->check(fn(SPU_or_OPU $r) => !$r->hasOwnershipShares()),
+
+			Edit::record(4)->tr()
+				->describe('If Publisher Type is equal "AM", the publisher must have the right to administer for the preceding publisher.')
+				->when(fn(SPU_or_OPU $r) => $r->getPublisherType() === 'AM')
+				->external('agreements on file at the society'),
+
+			Edit::record(5)->tr()
+				->describe('Administrators and sub-publishers must be assigned the publisher sequence number belonging to the original publisher or income participant on whose behalf they administer/sub-publish.')
+				->when(fn(SPU_or_OPU $r) => in_array($r->getPublisherType(), ['SE', 'AM', 'ES'], true))
+				->check(function (SPU_or_OPU $r) {
+					foreach ($r->getChainRecords() as $other) {
+						if ($other === $r) {
+							break;
+						}
+						if (in_array($other->getPublisherType(), self::CHAIN_START_TYPES, true)) {
+							return true;
+						}
+					}
+					return 'No original publisher or income participant precedes this ' . $r->getPublisherType() . ' in publisher chain ' . $r->getPublisherSequenceNumber();
+				}),
+
+			Edit::record(8)->tr()
+				->describe('If the record represents an Acquirer, at least one of PR Ownership share, MR Ownership share, or SR Ownership share must be greater than zero.')
+				->when(fn(SPU_or_OPU $r) => $r->getPublisherType() === 'AQ')
+				->check(fn(SPU_or_OPU $r) => $r->hasOwnershipShares()),
+
+			Edit::record(9)->tr()->societies(Society::ASCAP)
+				->describe('Where there is an ASCAP Original publisher there must be a collection territory that includes the United States within that chain of title.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && $r->isFirstInChain() && $r->getPRAffiliationSocietyNumber() === Society::ASCAP)
+				->check(function (SPU_or_OPU $r) {
+					foreach ($r->getChainRecords() as $publisher) {
+						if ($publisher instanceof SPU_or_OPU && Territories::covers($publisher->getTerritoryRecords(), Territories::UNITED_STATES)) {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::record(11)->tr()->societies(Society::SGAE)
+				->describe('SPU records for final Sub-Publishers with SGAE interest must include a pre-notified Society-assigned Agreement number unless the Agreement Type field is set to "OS" or "PS".')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && $r->getPublisherType() === 'SE' && $r->isAffiliatedWith([Society::SGAE]) && !in_array($r->getAgreementType(), ['OS', 'PS'], true))
+				->check(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty()),
+
+			Edit::record(12)->tr()->societies(Society::SGAE)
+				->describe('If the record is of SGAE interest then it must include an Agreement Type.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && !$r->isFirstInChain() && $r->isAffiliatedWith([Society::SGAE]))
+				->check(fn(SPU_or_OPU $r) => !$r->field('AgreementType')->isEmpty()),
+
+			Edit::record(13)->tr()->societies(Society::MUSICMARK)
+				->describe('If the original publisher belongs to ASCAP then the sub-publisher or administrator in the chain for the US cannot belong to BMI or SESAC.')
+				->when(fn(SPU_or_OPU $r) => in_array($r->getPublisherType(), ['SE', 'AM'], true) && $r->getChainStart()->getPRAffiliationSocietyNumber() === Society::ASCAP && Territories::covers($r->getTerritoryRecords(), Territories::UNITED_STATES))
+				->check(fn(SPU_or_OPU $r) => !in_array($r->getPRAffiliationSocietyNumber(), [Society::BMI, Society::SESAC], true)),
+
+			Edit::record(14)->tr()->societies(Society::MUSICMARK)
+				->describe('If the original publisher belongs to BMI or SESAC then the sub-publisher or administrator in the chain for the US cannot belong to ASCAP.')
+				->when(fn(SPU_or_OPU $r) => in_array($r->getPublisherType(), ['SE', 'AM'], true) && in_array($r->getChainStart()->getPRAffiliationSocietyNumber(), [Society::BMI, Society::SESAC], true) && Territories::covers($r->getTerritoryRecords(), Territories::UNITED_STATES))
+				->check(fn(SPU_or_OPU $r) => $r->getPRAffiliationSocietyNumber() !== Society::ASCAP),
+
+			// ---------------- Field level
+			Edit::field(1, 'PublisherSequenceNumber')->tr()
+				->describe('Publisher Sequence # must be entered. The first publisher chain on a work must have Publisher Sequence # set to 1. Each subsequent publisher chain must be set to the Publisher Sequence # of the prior publisher chain incremented by 1.')
+				->mustBeEntered()
+				->check(function (SPU_or_OPU $r) {
+					$sequence = $r->getPublisherSequenceNumber();
+					if (!is_int($sequence) || $sequence < 1) {
+						return 'Publisher Sequence # must be 1 or greater';
+					}
+					if (!$r->isFirstInChain()) {
+						return true;
+					}
+					// Chain starts must be numbered 1, 2, 3... in file order
+					$expected = 1;
+					foreach ($r->getPrecedingPublishers() as $previous) {
+						$expected = max($expected, (int) $previous->getPublisherSequenceNumber() + 1);
+					}
+					return $sequence === $expected ? true : sprintf('Publisher chain is numbered %d, expected %d', $sequence, $expected);
+				}),
+
+			Edit::field(2, 'InterestedPartyNumber')->tr()
+				->describe('If Record Type is equal to SPU, Interested Party # must be entered.')
+				->when($spu)->mustBeEntered(),
+
+			Edit::field(3, 'InterestedPartyNumber')->tr()
+				->describe("Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties.")
+				->when($spu)->external("the submitter's interested party database"),
+
+			Edit::field(4, 'PublisherName')->tr()
+				->describe('If Record Type is equal to SPU or Publisher Unknown Indicator is not equal to "Y", Publisher Name must be entered.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() || $r->getPublisherUnknownIndicator() !== 'Y')
+				->mustBeEntered(),
+
+			Edit::field(5, 'PublisherType')->tr()
+				->describe('If Record Type is equal to SPU, Publisher Type must be entered.')
+				->when($spu)->mustBeEntered(),
+
+			Edit::field(6, 'PublisherType')->tr()
+				->describe('If Publisher Type is entered in an SPU record, it must match an entry in the Publisher Type table.')
+				->when($spu)->mustMatchLookup(),
+
+			Edit::field(7, 'PublisherUnknownIndicator')->tr()
+				->describe('If Record Type is equal to SPU, Publisher Unknown Indicator must be blank.')
+				->when($spu)->mustBeBlank(),
+
+			Edit::field(8, 'PublisherUnknownIndicator')->fr()->default('N')
+				->describe('If Record Type is equal to OPU and Publisher Unknown Indicator is entered, it must be equal to "Y" or "N".')
+				->when($opu)->mustBeIn(['Y', 'N']),
+
+			Edit::field(9, 'PublisherName')->fr()->default(null)
+				->describe('If Record Type is equal to OPU and Publisher Unknown Indicator is equal to "Y", Publisher Name must be blank.')
+				->when(fn(SPU_or_OPU $r) => $r->isOPU() && $r->getPublisherUnknownIndicator() === 'Y')
+				->mustBeBlank(),
+
+			Edit::field(10, 'PublisherIPINameNumber')->fr()->default(null)
+				->describe('If Publisher IPI Name # is entered, it must match a publisher entry in the IPI database.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('PublisherIPINameNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(11, 'SubmitterAgreementNumber')->fr()->default(null)
+				->describe('If Submitter Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring party or it must match an identifier in the AGR transaction.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SubmitterAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(12, 'PRAffiliationSocietyNumber')->fr()->default(null)
+				->describe('If entered, PR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(13, 'PROwnershipShare')->tr()
+				->describe('PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 05000 (50.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 5000),
+
+			Edit::field(15, 'MRSociety')->fr()->default(null)
+				->describe('If entered, MR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(16, 'MROwnershipShare')->tr()
+				->describe('MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(17, 'SRSociety')->fr()->default(null)
+				->describe('If entered, SR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(18, 'SROwnershipShare')->tr()
+				->describe('SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::record(19)->tr()
+				->describe('All ownership shares must be equal to 0 if Publisher Type is not equal to "E" or "AQ" (only Original Publishers can have ownership shares greater than zero).')
+				->when(fn(SPU_or_OPU $r) => !$r->field('PublisherType')->isEmpty() && !in_array($r->getPublisherType(), self::OWNING_PUBLISHER_TYPES, true))
+				->check(fn(SPU_or_OPU $r) => !$r->hasOwnershipShares()),
+
+			Edit::field(20, 'SpecialAgreementsIndicator')->fr()->default(null)
+				->describe('If entered, Special Agreement Indicator must match an entry in the Special Agreement Indicator table.')
+				->mustMatchLookup(),
+
+			Edit::field(21, 'FirstRecordingRefusalIndicator')->fr()->default(null)
+				->describe('If entered, First Recording Refusal Ind must be equal to Y or N.')
+				->mustBeIn(['Y', 'N']),
+
+			Edit::field(23, 'TaxIDNumber')->fr()->default(0)
+				->describe('If entered, Tax ID must be numeric.')
+				->check(fn(SPU_or_OPU $r) => $r->field('TaxIDNumber')->isEmpty() || ctype_digit((string) $r->getTaxIDNumber())),
+
+			Edit::field(24, 'PublisherIPIBaseNumber')->fr()->default(null)
+				->describe('If Publisher IPI Base Number is entered, it must match an entry in the IPI database.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('PublisherIPIBaseNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(25, 'InternationalStandardAgreementCode')->fr()->default(null)
+				->describe('If International Standard Agreement Code is entered, it must match an entry in the international agreements database.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('InternationalStandardAgreementCode')->isEmpty())
+				->external('international agreements database'),
+
+			Edit::field(26, 'SocietyassignedAgreementNumber')->fr()->default(null)
+				->describe('If Society-Assigned Agreement Number is entered, it must match the identifier for an agreement on file with the society of the acquiring publisher.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(27, 'SpecialAgreementsIndicator')->fr()->default(null)
+				->describe('If Record Type is "OPU", Special Agreements Indicator can only be "L" or blank.')
+				->when($opu)->mustBeIn(['L']),
+
+			Edit::field(28, 'PublisherType')->fr()->default('E')
+				->describe('If Record type is "OPU", and Publisher type is invalid or missing, default to "E".')
+				->when($opu)
+				->check(fn(SPU_or_OPU $r) => !$r->field('PublisherType')->isEmpty() && $r->field('PublisherType')->lookupMatches() === true),
+
+			Edit::record(29)->tr()
+				->describe('If the Publisher Name matches the name of a society in the Society Code table, and the Publisher IPI Name # is missing or invalid, then the registration is invalid.')
+				->when(function (SPU_or_OPU $r) use (&$societyNames) {
+					if ($r->field('PublisherName')->isEmpty()) {
+						return false;
+					}
+					if ($societyNames === null) {
+						$societyNames = [];
+						foreach ((new \Cwrphp\LookupProcessor('SocietyCode'))->getLookupTable()->getDataKeys() as $code) {
+							$row = (new \Cwrphp\LookupProcessor('SocietyCode'))->findValue($code);
+							if (is_array($row)) {
+								$societyNames[strtoupper(trim($row['code']))] = true;
+							}
+						}
+					}
+					return isset($societyNames[strtoupper(trim((string) $r->getPublisherName()))]);
+				})
+				->check(fn(SPU_or_OPU $r) => !$r->field('PublisherIPINameNumber')->isEmpty()),
+
+			Edit::field(30, 'AgreementType')->fr()->default(null)
+				->describe('If Agreement Type is entered, it must match an entry in the Agreement Type table.')
+				->mustMatchLookup(),
+
+			Edit::field(31, 'USALicenseIndicator')->fr()->default(null)
+				->describe('If USA License Ind is entered, it must match a value in the USA License Indicator table.')
+				->mustMatchLookup(),
+
+			Edit::record(32)->tr()
+				->describe("If the role code is 'AQ', this SPU record must follow an SPU record with a role code of 'E'.")
+				->when(fn(SPU_or_OPU $r) => $r->getPublisherType() === 'AQ')
+				->check(function (SPU_or_OPU $r) {
+					foreach ($r->getChainRecords() as $other) {
+						if ($other === $r) {
+							break;
+						}
+						if ($other->getPublisherType() === 'E') {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::record(33)->tr()->societies(Society::GEMA)
+				->describe('If Agreement Type is equal to "PS", the Submitter Agreement Number must be entered and must match an entry in a corresponding AGR-record.')
+				->when(fn(SPU_or_OPU $r) => $r->getAgreementType() === 'PS')
+				->check(function (SPU_or_OPU $r, $ctx) {
+					if ($r->field('SubmitterAgreementNumber')->isEmpty()) {
+						return 'Submitter Agreement Number must be entered when Agreement Type is PS';
+					}
+					$transmission = $ctx->getTransmission();
+					if (!$transmission) {
+						return true;
+					}
+					$number = trim((string) $r->getSubmitterAgreementNumber());
+					$agreements = 0;
+					foreach ($transmission->__getStructure('Groups') as $group) {
+						if ($group->getTransactionType() !== 'AGR') {
+							continue;
+						}
+						foreach ($group->__getStructure('TransactionGroups') as $tg) {
+							$agreements++;
+							if (trim((string) $tg->getTransaction()->getSubmitterAgreementNumber()) === $number) {
+								return true;
+							}
+						}
+					}
+					return $agreements === 0 ? true : sprintf('No AGR transaction in this file carries Submitter Agreement Number %s', $number);
+				}),
+
+			Edit::field(34, 'AgreementType')->tr()->societies(Society::GEMA)
+				->describe('If Record Type is equal to "SPU" and Publisher Type is equal to "SE", an Agreement Type must be entered.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && $r->getPublisherType() === 'SE')
+				->mustBeEntered(),
+
+			Edit::field(37, 'PublisherName')->tr()
+				->describe('If entered, Publisher Name must contain only valid ASCII characters from within the "Names" section of the allowed CIS character set.')
+				->check(fn(SPU_or_OPU $r) => $r->field('PublisherName')->isEmpty() || preg_match(self::NAME_CHARACTERS, trim($r->field('PublisherName')->getFormattedValue())) === 1),
+
+			Edit::field(38, 'AgreementType')->tr()->societies(Society::SACEM)
+				->describe('If Record Type is equal to "SPU" and Publisher Type is equal to "SE", an Agreement Type must be entered. All SPU records for final Sub-Publishers in the FR must supply pre-notified Society-assigned Agreement Number.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && $r->getPublisherType() === 'SE')
+				->mustBeEntered(),
+
+			Edit::field(40, 'PublisherIPINameNumber')->since(2.2)->tr()
+				->describe('If Record Type is equal to SPU and is the collecting publisher the Publisher IPI Name Number must be entered.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && $r->hasCollectionShares())
+				->mustBeEntered(),
+
+			Edit::field(41, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::REQUIRE_SOCIETY_AGREEMENT_NUMBER)
+				->describe('For registrations to Societies requiring Society Assigned Agreement Numbers only: A Society Assigned Agreement Number must be provided on SPU.')
+				->when(fn(SPU_or_OPU $r) => $r->isSPU() && in_array($r->getPublisherType(), ['SE', 'AM'], true))
+				->mustBeEntered(),
+
+			Edit::field(42, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::REQUIRE_SOCIETY_AGREEMENT_NUMBER)
+				->describe('The provided Society Assigned Agreement Number must not represent a terminated agreement.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(43, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::REQUIRE_SOCIETY_AGREEMENT_NUMBER)
+				->describe('The provided Society Assigned Agreement Number must exist in the Society system.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(44, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::REQUIRE_SOCIETY_AGREEMENT_NUMBER)
+				->describe('The claimed territory on the provided Society Assigned Agreement Number must be included in the agreement on file at the Society.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(45, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::ICE, Society::SACEM)
+				->describe('The Society Assigned Agreement Number must refer to the quoted combination of Submitter, Assignor and Agreement number on SPU on transaction (ICE); the IPI name number of the Original Publisher SPU must equal the assignor of the agreement in the first 7 characters (SACEM).')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+
+			Edit::field(46, 'SocietyassignedAgreementNumber')->since(2.2)->tr()->societies(Society::SACEM)
+				->describe('The IPI-name-number provided for the Sub-Publisher SPU must be equal to the assignee IPI-name-number for the agreement represented by the last 7 characters of the Society Provided Agreement Number.')
+				->when(fn(SPU_or_OPU $r) => !$r->field('SocietyassignedAgreementNumber')->isEmpty())
+				->external('agreements on file at the society'),
+		];
+	}
 }

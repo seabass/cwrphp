@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	
 	private $AGR_OR_TER_flag;
 	private $AGR;
@@ -152,48 +154,27 @@ final class TER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.1 TER)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-		/*
-		 * 1. The Inclusion/Exclusion Indicator must be “I” or “E”. (TR)
-		 */
-		$LookupProcessor_InclusionExclusionIndicator = new LookupProcessor('InclusionExclusionIndicator');
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "InclusionExclusionIndicator",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Inclusion/Exclusion Indicator must be entered and must be either “E” for excluded or “I” for included. (TR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_InclusionExclusionIndicator->getDataKeys()),
-			),
-		]);
+		return [
+			Edit::record(1)->tr()
+				->describe('Must follow an AGR or TER record.')
+				->check(function (TER $r) {
+					$previous = $r->getPreviousRecord();
+					return $previous && in_array($previous->getRecordType(), ['AGR', 'TER'], true);
+				}),
 
+			Edit::field(1, 'InclusionExclusionIndicator')->tr()
+				->describe('The Inclusion/Exclusion Indicator must be "I" or "E".')
+				->mustBeEntered()->mustBeIn(['I', 'E']),
 
-
-		/*
-		 * 2. The TIS Numeric Code must match an entry in the TIS. (TR)
-		 */
-		$LookupProcessor_TISNumericCode = new LookupProcessor('TISNumericCode');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "TISNumericCode",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "TIS Numeric Code must be entered and must match an entry in the TIS database. (TR)",
-			"Rules"			=> new Rules\AnyOf(
-				new Rules\In($LookupProcessor_TISNumericCode->getDataKeys()),
-			),
-		]);
-
-
-
+			Edit::field(2, 'TISNumericCode')->tr()
+				->describe('The TIS Numeric Code must match an entry in the TIS.')
+				->mustBeEntered()
+				->check(fn(TER $r) => \Cwrphp\Validation\Support\Territories::isKnown($r->field('TISNumericCode')->getRawValue())),
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

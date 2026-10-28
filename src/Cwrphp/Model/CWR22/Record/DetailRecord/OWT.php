@@ -19,7 +19,6 @@ use Respect\Validation\Exceptions\NestedValidationException;
 final class OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\SWT_or_OWT
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $OWR;
 
 	public function __construct(

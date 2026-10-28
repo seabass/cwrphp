@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $ACK;
 
 	public function __construct(
@@ -174,98 +176,37 @@ final class MSG extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.26 MSG)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::field(1, 'MessageType')->tr()
+				->describe('Message Type must be entered and must be equal to "F", "R", "T", "G" or "E".')
+				->mustBeEntered()->mustBeIn(['F', 'R', 'T', 'G', 'E']),
 
-		/**
-		 * 1. Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "MessageType",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Message Type must be entered and must be equal to “F”, “R”, “T”, “G” or “E”. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In(["F", "R", "T", "G", "E"]),
-			),
-		]);
+			Edit::field(2, 'OriginalRecordSequenceNumber')->tr()
+				->describe('Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message.')
+				->mustBeEntered()->mustBeNumeric(),
 
+			Edit::field(3, 'MessageLevel')->tr()
+				->describe('Message Level must be equal to "F", "R", "T", "G" or "E".')
+				->mustBeEntered()->mustBeIn(['F', 'R', 'T', 'G', 'E']),
 
-		/**
-		 * 2. Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message. (TR)
-		 */
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "MessageType",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Original Record Sequence # must correspond to a value contained within the transaction that caused the generation of this message. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->ACK->getOriginalTransactionSequenceNumber()),
-			),
-		]);
+			Edit::field(4, 'MessageText')->tr()
+				->describe('Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document.')
+				->mustBeEntered(),
 
+			Edit::field(5, 'OriginalRecordType')->tr()
+				->describe('Record Type must be entered, and must correspond to the record being validated.')
+				->mustBeEntered()
+				->check(fn(MSG $r) => (new \Cwrphp\LookupProcessor('RecordType'))->findValue($r->field('OriginalRecordType')->getRawValue()) !== false),
 
-		/**
-		 * 3. Message Level must be equal to “F”, “R”, “T”, “G” or “E”. (TR)
-		 */
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "MessageLevel",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Message Level must be equal to “F”, “R”, “T”, “G” or “E”. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In(["F", "R", "T", "G", "E"]),
-			),
-		]);
-
-
-		/**
-		 * 4. Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document. (TR)
-		 */
-		$this->addFieldLevelValidationRule(4, [
-			"FieldName"		=> "MessageText",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Message Text must be entered and must correspond to the validation referenced by Record Type, Message Level, and Validation Number within this document. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 5. Record Type must be entered, and must correspond to the record being validated. (TR)
-		 */
-		$this->addFieldLevelValidationRule(5, [
-			"FieldName"		=> "RecordType",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Record Type must be entered, and must correspond to the record being validated. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 6. Validation Number must be entered and must refer to a validation in this document. (TR)
-		 */
-		$this->addFieldLevelValidationRule(6, [
-			"FieldName"		=> "ValidationNumber",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Validation Number must be entered and must refer to a validation in this document. (TR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-
+			Edit::field(6, 'ValidationNumber')->tr()
+				->describe('Validation Number must be entered and must refer to a validation in this document.')
+				->mustBeEntered()
+				->check(fn(MSG $r) => preg_match('/^\d{1,3}$/', trim((string) $r->field('ValidationNumber')->getRawValue())) === 1),
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

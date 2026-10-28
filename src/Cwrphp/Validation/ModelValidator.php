@@ -11,114 +11,130 @@
 
 namespace Cwrphp\Validation;
 
-use Respect\Validation\Validator;
-use Cwrphp\Validation\ModelValidatorResult;
+use Respect\Validation\Validatable;
 
-// "Validator" namespace taken by Respect\Validation\Validator
+/**
+ * Convenience facade for validating a single model (record) with its field and record
+ * level edits. For whole files use TransmissionValidator.
+ *
+ *   $results = $record->getValidator()->validate();   // ModelValidatorResult[] (one per edit)
+ *   $record->getValidator()->isValid();
+ *   $record->getValidator()->addRuleNumberSuppression('5');        // by number or id ("HDR-F5")
+ *   $record->getValidator()->addFieldLevelValidationRule(999, [...]); // custom Respect rule
+ */
 class ModelValidator
 {
-	// accessor for getFieldLevelValidationRules
 	private $Model;
+	private ValidationContext $context;
+	private TransmissionValidator $validator;
 
-	// Add-ons
-	private array $FieldLevelValidationRule_suppression_list = [];
-	private array $FieldLevelValidationRule_addenda_list = [];
+	/** @var ModelValidatorResult[]|null */
+	private ?array $results = null;
+	private ?ValidationReport $report = null;
 
-	// Results
-	private $ModelValidatorResult_list;
-
-
-	public function __construct($Model)
+	public function __construct($Model, ?ValidationContext $context = null)
 	{
 		$this->Model = $Model;
+		$this->context = $context ?? new ValidationContext();
+		$this->validator = new TransmissionValidator();
 	}
 
-
-	// This returns only active rules
-	private function getActiveFieldLevelValidationRules()
+	public function getContext(): ValidationContext
 	{
-		$ActiveFieldLevelValidationRules = $this->Model->getFieldLevelValidationRules();
+		return $this->context;
+	}
 
-		// Loop through suppression list indexes and kick out any indeces found
-		foreach ($this->FieldLevelValidationRule_suppression_list as $RuleNumber => $x) {
-			if (array_key_exists($RuleNumber, $ActiveFieldLevelValidationRules)) {
-				unset($ActiveFieldLevelValidationRules[$RuleNumber]);
+	public function setContext(ValidationContext $context): self
+	{
+		$this->context = $context;
+		$this->results = null;
+		return $this;
+	}
+
+	/**
+	 * Evaluate every applicable edit. Returns one result per edit, passed or failed.
+	 *
+	 * @return ModelValidatorResult[]
+	 */
+	public function validate(): array
+	{
+		$this->report = new ValidationReport();
+		$this->results = [];
+
+		foreach ($this->validator->editsFor($this->Model, $this->context) as $edit) {
+			if ($this->context->isSuppressed($edit) || !$edit->appliesTo($this->Model, $this->context)) {
+				continue;
 			}
+			$this->report->countEvaluated();
+			$violation = $edit->evaluate($this->Model, $this->context);
+			if ($violation) {
+				$this->report->add($violation);
+			}
+			$this->results[] = new ModelValidatorResult(new FieldLevelValidationRule($this->Model, $edit), $violation);
 		}
 
-		// Add any new rules
-		$ActiveFieldLevelValidationRules = array_merge($ActiveFieldLevelValidationRules, $this->FieldLevelValidationRule_addenda_list);
-
-		return $ActiveFieldLevelValidationRules;
+		return $this->results;
 	}
 
-
-	// validates all rules, returns an array of ModelValidatorResult objects
-	public function validate()
+	public function getReport(): ValidationReport
 	{
-		$this->Model->applyStandardFieldLevelValidationRules();
-
-		$this->ModelValidatorResult_list = [];
-		foreach ($this->getActiveFieldLevelValidationRules() as $FieldLevelValidationRule) {
-			$this->ModelValidatorResult_list[] = new ModelValidatorResult($FieldLevelValidationRule);
-		}
-
-		return $this->ModelValidatorResult_list;
-	}
-
-
-	public function addRuleNumberSuppression(string $RuleNumber)
-	{
-		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
-			return false;
-		}
-		$this->FieldLevelValidationRule_suppression_list[$RuleNumber] = true;
-		return true;
-	}
-
-
-	public function removeRuleNumberSuppression(string $RuleNumber)
-	{
-		if (isset($this->FieldLevelValidationRule_suppression_list[$RuleNumber])) {
-			unset($this->FieldLevelValidationRule_suppression_list[$RuleNumber]);
-			return true;
-		}
-		return false;
-	}
-
-
-	// Same as code from Model
-	public function addFieldLevelValidationRule(?string $RuleNumber = null, array $data = [])
-	{
-		if ($RuleNumber && array_key_exists($RuleNumber, $this->FieldLevelValidationRule_addenda_list)) {
-			return false;
-			//die('duplicate rule ' . $RuleNumber);
-		}
-
-		$data['RuleNumber'] = $RuleNumber;
-
-		$this->FieldLevelValidationRule_addenda_list[$RuleNumber] = new FieldLevelValidationRule($this->Model, $data);
-		return $this->FieldLevelValidationRule_addenda_list[$RuleNumber];
-	}
-
-
-	// are all rules valid? returns bool
-	public function isValid()
-	{
-		if (!$this->ModelValidatorResult_list) {
-			// no results yet? validate first
+		if ($this->report === null) {
 			$this->validate();
 		}
+		return $this->report;
+	}
 
-		$this->getActiveFieldLevelValidationRules();
+	/** No rejecting violation (ER/GR/TR/RR). */
+	public function isValid(): bool
+	{
+		return $this->getReport()->isValid();
+	}
 
-		foreach ($this->ModelValidatorResult_list as $ModelValidatorResult) {
-			if ($ModelValidatorResult->getValidationResult() !== true) {
-				return false;
-			}
-		}
+	// --- suppression (by edit number "5" or full id "HDR-F5")
 
+	public function addRuleNumberSuppression(string $RuleNumber): bool
+	{
+		$this->context->suppress($RuleNumber);
+		$this->results = null;
+		$this->report = null;
 		return true;
+	}
 
+	public function removeRuleNumberSuppression(string $RuleNumber): bool
+	{
+		$this->context->unsuppress($RuleNumber);
+		$this->results = null;
+		$this->report = null;
+		return true;
+	}
+
+	// --- custom rules
+
+	/**
+	 * Add a custom field level rule.
+	 *
+	 * @param array{FieldName: string, ErrorLevel?: string, Description?: string, Rules?: Validatable} $data
+	 */
+	public function addFieldLevelValidationRule($RuleNumber, array $data = []): Edit
+	{
+		$edit = Edit::field($RuleNumber ?? 'X', $data['FieldName'])
+			->level($data['ErrorLevel'] ?? Level::TR)
+			->describe($data['Description'] ?? '');
+		if (isset($data['Rules']) && $data['Rules'] instanceof Validatable) {
+			$edit->rule($data['Rules']);
+		}
+		if (isset($data['Check']) && is_callable($data['Check'])) {
+			$edit->check($data['Check']);
+		}
+		$this->addEdit($edit);
+		return $edit;
+	}
+
+	public function addEdit(Edit $edit): self
+	{
+		$this->context->addEdit($this->Model->getRecordType(), $edit);
+		$this->results = null;
+		$this->report = null;
+		return $this;
 	}
 }

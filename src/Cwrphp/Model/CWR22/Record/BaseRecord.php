@@ -5,18 +5,14 @@ declare(strict_types=1);
 namespace Cwrphp\Model\CWR22\Record;
 
 use Cwrphp\Model;
-use Cwrphp\Model\CWR22\Record;
-use Cwrphp\System\Textadapter;
-use Cwrphp\Trait\PrefixHeader;
-use Cwrphp\Validation\FieldLevelValidationRule;
-use Respect\Validation\Rules;
-use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class BaseRecord extends Model
 {
 	protected $HeaderType; // [ControlRecord, TransactionHeaderRecord, DetailRecord]
 	protected $RecordType; // [HDR, GRH, GRT, TRL, NWR, ...]
+
+	/** The transaction this record belongs to (null for control records). */
+	protected $TransactionGroup = null;
 
 	public const HEADER_TYPE_CONTROL_RECORD = "ControlRecord"; // one of [HDR, GRH, GRT, TRL]
 	public const HEADER_TYPE_TRANSACTION_HEADER_RECORD = "TransactionHeaderRecord";
@@ -38,25 +34,25 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 */
 
-
 	public function getRecordType()
 	{
 		return $this->RecordType;
-		/*
+	}
 
-		// RecordType is stored in Fields for Detail Records and Transaction Headers, and in Fields for Control Records...
-		if($this->type == self::HEADER_TYPE_CONTROL_RECORD)
-		{
-			return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType'];
-		} elseif(
-			$this->type == self::HEADER_TYPE_TRANSACTION_HEADER_RECORD
-			||
-			$this->type == self::HEADER_TYPE_DETAIL_RECORD
-		) {
-			return $this->_data[Model::MODEL_TYPE_FIELD]['RecordType'];
-		}
-		*/
+	public function getHeaderType()
+	{
+		return $this->HeaderType;
+	}
 
+	public function getTransactionGroup()
+	{
+		return $this->TransactionGroup;
+	}
+
+	/** The transaction header record (NWR, AGR, ACK...) this record belongs to, or itself. */
+	public function getTransactionHeader()
+	{
+		return $this->TransactionGroup ? $this->TransactionGroup->getTransaction() : null;
 	}
 
 	public function getTransactionSequenceNumber()
@@ -70,16 +66,34 @@ abstract class BaseRecord extends Model
 	}
 
 	/**
+	 * The detail record written immediately before this one in the transaction, or the
+	 * transaction header when this is the first detail record. Null for headers/control records.
+	 */
+	public function getPreviousRecord()
+	{
+		if (!$this->TransactionGroup) {
+			return null;
+		}
+		$previous = $this->TransactionGroup->getTransaction();
+		foreach ($this->TransactionGroup->getDetailRecords() as $record) {
+			if ($record === $this) {
+				return $previous;
+			}
+			$previous = $record;
+		}
+		return null;
+	}
+
+
+	/**
 	 * ==============================================
 	 * SETTERS
-	 *
-	 * These access and set Model data
 	 * ==============================================
 	 */
 
 	public function setTransactionSequenceNumber($value)
 	{
-		if ($value) {
+		if ($value !== null && $value !== '') {
 			$this->_data[Model::MODEL_TYPE_FIELD]['TransactionSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
@@ -87,19 +101,9 @@ abstract class BaseRecord extends Model
 
 	public function setRecordSequenceNumber($value)
 	{
-		if ($value) {
+		if ($value !== null && $value !== '') {
 			$this->_data[Model::MODEL_TYPE_FIELD]['RecordSequenceNumber']->setValue((int) $value);
 		}
 		return $this;
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
-
-
 }

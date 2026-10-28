@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $IPA;
 
 	public function __construct(
@@ -132,66 +134,36 @@ final class NPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.3 NPA)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	/** The IPA this name belongs to: the record immediately preceding it. */
+	private function interestedParty(): ?IPA
 	{
-		/*
-		 * 1. Interested Party # must be entered and must match the Interested Party # of the corresponding IPA record. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "InterestedPartyNumber",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Interested Party # must be entered and must match the Interested Party # of the corresponding IPA record. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-				new Rules\Equals($this->IPA->getInterestedPartyNumber()),
-			),
-		]);
-
-
-
-		/*
-		 * 2. Interested Party Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "InterestedPartyName",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Interested Party Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-
-		/*
-		 * 3. Language code, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-
-
+		$previous = $this->getPreviousRecord();
+		return $previous instanceof IPA ? $previous : null;
 	}
 
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
+	public function edits(): array
+	{
+		return [
+			Edit::record(1)->rr()
+				->describe('This record must immediately follow an IPA that refers to the interested party named here.')
+				->check(fn(NPA $r) => $r->interestedParty() !== null),
 
+			Edit::field(1, 'InterestedPartyNumber')->rr()
+				->describe('Interested Party # must be entered and must match the Interested Party # of the corresponding IPA record.')
+				->mustBeEntered()
+				->when(fn(NPA $r) => $r->interestedParty() !== null)
+				->mustEqual(fn(NPA $r) => $r->interestedParty()->field('InterestedPartyNumber')->getRawValue()),
+
+			Edit::field(2, 'InterestedPartyName')->rr()
+				->describe('Interested Party Name must be entered.')
+				->mustBeEntered(),
+
+			Edit::field(3, 'LanguageCode')->fr()->default(null)
+				->describe('Language code, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
+		];
+	}
 }

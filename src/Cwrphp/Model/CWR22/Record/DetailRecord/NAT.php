@@ -12,14 +12,12 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NAT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -112,97 +110,38 @@ final class NAT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.16 NAT)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::record(1)->rr()
+				->describe('Only one instance of this record per work can contain the title type of original title.')
+				->when(fn(NAT $r) => $r->getTitleType() === 'OT' && $r->getTransactionGroup() !== null)
+				->check(function (NAT $r) {
+					foreach ($r->getTransactionGroup()->getDetailRecordsOfType('NAT') as $other) {
+						if ($other === $r) {
+							break;
+						}
+						if ($other->getTitleType() === 'OT') {
+							return false;
+						}
+					}
+					return true;
+				}),
 
+			Edit::field(1, 'Title')->rr()
+				->describe('Title must be entered.')
+				->mustBeEntered(),
 
-		// TODO: Validation suppression
+			Edit::field(2, 'TitleType')->fr()->default('AT')
+				->describe('Title Type must be entered and must match an entry in the Title Type table.')
+				->mustBeEntered()->mustMatchLookup(),
 
-		/**
-		 * 1. Alternate Title must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "Title",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Alternate Title must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 2. Title Type must be entered and must match an entry in the Title Type table other than “OT” (Original Title). (FR - default to Alternative Title)
-		 */
-		$LookupProcessor_TitleType = new LookupProcessor('TitleType');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "TitleType",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Title Type must be entered and must match an entry in the Title Type table other than “OT” (Original Title). (FR - default to Alternative Title)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_TitleType->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-		/**
-		 * 3. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
-		 */
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-		/**
-		 * 4. The Alternate Title must contain only valid ASCII characters from within the “Titles” section of the allowed CIS character set unless the Title Type is equal to “OL” or “AL”. (RR)
-		 */
-
-
-		/**
-		 * 5. If the Title Type is equal to “OL” or “AL”, the Alternate Title must contain only valid ASCII characters from within the “CWR National Titles” section of the allowed CIS character set. (RR).
-		 */
-		if(in_array($this->getTitleType(), ['OL', 'AL']))
-		{
-		}
-
-
-		/**
-		 * 6. If the Title Type is equal to “OL” or “AL”, Language Code must be entered. (RR)
-		 */
-		if(in_array($this->getTitleType(), ['OL', 'AL']))
-		{
-			$this->addFieldLevelValidationRule(6, [
-				"FieldName"		=> "LanguageCode",
-				"ErrorLevel"	=> "RR",
-				"Description"	=> "If the Title Type is equal to “OL” or “AL”, Language Code must be entered. (RR)",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
-
-
-
+			Edit::field(3, 'LanguageCode')->rr()
+				->describe('If Language Code is entered, it must match an entry in the Language Code Table.')
+				->mustMatchLookup(),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

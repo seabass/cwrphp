@@ -12,14 +12,20 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\Shares;
+use Cwrphp\Validation\Support\Territories;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Model\CWR22\Structure\TransactionGroup;
+use Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU;
+use Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 
 	public function __construct(
 		$NWR_REV_ISW_EXC,
@@ -784,297 +790,691 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * TRANSACTION HELPERS
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules()
+	/** Detail record types allowed in an NWR/REV/ISW/EXC transaction (Transaction Format table). */
+	public const ALLOWED_DETAIL_RECORDS = [
+		'SPU', 'NPN', 'SPT', 'OPT', 'OPU', 'SWR', 'NWN', 'SWT', 'PWR', 'OWR', 'OWT',
+		'ALT', 'NAT', 'EWT', 'NET', 'NOW', 'VER', 'NVT', 'PER', 'NPR', 'REC', 'ORN',
+		'INS', 'IND', 'COM', 'NCT', 'ARI', 'XRF',
+	];
+
+	public function isEXC(): bool
 	{
-
-
-		// TODO: Validation suppression
-
-
-
-		/**
-		 * 1. Only one NWR or REV or ISW or EXC is allowed per transaction. (TR)
-		 */
-
-
-		/**
-		 * 2. If Record Type is equal to REV and this work has not been successfully registered with the receiving society in a CWR transaction, then the record type will be changed to NWR. (FR)
-		 */
-
-
-		/**
-		 * 3. Edit Replaced
-		 */
-
-
-		/**
-		 * 4. Total Ownership shares across all SPU and OPU records must be less than or equal to 05000 (50%) for PR Shares and must be less than or equal to 10000 (100%) for MR Shares and SR Shares. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-		// Delegated to Group
-
-
-		/**
-		 * 5. Edit has been removed.
-		 */
-
-
-		/**
-		 * 6. Edit has been removed
-		 */
-
-
-		/**
-		 * 7. For each publisher controlled by the submitter that has collection shares, there must be at least one SPT record. (TR)
-		 */
-
-
-		/**
-		 * 8. Detail records other than those listed in the Transaction Format table may not be submitted for this transaction (RR)
-		 */
-
-
-		/**
-		 * 9. Total Ownership shares across all SWR and OWR records must be either 00000 (0%) or greater than or equal to 05000 (50%) for performing rights shares and less than or equal to 10000 (100%) for all rights. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 10. If Version Type is equal to “MOD”, at least one SWR or OWR record must contain a Writer Designation Code equal to “AR” (Arranger), “AD”: (Adapter), “SR” (Sub-Arranger), “SA” (Sub-Author), or “TR” (Translator). (TR)
-		 */
-
-
-		/**
-		 * 11. The total ownership shares for all writers and publishers for each right must total either 10000 (100%) plus or minus 00006 (0.06%) or 00000 (0%). (TR)
-		 */
-
-
-		/**
-		 * 12. A transaction must contain at least one writer record, SWR, or OWR. (TR)
-		 */
-
-
-		/**
-		 * 13. If Record Type is "NWR", the work can not previously have been sent and accepted on a CWR transaction. (TR)
-		 */
-
-
-		/**
-		 * 14. The total of collection shares cannot exceed 100% for a given right for a territory. Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 15. There must be at least one writer (Writer Designation Code = “CA”, “A”, “C”) in a work. (TR)
-		 */
-
-
-		/**
-		 * 16. A non-controlled publisher (OPU) can not appear in a chain started with a controlled original publisher (SPU). (TR)
-		 */
-
-
-		/**
-		 * 17. There can only be one original publisher (Publisher Type = “E”) in a publisher chain. (TR)
-		 */
-
-
-		/**
-		 * 18. Edit has been removed
-		 */
-
-
-		/**
-		 * 19. Edit has been removed.
-		 */
-
-
-		/**
-		 * 20. For each writer controlled by the submitter that has collection shares, there must be at least one SWT. (TR)
-		 */
-
-
-		/**
-		 * 21. Edit has been removed.
-		 */
-
-
-		/**
-		 * 22. The Transaction Record Type (e.g. NWR or REV) must be the same as the Transaction Type of the immediately preceding GRH record. (GR)
-		 */
-
-
-		/**
-		 * 23. If Version Type is equal to “ORI”, there cannot be an SWR or OWR record that contains a Writer Designation Code equal to “AR” (Arranger), “AD”: (Adapter), “SR” (Sub-Arranger), “SA” (Sub-Author), or “TR” (Translator). (TR)
-		 */
-
-
-		/**
-		 * 24. If all writers (SWR/OWR) are in the public domain, then the total ownership shares for performing rights must equal zero. (Since a PD work cannot be registered for performing rights). (TR)
-		 */
-
-
-		/**
-		 * 25. For each SPU publisher chain (but not OPUs), the sum of at least one of PR Ownership Share, MR Ownership Share, or SR Ownership Share for SPU records with publisher type ‘E’ and ‘AQ’ must be greater than zero. (TR)
-		 */
-
-
-		/**
-		 * 26. If an SPU record with publisher type “AQ” appears in a chain of title then the Ownership shares on the preceding Original publisher must be zero. (TR)
-		 */
-
-
-		/**
-		 * 27. For performing rights: Within each chain of title, the sum of Collection Shares for any group of SPT records within a territory must equal the total of Ownership shares on the preceding Original Publisher and Acquirer SPU records provided:
-		 *
-		 * 		 • The Shares Changed when sub-published is ‘N’
-		 * 		 • There is no interested party (SPU/POP/SWR/OWR) with a role code of ‘PA’ (income participant)
-		 *
-		 * 		 Note that a tolerance of plus or minus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 		28. Edit Removed
-		 */
-
-
-		/**
-		 * 		29. Edit Removed
-		 */
-
-
-		/**
-		 * 30. For registrations to GEMA only - A work transaction must contain at least one SPU with either “PR Affiliation society” or “MR Affiliation society” set to 035 (GEMA), otherwise the work will be rejected with the transaction status set to “NP”. (TR – GEMA only)
-		 */
-
-
-		/**
-		 * 31. For registrations to GEMA only – If all the Writer’s Last Names are entered as “DP” (i.e. Public Domain), then the work will be rejected with Transaction Status “NP”. (TR – GEMA only)
-		 */
-
-
-		/**
-		 * 32. For registrations to Harry Fox only – A transaction must contain at least one SWR record. (TR – Harry Fox only)
-		 */
-
-
-		/**
-		 * 33. Edit has been removed.
-		 */
-
-
-		/**
-		 * 34. Edit has been removed
-		 */
-
-
-		/**
-		 * 35. For registrations to SGAE only - All SPU records for Spanish sub-publishers must include a Society-assigned Agreement Number, or a Specific agreement must already have been notified to SGAE. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 36. For Registrations to SGAE only - For SGAE territories, the total Ownership shares of non-controlled right-owners (OPUs and OWRs) and the Collection shares of controlled right-owners (SPTs and SWTs) must equal 100% for each right. Note that a tolerance of plus or minus 00006 (0.06%) is allowed. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 37. For Registrations to SGAE only - For SGAE territories, the total of PR Ownership shares of Non-Controlled publishers (OPUs) and the PR Collection shares of controlled publishers (SPTs) must be less or equal to 50%. Note that a tolerance of plus or minus 00006 (0.06%) is allowed. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 38. For registrations to SGAE only – If all the Writers are Public Domain, then the work will be rejected. (TR – SGAE only)
-		 */
-
-
-		/**
-		 * 39. If CWR Work Type is equal to “FM”, the transaction must include an ORN (Work Origin) record with a Production Title. (TR)
-		 */
-
-
-		/**
-		 * 40. For registrations to ABRAMUS and UBC only – all SPU records for final Sub-Publisher’s collecting shares in the territory of Brazil must include the start date of the sub-publishing agreement in the Society-assigned Agreement Number field. The date should be left-justified in the format YYYYMMDD, and the rest of the field should be left blank. Invalid dates will be rejected. (TR – ABRAMUS and UBC only)
-		 */
-
-
-		/**
-		 * 41. For registrations to SACEM only - A work transaction must contain at least one SPU with either “PR Affiliation society” or “MR Affiliation society” set to 058 (SACEM), otherwise the work will be rejected with the transaction status set to “NP”. (TR – SACEM only).
-		 */
-
-
-		/**
-		 * 42. For registration SIAE only – There must be at least one writer designation code of C or CA on a transaction. (TR – SIAE only)
-		 */
-
-
-		/**
-		 * 43. The sequence of records within the transaction must be as follows: NWR/REV/ISW/EXC, SPU, NPN, SPT, OPT, OPU, NPN, OPT, SWR, NWN, SWT, PWR, OWR, NWN, OWT, PWR, ALT, NAT, EWT, NET, NOW, VER, NVT, NOW, PER, NPR, REC, ORN, INS, IND,COM, NCT, NOW, ARI, XRF (TR)
-		 */
-
-
-		/**
-		 * 44. For any territory and any right type the total controlled collection (SPT/SWT)and non-controlled collection (OPT/OWT) must not be greater than 100. Note that a tolerance of plus 00006 (.06%) is allowed. (TR)
-		 */
-
-
-		/**
-		 * 45. If the Text Music Relationship indicator is MUS (music only), then there should be no CA or A or SA or TR role codes among the work creators in SWR and OWR records (they should only be C or AR) (TR)
-		 */
-
-
-		/**
-		 * 46. For registrations to ICE Societies only – If writer designation code AR on work, a different writer's designation code must be C or CA (TR – ICE only)
-		 */
-
-
-		/**
-		 * 47. For registrations to ICE Societies only – If writer designation code SA on work, a different writer's designation code must be A or CA (TR – ICE only)
-		 */
-
-
-		/**
-		 * 48. For registrations to MusicMark societies only. If SWR is BMI then any related publisher must be BMI or non-US PRO. If SWR is ASCAP then any related publisher must be ASCAP or non-US PRO (TR- MusicMark only)
-		 */
-
-
-		/**
-		 * 49. For registrations to SGAE only. Part of the agreements hierarchy missed. There is no agreements link registered (notified) between original publisher and the submitter of the work (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 50. For registrations to SGAE only.The sub-publisher of the work is not the registered (notified) for the original publisher (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 51. For registrations to SGAE only.The shares for the sub-publisher are different from the shares registered (notified) in the agreement (TR – SGAE only).
-		 */
-
-
-		/**
-		 * 52. For Registrations to ASCAP only: The sum of collection shares for the performing rights across all writers and publishers for the territory of US must equal 100% (plus or minus the usual tolerance). Note: if no OPT or OWT is present for the US, collection will be defaulted to ownership.
-		 */
-
-
-		/**
-		 * 53. If Musical Work Distribution Category is equal to ‘SER’, the transaction must include an INS (Instrumentation Summary) record or an IND (Instrumentation Detail) record. (TR)
-		 */
-
-
-
+		return $this->getRecordType() === 'EXC';
+	}
+
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU[] */
+	public function getPublishers(): array
+	{
+		return $this->getDetailRecordsOfType('SPU', 'OPU');
+	}
+
+	/** @return \Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR[] */
+	public function getWriters(): array
+	{
+		return $this->getDetailRecordsOfType('SWR', 'OWR');
+	}
+
+	/**
+	 * Publisher chains keyed by Publisher Sequence #, each a list of SPU/OPU records in file order.
+	 *
+	 * @return array<int, \Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU[]>
+	 */
+	public function getPublisherChains(): array
+	{
+		$chains = [];
+		foreach ($this->getPublishers() as $publisher) {
+			$chains[(int) $publisher->getPublisherSequenceNumber()][] = $publisher;
+		}
+		return $chains;
+	}
+
+	/** Sum of a share getter over records. */
+	private static function total(array $records, string $getter): int
+	{
+		return Shares::sum($records, $getter);
+	}
+
+	/**
+	 * Collection shares per country for a given right, summed over the given territory
+	 * record owners (publishers and/or writers).
+	 *
+	 * @param array $parties records exposing getTerritoryRecords()
+	 * @return array<int, int> country => share
+	 */
+	private static function collectionByCountry(array $parties, string $right): array
+	{
+		$result = [];
+		foreach ($parties as $party) {
+			foreach (Territories::sharesByCountry($party->getTerritoryRecords()) as $country => $shares) {
+				$result[$country] = ($result[$country] ?? 0) + $shares[$right];
+			}
+		}
+		return $result;
+	}
+
+	/** Whether a writer record represents the public domain. */
+	private static function isPublicDomainWriter($writer): bool
+	{
+		return $writer->getPRAffiliationSocietyNumber() === 0
+			|| strtoupper(trim((string) $writer->getWriterLastName())) === 'DP';
+	}
+
+	private function hasPublisherAffiliatedWith(int $society): bool
+	{
+		foreach ($this->getPublishers() as $publisher) {
+			if ($publisher->isSPU() && in_array($society, [$publisher->getPRAffiliationSocietyNumber(), $publisher->getMRSociety()], true)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 
 	/**
 	 * ==============================================
-	 * HELPERS
+	 * VALIDATION (CWR 2.2 Rev2, 4.2-4.5 NWR/REV/ISW/EXC Field Level)
 	 * ==============================================
 	 */
+	public function edits(): array
+	{
+		$notExc = fn(NWR_REV_ISW_EXC $r) => !$r->isEXC(); // mandatory-field edits are bypassed for EXC
+		$mod = fn(NWR_REV_ISW_EXC $r) => $r->getVersionType() === 'MOD';
 
+		return [
+			Edit::field(1, 'WorkTitle')->tr()
+				->describe('Work Title must be entered.')
+				->when($notExc)->mustBeEntered(),
+
+			Edit::field(2, 'LanguageCode')->tr()
+				->describe('Language Code, if entered, must match an entry in the Language Code Table.')
+				->mustMatchLookup(),
+
+			Edit::field(3, 'SubmitterWorkNumber')->tr()
+				->describe('Submitter Work Number must be entered and must be unique for the party submitting the file.')
+				->when($notExc)->mustBeEntered()
+				->check(function (NWR_REV_ISW_EXC $r, $ctx) {
+					$transmission = $ctx->getTransmission();
+					$mine = trim((string) $r->getSubmitterWorkNumber());
+					if (!$transmission || $mine === '') {
+						return true;
+					}
+					foreach ($transmission->__getStructure('Groups') as $group) {
+						if (!in_array($group->getTransactionType(), ['NWR', 'REV'], true)) {
+							continue;
+						}
+						foreach ($group->__getStructure('TransactionGroups') as $tg) {
+							$other = $tg->getTransaction();
+							if ($other !== $r && trim((string) $other->getSubmitterWorkNumber()) === $mine) {
+								return sprintf('Submitter Work Number %s is used by more than one work in this file', $mine);
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::field(4, 'ISWC')->fr()->default(null)
+				->describe('If ISWC is entered, it must be a valid ISWC.')
+				->check(fn(NWR_REV_ISW_EXC $r) => $r->field('ISWC')->isEmpty() || Identifiers::isValidIswc((string) $r->getISWC())),
+
+			Edit::field(5, 'CopyrightDate')->fr()->default(null)
+				->describe('Copyright Date must be a valid date.')
+				->mustBeValidDate(),
+
+			Edit::field(6, 'MusicalWorkDistribution')->tr()
+				->describe('Musical Work Distribution Category must be entered and it must match an entry in the Musical Work Distribution Category table.')
+				->when($notExc)->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(7, 'Duration')->tr()
+				->describe('If Musical Work Distribution Category is equal to "SER", Duration must be greater than zero and be a valid combination of hours, minutes and seconds.')
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getMusicalWorkDistribution() === 'SER')
+				->check(fn(NWR_REV_ISW_EXC $r) => is_int($r->getDuration()) && $r->getDuration() > 0),
+
+			Edit::field(8, 'Duration')->fr()->default(null)
+				->describe('If Music Work Distribution Category is not equal to "SER", and Duration is entered, it must be a valid combination of hours, minutes, and seconds.')
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getMusicalWorkDistribution() !== 'SER')
+				->mustBeValidTime(),
+
+			Edit::field(9, 'RecordedIndicator')->fr()->default('U')
+				->describe('Recorded Indicator must be equal to "Y", "N", or "U".')
+				->when($notExc)->mustBeEntered()->mustBeIn(['Y', 'N', 'U']),
+
+			Edit::field(10, 'TextMusicRelationship')->fr()->default(null)
+				->describe('If Text Music Relationship is entered, it must match an entry in the Text Music Relationship table.')
+				->mustMatchLookup(),
+
+			Edit::field(11, 'CompositeType')->fr()->default(null)
+				->describe('If Composite Type is entered, it must match an entry on the Composite Type table.')
+				->mustMatchLookup(),
+
+			Edit::field(12, 'VersionType')->tr()
+				->describe('Version Type must be entered and must match an entry on the Version Type table.')
+				->when($notExc)->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(13, 'ExcerptType')->fr()->default(null)
+				->describe('If Excerpt Type is entered, it must match an entry on the Excerpt Type table.')
+				->mustMatchLookup(),
+
+			Edit::field(14, 'MusicArrangement')->tr()
+				->describe('If Version Type is equal to "MOD", Music Arrangement must be entered and must match an entry in the Music Arrangement table.')
+				->when($mod)->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(15, 'LyricAdaptation')->tr()
+				->describe('If Version Type is equal to "MOD", Lyric Adaptation must be entered and must match an entry in the Lyric Adaptation table.')
+				->when($mod)->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(16, 'GrandRightsIndicator')->fr()->default(null)
+				->describe('If entered, Grand Rights Ind. must be equal to "Y" or "N".')
+				->mustBeIn(['Y', 'N']),
+
+			Edit::field(17, 'CWRWorkType')->fr()->default(null)
+				->describe('When entered, CWR Work Type must match an entry in the CWR Work Type table.')
+				->mustMatchLookup(),
+
+			Edit::field(18, 'CompositeComponentCount')->tr()
+				->describe('If Composite Type is entered, Composite Component Count must be entered.')
+				->when(fn(NWR_REV_ISW_EXC $r) => !$r->field('CompositeType')->isEmpty())
+				->check(fn(NWR_REV_ISW_EXC $r) => is_int($r->getCompositeComponentCount()) && $r->getCompositeComponentCount() > 0),
+
+			Edit::field(19, 'CompositeType')->tr()
+				->describe('If Composite Component Count is entered, Composite Type must be entered.')
+				->when(fn(NWR_REV_ISW_EXC $r) => is_int($r->getCompositeComponentCount()) && $r->getCompositeComponentCount() > 0)
+				->mustBeEntered(),
+
+			Edit::field(20, 'CompositeComponentCount')->tr()
+				->describe('If entered, Composite Component Count must be numeric and must be greater than 1.')
+				->when(fn(NWR_REV_ISW_EXC $r) => is_int($r->getCompositeComponentCount()) && $r->getCompositeComponentCount() > 0)
+				->mustBeBetween(2, 999),
+
+			Edit::field(21, 'Duration')->tr()->societies(Society::BMI)
+				->describe('If Musical Work Distribution Category is equal to "JAZ" and BMI is represented on the work, duration must be greater than zero.')
+				->when(function (NWR_REV_ISW_EXC $r) {
+					if ($r->getMusicalWorkDistribution() !== 'JAZ') {
+						return false;
+					}
+					foreach (array_merge($r->getPublishers(), $r->getWriters()) as $party) {
+						if (in_array(Society::BMI, $party->getAffiliations(), true)) {
+							return true;
+						}
+					}
+					return false;
+				})
+				->check(fn(NWR_REV_ISW_EXC $r) => is_int($r->getDuration()) && $r->getDuration() > 0),
+
+			Edit::field(22, 'MusicArrangement')->tr()
+				->describe('If entered, Music Arrangement must match an entry in the Music Arrangement table.')
+				->mustMatchLookup(),
+
+			Edit::field(23, 'LyricAdaptation')->tr()
+				->describe('If entered, Lyric Adaptation must match an entry in the Lyric Adaptation table.')
+				->mustMatchLookup(),
+
+			Edit::field(24, 'WorkTitle')->tr()
+				->describe("Work Title must contain only valid ASCII characters from within the 'Titles' section of the allowed CIS character set.")
+				->check(fn(NWR_REV_ISW_EXC $r) => CharacterSets::isValidTitle(trim($r->field('WorkTitle')->getFormattedValue()))),
+
+			Edit::field(28, 'ISWC')->fr()->default(null)->societies(Society::GEMA)
+				->describe('If an ISWC number is entered and is part of the GEMA number block then that number must already be registered by GEMA.')
+				->when(fn(NWR_REV_ISW_EXC $r) => !$r->field('ISWC')->isEmpty())
+				->external('GEMA work database'),
+
+			Edit::field(29, 'ISWC')->fr()->default(null)->societies(Society::SACEM)
+				->describe('If an ISWC number is entered and is part of the SACEM number block then that number must already be registered by SACEM.')
+				->when(fn(NWR_REV_ISW_EXC $r) => !$r->field('ISWC')->isEmpty())
+				->external('SACEM work database'),
+		];
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CWR 2.2 Rev2, 4.2-4.5 Transaction Level)
+	 * Subject of each edit is the TransactionGroup.
+	 * ==============================================
+	 */
+	public function transactionEdits(): array
+	{
+		$header = fn(TransactionGroup $tg) => $tg->getTransaction();
+		$writersWithRole = fn(TransactionGroup $tg, array $roles) => array_filter($header($tg)->getWriters(), fn($w) => in_array($w->getWriterDesignationCode(), $roles, true));
+
+		return [
+			Edit::transaction(4)->tr()
+				->describe('Total Ownership shares across all SPU and OPU records must be less than or equal to 05000 (50%) for PR Shares and must be less than or equal to 10000 (100%) for MR Shares and SR Shares (tolerance 00006).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$publishers = $header($tg)->getPublishers();
+					$pr = self::total($publishers, 'getPROwnershipShare');
+					$mr = self::total($publishers, 'getMROwnershipShare');
+					$sr = self::total($publishers, 'getSROwnershipShare');
+					if (!Shares::atMostWithinTolerance($pr, Shares::HALF)) {
+						return 'Publisher PR ownership totals ' . Shares::percent($pr) . ', maximum is 50.00%';
+					}
+					if (!Shares::atMostWithinTolerance($mr, Shares::FULL)) {
+						return 'Publisher MR ownership totals ' . Shares::percent($mr) . ', maximum is 100.00%';
+					}
+					if (!Shares::atMostWithinTolerance($sr, Shares::FULL)) {
+						return 'Publisher SR ownership totals ' . Shares::percent($sr) . ', maximum is 100.00%';
+					}
+					return true;
+				}),
+
+			Edit::transaction(7)->tr()
+				->describe('For each publisher controlled by the submitter that has collection shares, there must be at least one SPT record.')
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getPublishers() as $publisher) {
+						if ($publisher->isSPU() && count($publisher->getSPTRecords()) === 0) {
+							return sprintf('SPU %s (%s) has no SPT record', $publisher->getInterestedPartyNumber(), $publisher->getPublisherName());
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(8)->rr()
+				->describe('Detail records other than those listed in the Transaction Format table may not be submitted for this transaction.')
+				->check(function (TransactionGroup $tg) {
+					foreach ($tg->getDetailRecords() as $record) {
+						if (!in_array($record->getRecordType(), self::ALLOWED_DETAIL_RECORDS, true) && !in_array($record->getRecordType(), ['EXC'], true)) {
+							return sprintf('Record type %s is not allowed in a work registration', $record->getRecordType());
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(9)->tr()
+				->describe('Total Ownership shares across all SWR and OWR records must be either 00000 (0%) or greater than or equal to 05000 (50%) for performing rights shares and less than or equal to 10000 (100%) for all rights (tolerance 00006).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$writers = $header($tg)->getWriters();
+					$pr = self::total($writers, 'getPROwnershipShare');
+					if (!Shares::zeroOrAtLeast($pr, Shares::HALF)) {
+						return 'Writer PR ownership totals ' . Shares::percent($pr) . ', must be 0% or at least 50.00%';
+					}
+					foreach (['PR' => $pr, 'MR' => self::total($writers, 'getMROwnershipShare'), 'SR' => self::total($writers, 'getSROwnershipShare')] as $right => $sum) {
+						if (!Shares::atMostWithinTolerance($sum, Shares::FULL)) {
+							return "Writer {$right} ownership totals " . Shares::percent($sum) . ', maximum is 100.00%';
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(10)->tr()
+				->describe('If Version Type is equal to "MOD", at least one SWR or OWR record must contain a Writer Designation Code equal to "AR", "AD", "SR", "SA", or "TR".')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getVersionType() === 'MOD')
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, SWR_or_OWR::MODIFIER_ROLES)) > 0),
+
+			Edit::transaction(11)->tr()
+				->describe('The total ownership shares for all writers and publishers for each right must total either 10000 (100%) plus or minus 00006 (0.06%) or 00000 (0%).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$parties = array_merge($header($tg)->getPublishers(), $header($tg)->getWriters());
+					foreach (['PR' => 'getPROwnershipShare', 'MR' => 'getMROwnershipShare', 'SR' => 'getSROwnershipShare'] as $right => $getter) {
+						$sum = self::total($parties, $getter);
+						if ($sum !== 0 && !Shares::equalsWithinTolerance($sum, Shares::FULL)) {
+							return "{$right} ownership totals " . Shares::percent($sum) . ', must be 0% or 100.00%';
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(12)->tr()
+				->describe('A transaction must contain at least one writer record, SWR, or OWR.')
+				->when(fn(TransactionGroup $tg) => !$header($tg)->isEXC())
+				->check(fn(TransactionGroup $tg) => count($header($tg)->getWriters()) > 0),
+
+			Edit::transaction(13)->tr()
+				->describe('If Record Type is "NWR", the work can not previously have been sent and accepted on a CWR transaction.')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getRecordType() === 'NWR')
+				->external("the receiving society's work database"),
+
+			Edit::transaction(14)->tr()
+				->describe('The total of collection shares cannot exceed 100% for a given right for a territory (tolerance 00006).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$parties = array_merge($header($tg)->getPublishers(), $header($tg)->getWriters());
+					foreach (['PR', 'MR', 'SR'] as $right) {
+						foreach (self::collectionByCountry($parties, $right) as $country => $sum) {
+							if (!Shares::atMostWithinTolerance($sum, Shares::FULL)) {
+								return sprintf('%s collection in territory %s totals %s', $right, $country, Shares::percent($sum));
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(15)->tr()
+				->describe('There must be at least one writer (Writer Designation Code = "CA", "A", "C") in a work.')
+				->when(fn(TransactionGroup $tg) => !$header($tg)->isEXC())
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, SWR_or_OWR::CREATOR_ROLES)) > 0),
+
+			Edit::transaction(16)->tr()
+				->describe('A non-controlled publisher (OPU) can not appear in a chain started with a controlled original publisher (SPU).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getPublisherChains() as $sequence => $chain) {
+						if ($chain[0]->isSPU()) {
+							foreach ($chain as $publisher) {
+								if ($publisher->isOPU()) {
+									return sprintf('Publisher chain %d starts with an SPU but contains an OPU', $sequence);
+								}
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(17)->tr()
+				->describe('There can only be one original publisher (Publisher Type = "E") in a publisher chain.')
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getPublisherChains() as $sequence => $chain) {
+						$originals = count(array_filter($chain, fn($p) => $p->getPublisherType() === 'E'));
+						if ($originals > 1) {
+							return sprintf('Publisher chain %d has %d original publishers', $sequence, $originals);
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(20)->tr()
+				->describe('For each writer controlled by the submitter that has collection shares, there must be at least one SWT.')
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getWriters() as $writer) {
+						if ($writer->isSWR() && count($writer->getTerritoryRecords()) === 0) {
+							return sprintf('SWR %s (%s) has no SWT record', $writer->getInterestedPartyNumber(), $writer->getWriterLastName());
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(23)->tr()
+				->describe('If Version Type is equal to "ORI", there cannot be an SWR or OWR record that contains a Writer Designation Code equal to "AR", "AD", "SR", "SA", or "TR".')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getVersionType() === 'ORI')
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, SWR_or_OWR::MODIFIER_ROLES)) === 0),
+
+			Edit::transaction(24)->tr()
+				->describe('If all writers (SWR/OWR) are in the public domain, then the total ownership shares for performing rights must equal zero.')
+				->when(function (TransactionGroup $tg) use ($header) {
+					$writers = $header($tg)->getWriters();
+					if (!$writers) {
+						return false;
+					}
+					foreach ($writers as $writer) {
+						if (!self::isPublicDomainWriter($writer)) {
+							return false;
+						}
+					}
+					return true;
+				})
+				->check(fn(TransactionGroup $tg) => self::total(array_merge($header($tg)->getPublishers(), $header($tg)->getWriters()), 'getPROwnershipShare') === 0),
+
+			Edit::transaction(25)->tr()
+				->describe("For each SPU publisher chain (but not OPUs), the sum of at least one of PR Ownership Share, MR Ownership Share, or SR Ownership Share for SPU records with publisher type 'E' and 'AQ' must be greater than zero.")
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getPublisherChains() as $sequence => $chain) {
+						if (!$chain[0]->isSPU()) {
+							continue;
+						}
+						$owners = array_filter($chain, fn($p) => in_array($p->getPublisherType(), SPU_or_OPU::OWNING_PUBLISHER_TYPES, true));
+						if (self::total($owners, 'getPROwnershipShare') + self::total($owners, 'getMROwnershipShare') + self::total($owners, 'getSROwnershipShare') === 0) {
+							return sprintf('Publisher chain %d has no ownership shares on its original publisher/acquirer', $sequence);
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(26)->tr()
+				->describe('If an SPU record with publisher type "AQ" appears in a chain of title then the Ownership shares on the preceding Original publisher must be zero.')
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getPublisherChains() as $sequence => $chain) {
+						$original = null;
+						foreach ($chain as $publisher) {
+							if ($publisher->getPublisherType() === 'E') {
+								$original = $publisher;
+							}
+							if ($publisher->getPublisherType() === 'AQ' && $original && $original->hasOwnershipShares()) {
+								return sprintf('Publisher chain %d has an acquirer but its original publisher still holds ownership shares', $sequence);
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(27)->tr()
+				->describe("For performing rights: within each chain of title, the sum of Collection Shares for any group of SPT records within a territory must equal the total of Ownership shares on the preceding Original Publisher and Acquirer SPU records, provided Shares Changed is 'N' and there is no income participant (tolerance 00006).")
+				->check(function (TransactionGroup $tg) use ($header) {
+					$work = $header($tg);
+					foreach (array_merge($work->getPublishers(), $work->getWriters()) as $party) {
+						$role = $party instanceof SPU_or_OPU ? $party->getPublisherType() : $party->getWriterDesignationCode();
+						if ($role === 'PA') {
+							return true; // income participant on the work: edit does not apply
+						}
+					}
+					foreach ($work->getPublisherChains() as $sequence => $chain) {
+						if (!$chain[0]->isSPU()) {
+							continue;
+						}
+						foreach ($chain as $publisher) {
+							foreach ($publisher->getTerritoryRecords() as $territory) {
+								if ($territory->getSharesChange() === true) {
+									continue 3; // shares change in this chain: edit does not apply
+								}
+							}
+						}
+						$owners = array_filter($chain, fn($p) => in_array($p->getPublisherType(), SPU_or_OPU::OWNING_PUBLISHER_TYPES, true));
+						$ownership = self::total($owners, 'getPROwnershipShare');
+						foreach (self::collectionByCountry($chain, 'PR') as $country => $collection) {
+							if (!Shares::equalsWithinTolerance($collection, $ownership)) {
+								return sprintf('Publisher chain %d collects %s PR in territory %s but owns %s', $sequence, Shares::percent($collection), $country, Shares::percent($ownership));
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(30)->tr()->societies(Society::GEMA)
+				->describe('A work transaction must contain at least one SPU with either "PR Affiliation society" or "MR Affiliation society" set to 035 (GEMA), otherwise the work will be rejected with the transaction status set to "NP".')
+				->check(fn(TransactionGroup $tg) => $header($tg)->hasPublisherAffiliatedWith(Society::GEMA)),
+
+			Edit::transaction(31)->tr()->societies(Society::GEMA)
+				->describe('If all the Writer\'s Last Names are entered as "DP" (Public Domain), then the work will be rejected with Transaction Status "NP".')
+				->when(fn(TransactionGroup $tg) => count($header($tg)->getWriters()) > 0)
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getWriters() as $writer) {
+						if (strtoupper(trim((string) $writer->getWriterLastName())) !== 'DP') {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::transaction(32)->tr()->societies(Society::HFA)
+				->describe('A transaction must contain at least one SWR record.')
+				->check(fn(TransactionGroup $tg) => count($tg->getDetailRecordsOfType('SWR')) > 0),
+
+			Edit::transaction(35)->tr()->societies(Society::SGAE)
+				->describe('All SPU records for Spanish sub-publishers must include a Society-assigned Agreement Number, or a Specific agreement must already have been notified to SGAE.')
+				->external('agreements notified to SGAE'),
+
+			Edit::transaction(36)->tr()->societies(Society::SGAE)
+				->describe('For SGAE territories, the total Ownership shares of non-controlled right-owners (OPUs and OWRs) and the Collection shares of controlled right-owners (SPTs and SWTs) must equal 100% for each right (tolerance 00006).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$work = $header($tg);
+					$controlled = array_merge($tg->getDetailRecordsOfType('SPU'), $tg->getDetailRecordsOfType('SWR'));
+					$nonControlled = array_merge($tg->getDetailRecordsOfType('OPU'), $tg->getDetailRecordsOfType('OWR'));
+					foreach (['PR' => 'getPROwnershipShare', 'MR' => 'getMROwnershipShare', 'SR' => 'getSROwnershipShare'] as $right => $getter) {
+						$total = self::total($nonControlled, $getter) + (self::collectionByCountry($controlled, $right)[Territories::SPAIN] ?? 0);
+						if ($total !== 0 && !Shares::equalsWithinTolerance($total, Shares::FULL)) {
+							return sprintf('%s shares for Spain total %s', $right, Shares::percent($total));
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(37)->tr()->societies(Society::SGAE)
+				->describe('For SGAE territories, the total of PR Ownership shares of Non-Controlled publishers (OPUs) and the PR Collection shares of controlled publishers (SPTs) must be less or equal to 50% (tolerance 00006).')
+				->check(function (TransactionGroup $tg) {
+					$total = self::total($tg->getDetailRecordsOfType('OPU'), 'getPROwnershipShare')
+						+ (self::collectionByCountry($tg->getDetailRecordsOfType('SPU'), 'PR')[Territories::SPAIN] ?? 0);
+					return Shares::atMostWithinTolerance($total, Shares::HALF) ? true : 'Publisher PR shares for Spain total ' . Shares::percent($total);
+				}),
+
+			Edit::transaction(38)->tr()->societies(Society::SGAE)
+				->describe('If all the Writers are Public Domain, then the work will be rejected.')
+				->when(fn(TransactionGroup $tg) => count($header($tg)->getWriters()) > 0)
+				->check(function (TransactionGroup $tg) use ($header) {
+					foreach ($header($tg)->getWriters() as $writer) {
+						if (!self::isPublicDomainWriter($writer)) {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::transaction(39)->tr()
+				->describe('If CWR Work Type is equal to "FM", the transaction must include an ORN (Work Origin) record with a Production Title.')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getCWRWorkType() === 'FM')
+				->check(function (TransactionGroup $tg) {
+					foreach ($tg->getDetailRecordsOfType('ORN') as $orn) {
+						if (!$orn->field('ProductionTitle')->isEmpty()) {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::transaction(40)->tr()->societies(Society::ABRAMUS, Society::UBC)
+				->describe("All SPU records for final Sub-Publisher's collecting shares in the territory of Brazil must include the start date of the sub-publishing agreement in the Society-assigned Agreement Number field (YYYYMMDD, left-justified).")
+				->check(function (TransactionGroup $tg) {
+					foreach ($tg->getDetailRecordsOfType('SPU') as $publisher) {
+						if ($publisher->getPublisherType() !== 'SE' || !Territories::covers($publisher->getTerritoryRecords(), Territories::BRAZIL)) {
+							continue;
+						}
+						$value = trim((string) $publisher->getSocietyassignedAgreementNumber());
+						if (!preg_match('/^(\d{4})(\d{2})(\d{2})$/', substr($value, 0, 8), $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+							return sprintf('SPU %s collects in Brazil but its Society-assigned Agreement Number does not start with a valid YYYYMMDD date', $publisher->getInterestedPartyNumber());
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(41)->tr()->societies(Society::SACEM)
+				->describe('A work transaction must contain at least one SPU with either "PR Affiliation society" or "MR Affiliation society" set to 058 (SACEM), otherwise the work will be rejected with the transaction status set to "NP".')
+				->check(fn(TransactionGroup $tg) => $header($tg)->hasPublisherAffiliatedWith(Society::SACEM)),
+
+			Edit::transaction(42)->tr()->societies(Society::SIAE)
+				->describe('There must be at least one writer designation code of C or CA on a transaction.')
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['C', 'CA'])) > 0),
+
+			Edit::transaction(43)->tr()
+				->describe('The sequence of records within the transaction must be as follows: NWR/REV/ISW/EXC, SPU, NPN, SPT, OPT, OPU, NPN, OPT, SWR, NWN, SWT, PWR, OWR, NWN, OWT, PWR, ALT, NAT, EWT, NET, NOW, VER, NVT, NOW, PER, NPR, REC, ORN, INS, IND, COM, NCT, NOW, ARI, XRF.')
+				->check(function (TransactionGroup $tg) {
+					// Blocks in file order; a record may not start a block that precedes the current one.
+					$stage = [
+						'SPU' => 1, 'SPT' => 1,
+						'OPU' => 2,
+						'SWR' => 3, 'SWT' => 3,
+						'OWR' => 4, 'OWT' => 4,
+						'ALT' => 5, 'NAT' => 6, 'EWT' => 7, 'NET' => 7, 'VER' => 8, 'NVT' => 8,
+						'PER' => 9, 'NPR' => 10, 'REC' => 11, 'ORN' => 12, 'INS' => 13, 'IND' => 13,
+						'COM' => 14, 'NCT' => 14, 'ARI' => 15, 'XRF' => 16,
+					];
+					// Records that attach to whichever block is current
+					$attached = [
+						'NPN' => [1, 2], 'OPT' => [1, 2],
+						'NWN' => [3, 4], 'PWR' => [3, 4],
+						'NOW' => [7, 8, 14],
+					];
+					$current = 0;
+					foreach ($tg->getDetailRecords() as $record) {
+						$type = $record->getRecordType();
+						$rsn = $record->getRecordSequenceNumber()->getRawValue();
+						if (isset($attached[$type])) {
+							if (!in_array($current, $attached[$type], true)) {
+								return sprintf('%s record #%s does not follow a record it may attach to', $type, $rsn);
+							}
+							continue;
+						}
+						if (!isset($stage[$type])) {
+							continue; // reported by edit 8
+						}
+						if ($stage[$type] < $current) {
+							return sprintf('%s record #%s is out of sequence', $type, $rsn);
+						}
+						$current = $stage[$type];
+					}
+					return true;
+				}),
+
+			Edit::transaction(44)->since(2.2)->tr()
+				->describe('For any territory and any right type the total controlled collection (SPT/SWT) and non-controlled collection (OPT/OWT) must not be greater than 100 (tolerance 00006).')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$parties = array_merge($header($tg)->getPublishers(), $header($tg)->getWriters());
+					foreach (['PR', 'MR', 'SR'] as $right) {
+						foreach (self::collectionByCountry($parties, $right) as $country => $sum) {
+							if (!Shares::atMostWithinTolerance($sum, Shares::FULL)) {
+								return sprintf('%s controlled and non-controlled collection in territory %s totals %s', $right, $country, Shares::percent($sum));
+							}
+						}
+					}
+					return true;
+				}),
+
+			Edit::transaction(45)->since(2.2)->tr()
+				->describe('If the Text Music Relationship indicator is MUS (music only), then there should be no CA or A or SA or TR role codes among the work creators in SWR and OWR records.')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getTextMusicRelationship() === 'MUS')
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['CA', 'A', 'SA', 'TR'])) === 0),
+
+			Edit::transaction(46)->since(2.2)->tr()->societies(Society::ICE)
+				->describe("If writer designation code AR on work, a different writer's designation code must be C or CA.")
+				->when(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['AR'])) > 0)
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['C', 'CA'])) > 0),
+
+			Edit::transaction(47)->since(2.2)->tr()->societies(Society::ICE)
+				->describe("If writer designation code SA on work, a different writer's designation code must be A or CA.")
+				->when(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['SA'])) > 0)
+				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['A', 'CA'])) > 0),
+
+			Edit::transaction(49)->since(2.2)->tr()->societies(Society::SGAE)
+				->describe('Part of the agreements hierarchy missed: there is no agreements link registered (notified) between original publisher and the submitter of the work.')
+				->external('agreements notified to SGAE'),
+
+			Edit::transaction(50)->since(2.2)->tr()->societies(Society::SGAE)
+				->describe('The sub-publisher of the work is not the registered (notified) for the original publisher.')
+				->external('agreements notified to SGAE'),
+
+			Edit::transaction(51)->since(2.2)->tr()->societies(Society::SGAE)
+				->describe('The shares for the sub-publisher are different from the shares registered (notified) in the agreement.')
+				->external('agreements notified to SGAE'),
+
+			Edit::transaction(52)->since(2.2)->tr()->societies(Society::ASCAP)
+				->describe('The sum of collection shares for the performing rights across all writers and publishers for the territory of US must equal 100% (tolerance 00006). If no OPT or OWT is present for the US, collection defaults to ownership.')
+				->check(function (TransactionGroup $tg) use ($header) {
+					$work = $header($tg);
+					$total = 0;
+					foreach (array_merge($work->getPublishers(), $work->getWriters()) as $party) {
+						$byCountry = Territories::sharesByCountry($party->getTerritoryRecords());
+						if (isset($byCountry[Territories::UNITED_STATES])) {
+							$total += $byCountry[Territories::UNITED_STATES]['PR'];
+						} elseif ($party->getRecordType() === 'OPU' || $party->getRecordType() === 'OWR') {
+							$total += Shares::int($party->getPROwnershipShare());
+						}
+					}
+					return Shares::equalsWithinTolerance($total, Shares::FULL) ? true : 'PR collection for the US totals ' . Shares::percent($total);
+				}),
+
+			Edit::transaction(53)->since(2.2)->tr()
+				->describe('If Musical Work Distribution Category is equal to "SER", the transaction must include an INS (Instrumentation Summary) record or an IND (Instrumentation Detail) record.')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getMusicalWorkDistribution() === 'SER')
+				->check(fn(TransactionGroup $tg) => count($tg->getDetailRecordsOfType('INS', 'IND')) > 0),
+
+			Edit::transaction('ARI4')->since(2.2)->tr()->societies(Society::GEMA)
+				->describe('ARI records with subject code GW are mandatory where the submitter has entered Yes in Exceptional Clause (society 035, right PER, subject GW).')
+				->when(fn(TransactionGroup $tg) => $header($tg)->getExceptionalClause() === 'Y')
+				->check(function (TransactionGroup $tg) {
+					foreach ($tg->getDetailRecordsOfType('ARI') as $ari) {
+						if ($ari->field('SocietyNumber')->getRawValue() === Society::GEMA && $ari->field('TypeOfRight')->getRawValue() === 'PER' && $ari->field('SubjectCode')->getRawValue() === 'GW') {
+							return true;
+						}
+					}
+					return false;
+				}),
+		];
+	}
 }

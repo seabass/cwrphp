@@ -19,7 +19,6 @@ use Respect\Validation\Exceptions\NestedValidationException;
 final class SWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\SWT_or_OWT
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $SWR;
 
 	public function __construct(

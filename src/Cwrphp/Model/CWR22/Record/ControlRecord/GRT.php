@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CWR22\Record\ControlRecord;
 
-use Cwrphp\Model;
-use Cwrphp\Data\DataElement;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
-use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
+use Cwrphp\Validation\Edit;
 
+/**
+ * GRT: Group Trailer (CWR 2.2 Rev2, 3.7)
+ */
 final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlRecord
 {
 	private $Group;
@@ -42,7 +40,6 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "The same group id that was present on the preceding GRH record.",
 			"DynamicValue"	=> fn() => $this->Group->getGroupID(),
-
 		]);
 		$this->_addField('TransactionCount', [
 			"Name"			=> "Transaction Count",
@@ -50,7 +47,7 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "The number of transactions included within this file.",
+			"Description"	=> "The number of transactions included within this group.",
 			"DynamicValue"	=> fn() => $this->Group->countTransactions(),
 		]);
 		$this->_addField('RecordCount', [
@@ -59,16 +56,18 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 8,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "The number of physical records included in this file including HDR and TRL records.",
+			"Description"	=> "The number of physical records included within this group including GRH and GRT records.",
 			"DynamicValue"	=> fn() => $this->Group->countRecords(),
 		]);
+
+		// Version 1.10 fields, not used for CWR
 		$this->_addField('CurrencyIndicator', [
 			"Name"			=> "Currency indicator",
 			"Start"			=> 25,
 			"Size"			=> 3,
 			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
 			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
-			"Description"	=> "ISO Code of the currency used for the total monetary value. ISO codes can be found in ISO 4217 table (actually ISO 3166 country codes 2A plus the first letter of the currency of the country: for example, USD for Dollar in US).",
+			"Description"	=> "ISO Code of the currency used for the total monetary value (ISO 4217). Not used for CWR.",
 			"LookupTable"	=> "Currency",
 		]);
 		$this->_addField('TotalMonetaryValue', [
@@ -77,124 +76,81 @@ final class GRT extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 10,
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
-			"Description"	=> "Total monetary value represented by the group.",
+			"Description"	=> "Total monetary value represented by the group. Not used for CWR.",
 		]);
 
 		return $this;
 	}
 
+	public function getGroup()
+	{
+		return $this->Group;
+	}
+
 
 	/**
 	 * ==============================================
-	 * SETTERS
+	 * SETTERS / GETTERS
 	 * ==============================================
 	 */
 
 	public function setCurrencyIndicator($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->setValue($value);
+		$this->field('CurrencyIndicator')->setValue($value);
+		return $this;
 	}
-
 	public function setTotalMonetaryValue($value)
 	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->setValue($value);
+		$this->field('TotalMonetaryValue')->setValue($value);
+		return $this;
 	}
 
-
-	/**
-	 * ==============================================
-	 * GETTERS
-	 * ==============================================
-	 */
-
+	public function getGroupID()
+	{
+		return $this->field('GroupID')->getRawValue();
+	}
 	public function getTransactionCount()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['TransactionCount']->getRawValue();
+		return $this->field('TransactionCount')->getRawValue();
 	}
-
 	public function getRecordCount()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['RecordCount']->getRawValue();
+		return $this->field('RecordCount')->getRawValue();
 	}
-
 	public function getCurrencyIndicator()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['CurrencyIndicator']->getRawValue();
+		return $this->field('CurrencyIndicator')->getRawValue();
 	}
-
 	public function getTotalMonetaryValue()
 	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['TotalMonetaryValue']->getRawValue();
+		return $this->field('TotalMonetaryValue')->getRawValue();
 	}
 
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 3.7 GRT Field Level Validation)
 	 * ==============================================
 	 */
-
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-		/**
-		 * 1. Group ID must be equal to the Group ID presented on the previous GRH record. (GR)
-		 */
-		// Escalate to Group
+		return [
+			Edit::field(1, 'GroupID')->gr()
+				->describe('Group ID must be equal to the Group ID presented on the previous GRH record.')
+				->mustEqual(fn(GRT $r) => $r->Group->__getRecord('GRH')->getGroupID()),
 
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "GroupID",
-			"ErrorLevel"	=> "GR",
-			"Description"	=> "Group ID must be equal to the Group ID presented on the previous GRH record. (GR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Group->getGroupID()),
-			),
-		]);
+			Edit::field(2, 'TransactionCount')->gr()
+				->describe('Transaction count must be equal to the total number of transactions within this group.')
+				->mustEqual(fn(GRT $r) => $r->Group->countTransactions()),
 
+			Edit::field(3, 'RecordCount')->gr()
+				->describe('Record count must be equal to the total number of physical records inclusive of the GRH and GRT records.')
+				->mustEqual(fn(GRT $r) => $r->Group->countRecords()),
 
-		/**
-		 * 2. Transaction count must be equal to the total number of transactions within this group. (GR)
-		 */
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "TransactionCount",
-			"ErrorLevel"	=> "GR",
-			"Description"	=> "Transaction count must be equal to the total number of transactions within this group. (GR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Group->countTransactions()),
-			),
-		]);
-
-
-
-		/**
-		 * 3. Record count must be equal to the total number of physical records inclusive of the GRH and GRT records. (GR)
-		 */
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "RecordCount",
-			"ErrorLevel"	=> "GR",
-			"Description"	=> "Record count must be equal to the total number of physical records inclusive of the GRH and GRT records. (GR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\Equals($this->Group->countRecords()),
-			),
-		]);
-
-
-		/**
-		 * 4. Currency Indicator is mandatory if Total Monetary Value is provided (GR).
-		 *
-		 * Note: Currency Indicator and Total Monetary Value will be ignored for CWR.
-		 */
-		if ($this->__getFieldFormattedValue('TotalMonetaryValue')) {
-			$this->addFieldLevelValidationRule(4, [
-				"FieldName"		=> "TotalMonetaryValue",
-				"ErrorLevel"	=> "GR",
-				"Description"	=> "Currency Indicator is mandatory if Total Monetary Value is provided (GR).",
-				"Rules"			=> new Rules\AllOf(
-					new Rules\NotBlank(),
-				),
-			]);
-		}
-
+			Edit::field(4, 'CurrencyIndicator')->gr()
+				->describe('Currency Indicator is mandatory if Total Monetary Value is provided.')
+				->when(fn(GRT $r) => is_int($r->getTotalMonetaryValue()) && $r->getTotalMonetaryValue() > 0)
+				->mustBeEntered(),
+		];
 	}
-
 }

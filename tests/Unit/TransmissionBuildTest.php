@@ -30,7 +30,7 @@ final class TransmissionBuildTest extends TestCase
 	public function testRecordSequence(): void
 	{
 		$types = array_map(fn($l) => substr($l, 0, 3), self::$lines);
-		$this->assertSame(['HDR', 'GRH', 'NWR', 'SPU', 'SPT', 'SWR', 'GRT', 'TRL'], $types);
+		$this->assertSame(['HDR', 'GRH', 'NWR', 'SPU', 'SPT', 'SWR', 'SWT', 'PWR', 'GRT', 'TRL'], $types);
 	}
 
 	public function testHeader(): void
@@ -51,8 +51,9 @@ final class TransmissionBuildTest extends TestCase
 	public function testGroupHeaderAndTrailers(): void
 	{
 		$this->assertSame('GRHNWR0000102.200000000000', rtrim(self::$lines[1]));
-		$this->assertSame('GRT000010000000100000003', rtrim(self::field(self::$lines[6], 1, 24)));
-		$this->assertSame('TRL000010000000100000007', rtrim(self::$lines[7]));
+		// GRH + NWR + 5 detail records + GRT = 8; file adds HDR and TRL = 10
+		$this->assertSame('GRT000010000000100000008', rtrim(self::field(self::$lines[8], 1, 24)));
+		$this->assertSame('TRL000010000000100000010', rtrim(self::$lines[9]));
 	}
 
 	public function testWorkRegistration(): void
@@ -84,8 +85,9 @@ final class TransmissionBuildTest extends TestCase
 		$this->assertSame('01', self::field($spu, 20, 2));
 		$this->assertSame('817344242', self::field($spu, 22, 9));
 		$this->assertSame('E ', self::field($spu, 77, 2), 'publisher type');
+		$this->assertSame('00817344242', self::field($spu, 88, 11), 'IPI name number zero-filled to 11');
 		$this->assertSame('010', self::field($spu, 113, 3), 'ASCAP');
-		$this->assertSame('10000', self::field($spu, 116, 5));
+		$this->assertSame('05000', self::field($spu, 116, 5));
 		$this->assertSame('034', self::field($spu, 121, 3), 'HFA');
 		$this->assertSame('10000', self::field($spu, 124, 5));
 
@@ -94,7 +96,7 @@ final class TransmissionBuildTest extends TestCase
 		$this->assertSame('817344242', self::field($spt, 20, 9), 'IP # copied from SPU');
 		$this->assertSame('05000', self::field($spt, 35, 5));
 		$this->assertSame('I', self::field($spt, 50, 1));
-		$this->assertSame('0810', self::field($spt, 51, 4), 'TIS code zero-filled');
+		$this->assertSame('2136', self::field($spt, 51, 4), 'TIS code for the world');
 		$this->assertSame('001', self::field($spt, 56, 3), 'territory sequence');
 	}
 
@@ -108,6 +110,19 @@ final class TransmissionBuildTest extends TestCase
 		$this->assertSame('00858132718', self::field($swr, 116, 11), 'IPI name number zero-filled to 11');
 		$this->assertSame('010', self::field($swr, 127, 3));
 		$this->assertSame('05000', self::field($swr, 130, 5));
+
+		$swt = self::$lines[6];
+		$this->assertSame('858132718', self::field($swt, 20, 9), 'IP # copied from SWR');
+		$this->assertSame('05000', self::field($swt, 29, 5));
+		$this->assertSame('I2136', self::field($swt, 44, 5));
+		$this->assertSame('001', self::field($swt, 50, 3), 'territory sequence at position 50');
+
+		$pwr = self::$lines[7];
+		$this->assertSame(112, strlen($pwr));
+		$this->assertSame('817344242', self::field($pwr, 20, 9), 'publisher IP #');
+		$this->assertSame('MATERIA COLLECTIONS', rtrim(self::field($pwr, 29, 45)));
+		$this->assertSame('858132718', self::field($pwr, 102, 9), 'writer IP #');
+		$this->assertSame('01', self::field($pwr, 111, 2), 'publisher sequence #');
 	}
 
 	public function testUnsupportedVersionThrows(): void

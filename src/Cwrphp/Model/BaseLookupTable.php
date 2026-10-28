@@ -21,18 +21,29 @@ abstract class BaseLookupTable extends Root
 		$this->_data = $data;
 	}
 
-	protected function getData()
+	public function getData()
 	{
 		return $this->_data;
 	}
+
 	public function getDataKeys()
 	{
 		return array_is_list($this->_data) ? $this->_data : array_keys($this->_data);
 	}
 
+	/**
+	 * Returns the table row (keyed tables) or the key itself (flat lists) when the key exists,
+	 * false otherwise. Note that "0" is a valid key (e.g. society code 0 = public domain).
+	 */
 	public function findValue($key = null)
 	{
-		if (!$key) {
+		if ($key === null || $key === '' || $key === false) {
+			return false;
+		}
+		if (is_int($key)) {
+			$key = (string) $key;
+		}
+		if (!is_string($key)) {
 			return false;
 		}
 
@@ -42,8 +53,8 @@ abstract class BaseLookupTable extends Root
 		}
 
 		// flat array
-		if (in_array($key, $this->_data)) {
-			return $key;
+		if (in_array($key, $this->_data, true) || in_array(trim($key), $this->_data, true)) {
+			return trim($key);
 		}
 		return false;
 	}

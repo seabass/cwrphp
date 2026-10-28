@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class IND extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $INS;
 
 	public function __construct(
@@ -93,50 +94,26 @@ final class IND extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.24 IND)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::record(1)->rr()
+				->describe('If provided, IND records must follow an INS or IND record.')
+				->check(function (IND $r) {
+					$previous = $r->getPreviousRecord();
+					return $previous && in_array($previous->getRecordType(), ['INS', 'IND'], true);
+				}),
 
+			Edit::field(1, 'InstrumentCode')->rr()
+				->describe('Instrument Code must be entered and must match an entry in the Instrument Table.')
+				->mustBeEntered()->mustMatchLookup(),
 
-		/*
-		 * 1. Edit has been removed.
-		 */
-
-		/*
-		 * 2. Edit has been removed.
-		 */
-
-		/*
-		 * 3. Edit has been removed.
-		 */
-
-		/*
-		 * 4. Edit has been removed.
-		 */
-
-		/*
-		 * 5. Edit has been removed.
-		 */
-
-		/*
-		 * 6. Edit has been removed.
-		 */
-
-		/*
-		 * 7. If InstrumentCode Instrumentation Type and/or IND records exist, the Instrumentation Description will be ignored. (FR)
-		 */
-
-
-
+			Edit::field(2, 'NumberOfPlayers')->rr()
+				->describe('Number of Players must be numeric.')
+				->mustBeNumeric(),
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

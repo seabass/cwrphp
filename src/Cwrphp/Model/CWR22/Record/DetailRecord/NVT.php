@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NVT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $VER;
 
 	public function __construct(
@@ -95,55 +97,26 @@ final class NVT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.30 NVT)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::record(1)->rr()
+				->describe('If Record Type is NVT, this record must contain the title for the work described in the immediately preceding VER.')
+				->check(function (NVT $r) {
+					$previous = $r->getPreviousRecord();
+					return $previous && $previous->getRecordType() === 'VER';
+				}),
 
+			Edit::field(1, 'Title')->rr()
+				->describe('Title must be entered.')
+				->mustBeEntered(),
 
-		// TODO: Validation suppression
-
-		/**
-		 * 1. Title must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "Title",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Title must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
-
-
-		/**
-		 * 2. If Language Code is entered, it must match an entry in the Language Code Table. (RR)
-		 */
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-
-
+			Edit::field(2, 'LanguageCode')->rr()
+				->describe('If Language Code is entered, it must match an entry in the Language Code Table.')
+				->mustMatchLookup(),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

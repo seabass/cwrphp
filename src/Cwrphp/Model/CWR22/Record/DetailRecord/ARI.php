@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class ARI extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -155,47 +156,30 @@ final class ARI extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.28 ARI)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::record(1)->rr()
+				->describe('Either Work # or Note must be entered.')
+				->check(fn(ARI $r) => !$r->field('WorkNumber')->isEmpty() || !$r->field('Note')->isEmpty()),
 
+			Edit::field(1, 'SocietyNumber')->rr()
+				->describe('Society # must be entered and must match an entry in the Society Code table or "000".')
+				->mustBeEntered()
+				->check(fn(ARI $r) => $r->field('SocietyNumber')->getRawValue() === 0 || $r->field('SocietyNumber')->lookupMatches() === true),
 
-		// TODO: Validation suppression
+			Edit::field(2, 'TypeOfRight')->rr()
+				->describe('Type of right must be entered and must be a valid right or "ALL" for all.')
+				->mustBeEntered()
+				->check(fn(ARI $r) => $r->field('TypeOfRight')->getRawValue() === 'ALL' || $r->field('TypeOfRight')->lookupMatches() === true),
 
-		//Record Level Validation
-		/**
-		 * 1. Either Work # or Note must be entered. (RR)
-		 */
-
-		//Field Level Validation
-		/**
-		 * 1. Society # must be entered and must match an entry in the Society Code table or “000”. (RR)
-		 */
-
-
-		/**
-		 * 2. Type of right must be entered and must be a valid right or “ALL” for all. (RR)
-		 */
-
-
-		/**
-		 * 3. Subject Code must be entered if Note is not blank, and must match an entry in the Subject Code table. (RR)
-		 */
-
-
-
-
-
+			Edit::field(3, 'SubjectCode')->rr()
+				->describe('Subject Code must be entered if Note is not blank, and must match an entry in the Subject Code table.')
+				->when(fn(ARI $r) => !$r->field('Note')->isEmpty())
+				->mustBeEntered()->mustMatchLookup(),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

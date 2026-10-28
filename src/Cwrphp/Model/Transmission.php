@@ -190,7 +190,6 @@ abstract class Transmission extends \Cwrphp\Model\BaseStructure
 	{
 		$total_Records = 0;
 		foreach ($this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups'] as $Group) {
-			$total_Records += 2; // Count GRH and GRT for each Group
 			$total_Records += $Group->countRecords();
 		}
 

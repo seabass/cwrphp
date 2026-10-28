@@ -8,8 +8,8 @@ use Cwrphp\TransmissionApp;
 use Cwrphp\LookupProcessor;
 
 /**
- * Builds the "Megalovania" example transmission used by tests/example-01-basic.php,
- * with a fixed creation date so output is deterministic.
+ * Builds the "Megalovania" example transmission (a spec-valid NWR registration) used by
+ * tests/example-01-basic.php, with a fixed creation date so output is deterministic.
  */
 final class ExampleTransmissionBuilder
 {
@@ -57,33 +57,36 @@ final class ExampleTransmissionBuilder
 			->setMusicalWorkDistribution("POP")
 			->setTextMusicRelationship("MUS")
 			->setVersionType("ORI")
-			->setMusicArrangement("ORI")
-			->setLyricAdaptation("ORI")
 			->setCWRWorkType("PP")
 			->setGrandRightsIndicator(false)
 			->setPriorityFlag(true)
 		;
 
 		$SocietyCodes = new LookupProcessor('SocietyCode');
+		$ascap = $SocietyCodes->customSearch('findByCode', 'ASCAP');
+		$hfa = $SocietyCodes->customSearch('findByCode', 'HFA');
 
+		// Original publisher: owns 50% PR (writer keeps the other half) and 100% MR
 		$SPU = $NWR->createSPURecord();
 		$SPU
 			->setPublisherSequenceNumber(1)
 			->setInterestedPartyNumber(817344242)
 			->setPublisherName("Materia Collections")
 			->setPublisherType("E")
-			->setPRAffiliationSocietyNumber($SocietyCodes->customSearch('findByCode', 'ASCAP'))
-			->setPROwnershipShare(10000)
-			->setMRSociety($SocietyCodes->customSearch('findByCode', 'HFA'))
+			->setPublisherIPINameNumber(817344242)
+			->setPRAffiliationSocietyNumber($ascap)
+			->setPROwnershipShare(5000)
+			->setMRSociety($hfa)
 			->setMROwnershipShare(10000)
 		;
 
+		// Collects worldwide what it owns
 		$SPT = $SPU->createSPTRecord();
 		$SPT
 			->setPRCollectionShare(5000)
 			->setMRCollectionShare(10000)
-			->setSRCollectionShare(10000)
-			->setTISNumericCode("810")
+			->setSRCollectionShare(0)
+			->setTISNumericCode(2136)
 			->setInclusionExclusionIndicator("I")
 		;
 
@@ -94,11 +97,23 @@ final class ExampleTransmissionBuilder
 			->setWriterFirstName("Toby")
 			->setWriterDesignationCode("C")
 			->setWriterIPINameNumber(858132718)
-			->setPRAffiliationSocietyNumber($SocietyCodes->customSearch('findByCode', 'ASCAP'))
+			->setPRAffiliationSocietyNumber($ascap)
 			->setPROwnershipShare(5000)
-			->setMRSociety($SocietyCodes->customSearch('findByCode', 'HFA'))
-			->setMROwnershipShare(10000)
+			->setMRSociety($hfa)
+			->setMROwnershipShare(0)
 		;
+
+		$SWT = $SWR->createSWTRecord();
+		$SWT
+			->setPRCollectionShare(5000)
+			->setMRCollectionShare(0)
+			->setSRCollectionShare(0)
+			->setTISNumericCode(2136)
+			->setInclusionExclusionIndicator("I")
+		;
+
+		$PWR = $SWR->createPWRRecord();
+		$PWR->setPublisher($SPU);
 
 		return [
 			'app' => $app,
@@ -110,6 +125,8 @@ final class ExampleTransmissionBuilder
 				'SPU' => $SPU,
 				'SPT' => $SPT,
 				'SWR' => $SWR,
+				'SWT' => $SWT,
+				'PWR' => $PWR,
 				'GRT' => $Group->__getRecord('GRT'),
 				'TRL' => $Transmission->__getRecord('TRL'),
 			],

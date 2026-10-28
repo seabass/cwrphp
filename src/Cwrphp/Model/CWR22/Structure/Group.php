@@ -99,10 +99,10 @@ class Group extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 
 
 
-	// Deep count: we return the total number of Records in all TransactionGroupsf
+	// Physical records in this group: GRH + GRT + every transaction's header and detail records
 	public function countRecords()
 	{
-		$total_Records = 0;
+		$total_Records = 2;
 		foreach ($this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups'] as $TransactionGroup) {
 			$total_Records += $TransactionGroup->countRecords();
 		}

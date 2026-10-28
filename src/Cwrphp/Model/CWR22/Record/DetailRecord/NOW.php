@@ -12,14 +12,16 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
+use Cwrphp\Validation\Support\Shares;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class NOW extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $SOURCE_RECORD;
 
 	public function __construct(
@@ -134,66 +136,30 @@ final class NOW extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.31 NOW)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-		/**
-		 * 1. Writer Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "WriterLastName",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Writer Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+		return [
+			Edit::record(1)->rr()
+				->describe('This record must follow an EWT, VER, COM, NET, NCT, NVT that refers to a work written by the writer named here.')
+				->check(function (NOW $r) {
+					$previous = $r->getPreviousRecord();
+					return $previous && in_array($previous->getRecordType(), ['EWT', 'VER', 'COM', 'NET', 'NCT', 'NVT', 'NOW'], true);
+				}),
 
+			Edit::field(1, 'WriterLastName')->rr()
+				->describe('Writer Name must be entered.')
+				->mustBeEntered(),
 
+			Edit::field(2, 'LanguageCode')->fr()->default(null)
+				->describe('Language code, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
 
-		/**
-		 * 2. Language code, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-		$LookupProcessor_LanguageCode = new LookupProcessor('LanguageCode');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\When(
-				new Rules\In($LookupProcessor_LanguageCode->getDataKeys()),
-				true,
-				new Rules\Optional(),
-			),
-		]);
-
-
-		/**
-		 * 3. Writer Position, if entered, must be either “1” or “2”. (FR – default to “1”)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "WriterPosition",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Writer Position, if entered, must be either “1” or “2”. (FR – default to “1”)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In([1,2]),
-				new Rules\Optional(),
-			),
-		]);
-
-
-
-
-
+			Edit::field(3, 'WriterPosition')->fr()->default('1')
+				->describe('Writer Position, if entered, must be either "1" or "2".')
+				->mustBeIn(['1', '2']),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

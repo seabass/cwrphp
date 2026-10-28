@@ -8,8 +8,7 @@ use Cwrphp\Model;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
-use Cwrphp\LookupProcessor;
+use Cwrphp\Validation\Edit;
 
 /**
  * NPR: Performance Data in non-roman alphabet (CWR 2.2 Rev2, 5.20)
@@ -20,7 +19,6 @@ use Cwrphp\LookupProcessor;
 final class NPR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -182,45 +180,33 @@ final class NPR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.20 NPR)
 	 * ==============================================
 	 */
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
-		/*
-		 * 1. Edit has been removed.
-		 * 2. If Performing Artist IPI Name # is entered, it must match an entry on the IPI database. (FR - default to spaces)
-		 * 3. If Performing Artist IPI Base Number is entered, it must match an entry in the IPI database. (FR - default to spaces)
-		 */
+		return [
+			Edit::field(2, 'PerformingArtistIPINameNumber')->fr()->default(null)
+				->describe('If Performing Artist IPI Name # is entered, it must match an entry on the IPI database.')
+				->when(fn(NPR $r) => !$r->field('PerformingArtistIPINameNumber')->isEmpty())
+				->external('IPI database'),
 
-		/*
-		 * 4. Language code, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-		$LookupProcessor_Language = new LookupProcessor('Language');
-		$this->addFieldLevelValidationRule(4, [
-			"FieldName"		=> "LanguageCode",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Language code, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_Language->getDataKeys()),
-			),
-		]);
+			Edit::field(3, 'PerformingArtistIPIBaseNumber')->fr()->default(null)
+				->describe('If Performing Artist IPI Base Number is entered, it must match an entry in the IPI database.')
+				->when(fn(NPR $r) => !$r->field('PerformingArtistIPIBaseNumber')->isEmpty())
+				->external('IPI database'),
 
-		/*
-		 * 5. One of Performing Artist Name, Performance Language, or Performance Dialect must be entered. (RR)
-		 */
-		// TODO: record-level rule (cross-field)
+			Edit::field(4, 'LanguageCode')->fr()->default(null)
+				->describe('Language code, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
 
-		/*
-		 * 6. Performance Language, if entered, must be a valid code from the Language Code Table. (FR)
-		 */
-		$this->addFieldLevelValidationRule(6, [
-			"FieldName"		=> "PerformanceLanguage",
-			"ErrorLevel"	=> "FR",
-			"Description"	=> "Performance Language, if entered, must be a valid code from the Language Code Table. (FR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_Language->getDataKeys()),
-			),
-		]);
+			Edit::record(5)->rr()
+				->describe('One of Performing Artist Name, Performance Language, or Performance Dialect must be entered.')
+				->check(fn(NPR $r) => !$r->field('PerformingArtistName')->isEmpty() || !$r->field('PerformanceLanguage')->isEmpty() || !$r->field('PerformanceDialect')->isEmpty()),
+
+			Edit::field(6, 'PerformanceLanguage')->fr()->default(null)
+				->describe('Performance Language, if entered, must be a valid code from the Language Code Table.')
+				->mustMatchLookup(),
+		];
 	}
 }

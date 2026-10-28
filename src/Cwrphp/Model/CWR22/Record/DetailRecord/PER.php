@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -129,54 +130,34 @@ final class PER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.19 PER)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::field(1, 'PerformingArtistLastName')->rr()
+				->describe('Performing Artist Last Name must be entered.')
+				->mustBeEntered(),
 
-		/**
-		 * 1. Performing Artist Last Name must be entered. (RR)
-		 */
-		$this->addFieldLevelValidationRule(1, [
-			"FieldName"		=> "PerformingArtistLastName",
-			"ErrorLevel"	=> "TR",
-			"Description"	=> "Performing Artist Last Name must be entered. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\NotBlank(),
-			),
-		]);
+			Edit::field(2, 'PerformingArtistIPI')->fr()->default(null)
+				->describe('If Performing Artist IPI Name # is entered, it must match an entry on the IPI database.')
+				->when(fn($r) => !$r->field('PerformingArtistIPI')->isEmpty())
+				->external('IPI database'),
 
+			Edit::field(3, 'PerformingArtistIPIBaseNumber')->fr()->default(null)
+				->describe('If Performing Artist IPI Base Number is entered, it must match an entry in the IPI database.')
+				->when(fn($r) => !$r->field('PerformingArtistIPIBaseNumber')->isEmpty())
+				->external('IPI database'),
 
-		/**
-		 * 2. If Performing Artist IPI Name # is entered, it must match an entry on the IPI database. (FR - default to spaces)
-		 */
+			Edit::field(4, 'PerformingArtistLastName')->rr()
+				->describe('Performing Artist Last Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('PerformingArtistLastName')->getFormattedValue()))),
 
+			Edit::field(5, 'PerformingArtistFirstName')->rr()
+				->describe('If entered, Performing Artist First Name must contain only valid ASCII characters from within the Names section of the allowed CIS character set.')
+				->check(fn($r) => CharacterSets::isValidName(trim($r->field('PerformingArtistFirstName')->getFormattedValue()))),
 
-		/**
-		 * 3. If Performing Artist IPI Base Number is entered, it must match an entry in the IPI database. (FR - default to spaces)
-		 */
-
-
-		/**
-		 * 4. Performing Artist Last Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set (RR)
-		 */
-
-
-		/**
-		 * 5. If entered, Performing Artist First Name must contain only valid ASCII characters from within the ‘Names’ section of the allowed CIS character set (RR)
-		 */
-
-
-
-
+		];
 	}
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

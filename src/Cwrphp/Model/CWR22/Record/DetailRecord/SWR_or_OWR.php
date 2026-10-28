@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\Shares;
+use Cwrphp\Validation\Support\CharacterSets;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -503,25 +504,223 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * HELPERS
 	 * ==============================================
 	 */
 
-	public function applyStandardFieldLevelValidationRules()
+	public function isSWR(): bool
 	{
+		return $this->getRecordType() === 'SWR';
+	}
 
+	public function isOWR(): bool
+	{
+		return $this->getRecordType() === 'OWR';
+	}
 
-		// TODO: Validation suppression
+	/** Writer designation codes of creators (as opposed to arrangers, adapters, translators...). */
+	public const CREATOR_ROLES = ['C', 'CA', 'A'];
+	/** Writer designation codes that modify an existing work. */
+	public const MODIFIER_ROLES = ['AR', 'AD', 'SR', 'SA', 'TR'];
 
+	/** Territory records (SWT for SWR, OWT for OWR) in file order. */
+	public function getTerritoryRecords(): array
+	{
+		$key = $this->isSWR() ? 'SWTRecords' : 'OWTRecords';
+		$collection = $this->_data[Model::MODEL_TYPE_RECORD][$key] ?? null;
+		return $collection ? $collection->getArrayCopy() : [];
+	}
 
+	/** @return PWR[] */
+	public function getPWRRecords(): array
+	{
+		return $this->_data[Model::MODEL_TYPE_RECORD]['PWRRecords']->getArrayCopy();
+	}
 
+	public function hasOwnershipShares(): bool
+	{
+		return (int) $this->getPROwnershipShare() > 0 || (int) $this->getMROwnershipShare() > 0 || (int) $this->getSROwnershipShare() > 0;
+	}
+
+	public function hasCollectionShares(): bool
+	{
+		foreach ($this->getTerritoryRecords() as $t) {
+			if ($t->hasCollectionShares()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Society codes (PR, MR, SR) this writer is affiliated with. */
+	public function getAffiliations(): array
+	{
+		return array_values(array_filter([
+			$this->getPRAffiliationSocietyNumber(),
+			$this->getMRSociety(),
+			$this->getSRSociety(),
+		], fn($s) => is_int($s) && $s > 0));
+	}
+
+	/** All SWR/OWR records of this transaction in file order. */
+	public function getAllWriters(): array
+	{
+		return $this->TransactionGroup ? $this->TransactionGroup->getDetailRecordsOfType('SWR', 'OWR') : [$this];
 	}
 
 
 	/**
 	 * ==============================================
-	 * HELPERS
+	 * VALIDATION (CWR 2.2 Rev2, 5.9/5.10 SWR/OWR)
 	 * ==============================================
 	 */
+	public function edits(): array
+	{
+		$swr = fn(SWR_or_OWR $r) => $r->isSWR();
+		$owr = fn(SWR_or_OWR $r) => $r->isOWR();
 
+		return [
+			// ---------------- Record level
+			Edit::record(2)->tr()
+				->describe("Unless the total writers' ownership shares is equal to 100% for each right (that is, the work is unpublished), each SWR record must be followed by at least one PWR record.")
+				->when(function (SWR_or_OWR $r) {
+					if (!$r->isSWR()) {
+						return false;
+					}
+					$writers = $r->getAllWriters();
+					foreach (['getPROwnershipShare', 'getMROwnershipShare', 'getSROwnershipShare'] as $getter) {
+						if (!Shares::equalsWithinTolerance(Shares::sum($writers, $getter), Shares::FULL)) {
+							return true; // published for this right
+						}
+					}
+					return false;
+				})
+				->check(fn(SWR_or_OWR $r) => count($r->getPWRRecords()) > 0),
+
+			// ---------------- Field level
+			Edit::field(1, 'InterestedPartyNumber')->tr()
+				->describe('If Record Type is equal to SWR, Interested Party # must be entered.')
+				->when($swr)->mustBeEntered(),
+
+			Edit::field(2, 'InterestedPartyNumber')->tr()
+				->describe('Submitters must ensure that the Interested Party # is unique within their system for both current and past controlled parties.')
+				->when($swr)->external("the submitter's interested party database"),
+
+			Edit::field(3, 'WriterLastName')->tr()
+				->describe('If Record Type is equal to SWR or Writer Unknown Indicator is not equal to "Y", Writer Last Name must be entered.')
+				->when(fn(SWR_or_OWR $r) => $r->isSWR() || $r->getWriterUnknownIndicator() !== 'Y')
+				->mustBeEntered(),
+
+			Edit::field(4, 'WriterUnknownIndicator')->tr()
+				->describe('If Record Type is equal to SWR, Writer Unknown Indicator must be blank.')
+				->when($swr)->mustBeBlank(),
+
+			Edit::field(5, 'WriterUnknownIndicator')->fr()->default('N')
+				->describe('If Record Type is equal to OWR, and Writer Unknown Indicator is entered, it must be equal to Y or N.')
+				->when($owr)->mustBeIn(['Y', 'N']),
+
+			Edit::field(6, 'WriterLastName')->fr()->default(null)
+				->describe('If Record Type is equal to OWR, and Writer Unknown Indicator is equal to "Y", Writer Last Name must be blank.')
+				->when(fn(SWR_or_OWR $r) => $r->isOWR() && $r->getWriterUnknownIndicator() === 'Y')
+				->mustBeBlank(),
+
+			Edit::field(7, 'WriterDesignationCode')->tr()
+				->describe('For SWR records, Writer Designation Code must be entered.')
+				->when($swr)->mustBeEntered(),
+
+			Edit::field(8, 'WriterDesignationCode')->tr()
+				->describe('If entered, Writer Designation Code must match an entry in the Writer Designation table.')
+				->mustMatchLookup(),
+
+			Edit::field(9, 'WriterIPINameNumber')->fr()->default(null)
+				->describe('If entered, Writer IPI Name # must match a writer entry in the IPI database.')
+				->when(fn(SWR_or_OWR $r) => !$r->field('WriterIPINameNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(10, 'PRAffiliationSocietyNumber')->fr()->default(null)
+				->describe('If entered, PR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(11, 'PROwnershipShare')->tr()
+				->describe('PR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(12, 'MRSociety')->fr()->default(null)
+				->describe('If entered, MR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(13, 'MROwnershipShare')->tr()
+				->describe('MR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(14, 'SRSociety')->fr()->default(null)
+				->describe('If entered, SR Affiliation Society # must match an entry in the Society Code table.')
+				->mustMatchLookup(),
+
+			Edit::field(15, 'SROwnershipShare')->tr()
+				->describe('SR Ownership Share must be numeric. The value must also be between 00000 (0%) and 10000 (100.00%).')
+				->mustBeNumeric()->mustBeBetween(0, 10000),
+
+			Edit::field(16, 'ReversionaryIndicator')->fr()->default(null)
+				->describe('If entered, Reversionary Indicator must be equal to Y, N, or U.')
+				->mustBeIn(['Y', 'N', 'U']),
+
+			Edit::field(17, 'FirstRecordingRefusalIndicator')->fr()->default(null)
+				->describe('If entered, First Recording Refusal Ind must be equal to Y or N.')
+				->mustBeIn(['Y', 'N']),
+
+			Edit::field(18, 'WorkForHireIndicator')->fr()->default(null)
+				->describe("If entered, Work for Hire Indicator must be equal to 'Y' or 'N'.")
+				->mustBeIn(['Y', 'N']),
+
+			Edit::record(20)->tr()
+				->describe('When Version equals "MOD", if Writer Designation code equal "C" or "CA" or "A" and with zero shares, there must exist another SWR with non-zero shares and Writer Designation of "AR", "TR", "SA", "SR" or "AD".')
+				->when(function (SWR_or_OWR $r) {
+					$header = $r->getTransactionHeader();
+					return $header && method_exists($header, 'getVersionType') && $header->getVersionType() === 'MOD'
+						&& in_array($r->getWriterDesignationCode(), self::CREATOR_ROLES, true) && !$r->hasOwnershipShares();
+				})
+				->check(function (SWR_or_OWR $r) {
+					foreach ($r->getAllWriters() as $writer) {
+						if ($writer !== $r && $writer->hasOwnershipShares() && in_array($writer->getWriterDesignationCode(), self::MODIFIER_ROLES, true)) {
+							return true;
+						}
+					}
+					return false;
+				}),
+
+			Edit::field(21, 'TaxIDNumber')->fr()->default(0)
+				->describe('If entered, Tax ID must be numeric.')
+				->check(fn(SWR_or_OWR $r) => $r->field('TaxIDNumber')->isEmpty() || ctype_digit((string) $r->getTaxIDNumber())),
+
+			Edit::field(22, 'WriterIPIBaseNumber')->fr()->default(null)
+				->describe('If Writer IPI Base Number is entered, it must match an entry in the IPI database.')
+				->when(fn(SWR_or_OWR $r) => !$r->field('WriterIPIBaseNumber')->isEmpty())
+				->external('IPI database'),
+
+			Edit::field(24, 'USALicenseIndicator')->since(2.1)->fr()->default(null)
+				->describe('If USA License Ind is entered, it must match a value in the USA License Indicator table.')
+				->mustMatchLookup(),
+
+			Edit::field(27, 'WriterUnknownIndicator')->tr()->societies(Society::SGAE)
+				->describe('The Writer Unknown Indicator must not be set to "Y".')
+				->mustNotBeIn(['Y']),
+
+			Edit::field(28, 'WriterLastName')->tr()->societies(Society::SGAE)
+				->describe('The Writer Last Name must not be set to "Unknown" or any other name indicating the Writer is not known.')
+				->check(fn(SWR_or_OWR $r) => !preg_match('/^(UNKNOWN|UNKNOW|INCONNU|DESCONOCIDO|SCONOSCIUTO|UNBEKANNT|N\/?A|NONE|-+|\?+)$/i', trim((string) $r->getWriterLastName()))),
+
+			Edit::field(29, 'WriterLastName')->tr()
+				->describe('If entered, Writer Last Name must contain only valid ASCII characters from within the "Names" section of the allowed CIS character set.')
+				->check(fn(SWR_or_OWR $r) => CharacterSets::isValidName(trim($r->field('WriterLastName')->getFormattedValue()))),
+
+			Edit::field(30, 'WriterFirstName')->tr()
+				->describe('If entered, Writer First Name must contain only valid ASCII characters from within the "Names" section of the allowed CIS character set.')
+				->check(fn(SWR_or_OWR $r) => CharacterSets::isValidName(trim($r->field('WriterFirstName')->getFormattedValue()))),
+
+			Edit::field(31, 'WriterLastName')->rr()->societies(Society::SACEM)
+				->describe('If Record Type is OWR, the Writer Last Name must be entered, or else the Writer will be ignored.')
+				->when($owr)->mustBeEntered(),
+		];
+	}
 }

@@ -19,7 +19,6 @@ use Respect\Validation\Exceptions\NestedValidationException;
 final class SWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(

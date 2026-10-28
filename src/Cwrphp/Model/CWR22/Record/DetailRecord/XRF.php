@@ -12,14 +12,15 @@ use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Trait\PrefixHeader;
-use Respect\Validation\Rules;
+use Cwrphp\Validation\Edit;
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\Support\CharacterSets;
+use Cwrphp\Validation\Support\Identifiers;
 use Cwrphp\LookupProcessor;
-use Respect\Validation\Exceptions\NestedValidationException;
 
 final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	private $TransactionGroup;
 	private $NWR;
 
 	public function __construct(
@@ -39,7 +40,7 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Name"			=> "OrganisationCode",
 			"Start"			=> 20,
 			"Size"			=> 3,
-			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "Number assigned to the Organisation (e.g. Society, publisher, DSP etc...) which generated the Work Code. These values reside in the Transmitter Code Table, or can be “ISW” for ISWC or “ISR” for ISRC. Note: Do not use “000”or “099”.",
 		]);
@@ -130,65 +131,30 @@ final class XRF extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	/**
 	 * ==============================================
-	 * VALIDATION
+	 * VALIDATION (CWR 2.2 Rev2, 5.31 XRF)
 	 * ==============================================
 	 */
-
-	public function applyStandardFieldLevelValidationRules()
+	public function edits(): array
 	{
+		return [
+			Edit::field(1, 'OrganisationCode')->rr()
+				->describe('Organisation Code must be entered and must match an entry in the Transmitter Code Table (a CWR sender code or a CISAC society code).')
+				->mustBeEntered()
+				->check(function (XRF $r) {
+					$code = strtoupper(trim((string) $r->field('OrganisationCode')->getRawValue()));
+					if (ctype_digit($code)) {
+						return (new \Cwrphp\LookupProcessor('SocietyCode'))->findValue($code) !== false;
+					}
+					return (new \Cwrphp\LookupProcessor('SenderID'))->customSearch('findByCode', $code) !== false;
+				}),
 
+			Edit::field(2, 'IdentifierType')->rr()
+				->describe('Identifier Type must be entered and must be equal to W, R, or P.')
+				->mustBeEntered()->mustBeIn(['W', 'R', 'P']),
 
-		/**
-		 * 1. Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)
-		 */
-		$LookupProcessor_SenderId = new LookupProcessor('SenderID');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "OrganisationCode",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Organisation Code must be entered and must match an entry in the Transmitter Code Table. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_SenderId->getDataKeys()),
-			),
-		]);
-		
-
-		/**
-		 * 2. Identifier Type must be entered and must be equal to W, R, or P. (RR)
-		 */
-		$LookupProcessor_IdentifierType = new LookupProcessor('IdentifierType');
-		$this->addFieldLevelValidationRule(2, [
-			"FieldName"		=> "IdentifierType",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Identifier Type must be entered and must be equal to W, R, or P. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_IdentifierType->getDataKeys()),
-			),
-		]);
-
-
-		/**
-		 * 3. Validity Indicator must be entered and must be equal to Y, N or U. (RR)
-		 */
-		$LookupProcessor_IdentifierValidity = new LookupProcessor('IdentifierValidity');
-		$this->addFieldLevelValidationRule(3, [
-			"FieldName"		=> "IdentifierValidity",
-			"ErrorLevel"	=> "RR",
-			"Description"	=> "Validity Indicator must be entered and must be equal to Y, N or U. (RR)",
-			"Rules"			=> new Rules\AllOf(
-				new Rules\In($LookupProcessor_IdentifierValidity->getDataKeys()),
-			),
-		]);
-
-
-
-
+			Edit::field(3, 'Validity')->rr()
+				->describe('Validity Indicator must be entered and must be equal to Y, N or U.')
+				->mustBeEntered()->mustBeIn(['Y', 'N', 'U']),
+		];
 	}
-
-
-	/**
-	 * ==============================================
-	 * HELPERS
-	 * ==============================================
-	 */
-
 }

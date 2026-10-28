@@ -58,6 +58,13 @@ class DataElement
 	/** Lookup codes that are numeric on file (zero-filled), e.g. society codes, TIS codes */
 	private bool $LookupNumeric = false;
 
+	/**
+	 * Implied decimal places of a numeric field: an int for a fixed number of places, or a
+	 * string naming a file-level setting (CRD: "amount" = SDN-11, "percentage" = SDN-12).
+	 * Null when the field has no implied decimals.
+	 */
+	private $Decimals = null;
+
 	public function __construct(array $data = [])
 	{
 		$this->Format = new FormatData();
@@ -66,7 +73,7 @@ class DataElement
 		$this->key = $data['key'] ?? null;
 
 		// LookupTable and Format must come before Value so parsing works
-		$fields = ['LookupTable', 'LookupNumeric', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
+		$fields = ['LookupTable', 'LookupNumeric', 'Decimals', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
 		foreach ($fields as $field) {
 			if (!array_key_exists($field, $data)) {
@@ -137,6 +144,11 @@ class DataElement
 		$this->LookupNumeric = (bool) $value;
 	}
 
+	public function setDecimals($value)
+	{
+		$this->Decimals = $value;
+	}
+
 	public function setValue($value)
 	{
 		$this->Value = $this->parseValue($value);
@@ -191,6 +203,10 @@ class DataElement
 				return self::parseNumeric($value);
 
 			case FormatData::FORMAT_TYPE_TIME:
+				// A 4-character time field holds HHMM (CRD exploitation time)
+				if ($this->Size === 4 && is_string($value) && preg_match('/^(\d{2})(\d{2})$/', $value, $m)) {
+					return ((int) $m[1] * 3600) + ((int) $m[2] * 60);
+				}
 				return self::parseTime($value);
 
 			case FormatData::FORMAT_TYPE_LOOKUP:
@@ -346,6 +362,10 @@ class DataElement
 	public function isLookupNumeric()
 	{
 		return $this->LookupNumeric;
+	}
+	public function getDecimals()
+	{
+		return $this->Decimals;
 	}
 	public function hasDynamicValue()
 	{

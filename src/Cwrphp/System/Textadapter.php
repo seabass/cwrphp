@@ -116,6 +116,12 @@ class Textadapter extends \Cwrphp\Root
 	/** @var RecordLine[] */
 	private array $Lines = [];
 
+	/**
+	 * Fixed record length. When set, every line is padded with blanks to this length
+	 * (CRD files are fixed-length; CWR lines end after the last field).
+	 */
+	private ?int $RecordLength = null;
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -124,6 +130,35 @@ class Textadapter extends \Cwrphp\Root
 	public function getLines()
 	{
 		return $this->Lines;
+	}
+
+	public function setRecordLength(?int $length)
+	{
+		$this->RecordLength = $length;
+		return $this;
+	}
+
+	public function getRecordLength(): ?int
+	{
+		return $this->RecordLength;
+	}
+
+	/** Length of the longest line collected so far (undecorated). */
+	public function getLongestLineLength(): int
+	{
+		$max = 0;
+		foreach ($this->Lines as $line) {
+			$max = max($max, strlen($line->getDataText()));
+		}
+		return $max;
+	}
+
+	private function pad(string $text): string
+	{
+		if ($this->RecordLength !== null && strlen($text) < $this->RecordLength) {
+			return str_pad($text, $this->RecordLength, ' ');
+		}
+		return $text;
 	}
 
 	/**
@@ -159,8 +194,6 @@ class Textadapter extends \Cwrphp\Root
 			return;
 		}
 
-		$Collection_class = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\GenericDataStructure\\Collection';
-
 		foreach ($Exportables['Traversable'] as [$ModelType, $ModelName]) {
 			if (!in_array($ModelType, [Model::MODEL_TYPE_STRUCTURE, Model::MODEL_TYPE_RECORD])) {
 				throw new StructureException('Bad ModelType [' . $ModelType . '] in exportables');
@@ -174,7 +207,7 @@ class Textadapter extends \Cwrphp\Root
 				continue; // optional sub-record not present
 			}
 
-			if ($Data instanceof $Collection_class) {
+			if ($Data instanceof \ArrayObject) {
 				foreach ($Data as $subModel) {
 					if ($subModel) {
 						$this->processModelExportables($subModel, $depth + 1);
@@ -211,7 +244,7 @@ class Textadapter extends \Cwrphp\Root
 	{
 		$Text = "";
 		foreach ($this->getLines() as $RecordLine) {
-			$Text .= $RecordLine->getDataText() . PHP_EOL;
+			$Text .= $this->pad($RecordLine->getDataText()) . PHP_EOL;
 		}
 		return $Text;
 	}
@@ -220,9 +253,11 @@ class Textadapter extends \Cwrphp\Root
 	{
 		$Text = "";
 		foreach ($this->getLines() as $RecordLine) {
+			$plainLength = strlen($RecordLine->getDataText());
 			$RecordLine->setPrefixCallbackFn('getColorStart');
 			$RecordLine->setSuffixCallbackFn('getColorEnd');
-			$Text .= $RecordLine->getDataText() . PHP_EOL;
+			$padding = $this->RecordLength !== null && $plainLength < $this->RecordLength ? str_repeat(' ', $this->RecordLength - $plainLength) : '';
+			$Text .= $RecordLine->getDataText() . $padding . PHP_EOL;
 		}
 		return $Text;
 	}

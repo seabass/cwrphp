@@ -8,7 +8,13 @@ use Cwrphp\Root;
 use Cwrphp\Exception\LookupException;
 
 /**
- * Front door to a lookup table (Model\CWR22\LookupTable\*).
+ * Front door to a lookup table.
+ *
+ * A plain table name ("Currency") resolves in the lookup namespace of the configured CWR
+ * version (Model\CWR22\LookupTable). A namespaced name ("CRD22\DistributionCategory")
+ * resolves in that format's namespace first (Model\CRD22\LookupTable) and falls back to
+ * the shared CWR tables, so a CRD record can name every table it uses the same way
+ * whether the table is CRD-specific (DistributionCategory) or shared (Currency, Tis).
  *
  * Table instances are shared: the large tables (TIS, Sender IDs) are built once
  * per process instead of once per field.
@@ -24,15 +30,44 @@ class LookupProcessor extends Root
 	{
 		parent::__construct();
 
-		$fqcn = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\LookupTable\\' . $table;
+		$fqcn = $this->resolve($table);
+		if ($fqcn === null) {
+			throw new LookupException("Unknown lookup table [{$table}]");
+		}
 
 		if (!isset(self::$instances[$fqcn])) {
-			if (!class_exists($fqcn)) {
-				throw new LookupException("Unknown lookup table [{$table}]");
-			}
 			self::$instances[$fqcn] = new $fqcn();
 		}
 		$this->LookupTable = self::$instances[$fqcn];
+	}
+
+	/**
+	 * Fully qualified class name of a lookup table, or null when no candidate exists.
+	 */
+	private function resolve(string $table): ?string
+	{
+		$candidates = [];
+		if (str_contains($table, '\\')) {
+			$pos = strrpos($table, '\\');
+			$namespace = substr($table, 0, $pos);
+			$name = substr($table, $pos + 1);
+			$candidates[] = 'Cwrphp\\Model\\' . $namespace . '\\LookupTable\\' . $name;
+			$table = $name;
+		}
+		$candidates[] = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\LookupTable\\' . $table;
+
+		foreach ($candidates as $fqcn) {
+			if (class_exists($fqcn)) {
+				return $fqcn;
+			}
+		}
+		return null;
+	}
+
+	/** Whether a table of that name can be resolved. */
+	public static function exists(string $table): bool
+	{
+		return (new \ReflectionClass(self::class))->newInstanceWithoutConstructor()->resolve($table) !== null;
 	}
 
 	/** Drop cached table instances (useful in tests or after regenerating tables). */

@@ -11,19 +11,9 @@
 
 namespace Cwrphp\Model\CWR22\GenericDataStructure;
 
-use Cwrphp\Root;
-
-class Collection extends \ArrayObject
+/**
+ * Kept for backwards compatibility; the implementation lives in \Cwrphp\Model\Collection.
+ */
+class Collection extends \Cwrphp\Model\Collection
 {
-	public function first()
-	{
-		return $this->offsetExists(0) ? $this->offsetGet(0) : null;
-	}
-
-	public function last()
-	{
-		$last = $this->count() - 1;
-
-		return $this->offsetExists($last) ? $this->offsetGet($last) : null;
-	}
 }

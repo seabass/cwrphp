@@ -45,6 +45,8 @@ final class TransmissionValidator
 		$this->validateRecord($transmission->__getRecord('TRL'), $ctx, $report);
 
 		$this->runEdits(StructuralEdits::fileEdits(), $transmission, $ctx, $report);
+		$this->runEdits($this->profileFileEdits($ctx), $transmission, $ctx, $report);
+		$this->runEdits($this->bind($ctx->getExtraEdits('FILE'), 'FILE'), $transmission, $ctx, $report);
 
 		return $report;
 	}
@@ -89,6 +91,27 @@ final class TransmissionValidator
 	}
 
 	/**
+	 * File level edits contributed by the society profiles in force: accepted versions.
+	 *
+	 * @return Edit[]
+	 */
+	private function profileFileEdits(ValidationContext $ctx): array
+	{
+		$edits = [];
+		foreach ($ctx->getProfiles() as $profile) {
+			if (!$profile->getAcceptedVersions()) {
+				continue;
+			}
+			$edits[] = Edit::file(1)->er()
+				->describe(sprintf('%s accepts %s.', $profile->getName(), implode(', ', array_map('strval', $profile->getAcceptedVersions()))))
+				->check(fn($t, ValidationContext $c) => $profile->accepts($c->getFormatVersion()) ? true : sprintf('%s does not accept %s', $profile->getName(), $c->getFormatVersion()))
+				->source($profile->getName())
+				->forRecordType('FILE');
+		}
+		return $edits;
+	}
+
+	/**
 	 * All field/record edits for a record, bound to its record type, plus user-added edits.
 	 *
 	 * @return Edit[]
@@ -99,6 +122,12 @@ final class TransmissionValidator
 		$edits = $this->bind(method_exists($record, 'edits') ? $record->edits() : [], $type);
 		if ($ctx) {
 			$edits = array_merge($edits, $this->bind($ctx->getExtraEdits($type), $type));
+			foreach ($edits as $i => $edit) {
+				$override = $edit->getSource() === null ? $ctx->getDefaultOverride($edit->getSpecId()) : null;
+				if ($override !== null) {
+					$edits[$i] = $edit->withDefault($override[0]);
+				}
+			}
 		}
 		return $edits;
 	}

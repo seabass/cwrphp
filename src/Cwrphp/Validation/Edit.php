@@ -51,6 +51,8 @@ final class Edit
 	private ?Validatable $rule = null;
 	/** CWR version that introduced the field/edit; skipped for older files */
 	private ?float $since = null;
+	/** Origin of a non-spec edit (society profile name); prefixes the id */
+	private ?string $source = null;
 
 	private function __construct(string $scope, $number, ?string $fieldKey = null)
 	{
@@ -186,6 +188,28 @@ final class Edit
 		return $this->since;
 	}
 
+	/** Mark the edit as coming from a society profile or house rule; the id becomes "SOURCE:TYPE-Fn". */
+	public function source(string $source): self
+	{
+		$clone = clone $this;
+		$clone->source = $source;
+		return $clone;
+	}
+
+	public function getSource(): ?string
+	{
+		return $this->source;
+	}
+
+	/** A copy of this edit with another FR default. */
+	public function withDefault($value): self
+	{
+		$clone = clone $this;
+		$clone->default = $value;
+		$clone->hasDefault = true;
+		return $clone;
+	}
+
 	/** Bind to the record type the edit was collected from. Returns a bound clone. */
 	public function forRecordType(string $recordType): self
 	{
@@ -284,6 +308,12 @@ final class Edit
 	// --- getters
 
 	public function getId(): string
+	{
+		return ($this->source !== null ? $this->source . ':' : '') . ($this->recordType ?? '???') . '-' . $this->scope . $this->number;
+	}
+
+	/** The id without the source prefix ("SPU-F13"). */
+	public function getSpecId(): string
 	{
 		return ($this->recordType ?? '???') . '-' . $this->scope . $this->number;
 	}

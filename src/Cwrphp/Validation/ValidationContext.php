@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Cwrphp\Validation;
 
+use Cwrphp\Validation\Profile\FormatVersion;
+use Cwrphp\Validation\Profile\ProfileRegistry;
+use Cwrphp\Validation\Profile\SocietyProfile;
+
 /**
  * Everything an edit may need beyond its own subject: which society will receive the
  * file (activates society-specific edits), the whole transmission (cross-record edits),
@@ -30,12 +34,21 @@ final class ValidationContext
 
 	/** CWR version of the file being validated (2.1, 2.2); null = unknown, all edits apply */
 	private ?float $fileVersion = null;
+	/** Revision within the version (HDR Revision, 2.2+); null = unknown */
+	private ?int $fileRevision = null;
+	/** Exchange format of the file (CWR, later CRD) */
+	private string $format = FormatVersion::CWR;
+
+	/** Society profiles in force; loaded from the registry for the receiving societies unless set explicitly */
+	private ?array $profiles = null;
+	private ?ProfileRegistry $profileRegistry = null;
 
 	public static function forTransmission($transmission): self
 	{
 		$ctx = new self();
 		$ctx->transmission = $transmission;
 		$ctx->fileVersion = self::detectFileVersion($transmission);
+		$ctx->fileRevision = self::detectFileRevision($transmission);
 		if (method_exists($transmission, 'getReceiverSocietyCode')) {
 			$code = Society::code($transmission->getReceiverSocietyCode());
 			if ($code !== null) {
@@ -50,6 +63,7 @@ final class ValidationContext
 		$this->transmission = $transmission;
 		if ($this->fileVersion === null) {
 			$this->fileVersion = self::detectFileVersion($transmission);
+			$this->fileRevision = self::detectFileRevision($transmission);
 		}
 		return $this;
 	}
@@ -68,6 +82,93 @@ final class ValidationContext
 	public function getFileVersion(): ?float
 	{
 		return $this->fileVersion;
+	}
+
+	public function setFileRevision(?int $revision): self
+	{
+		$this->fileRevision = $revision;
+		return $this;
+	}
+
+	public function getFileRevision(): ?int
+	{
+		return $this->fileRevision;
+	}
+
+	public function setFormat(string $format): self
+	{
+		$this->format = strtoupper($format);
+		return $this;
+	}
+
+	public function getFormat(): string
+	{
+		return $this->format;
+	}
+
+	/** Format, version and revision of the file as one value. */
+	public function getFormatVersion(): FormatVersion
+	{
+		return new FormatVersion($this->format, $this->fileVersion, $this->fileRevision);
+	}
+
+	/** HDR Revision when the file carries one (CWR 2.2+). */
+	public static function detectFileRevision($transmission): ?int
+	{
+		if (!$transmission || !method_exists($transmission, '__getRecord')) {
+			return null;
+		}
+		$hdr = $transmission->__getRecord('HDR');
+		if ($hdr && $hdr->hasField('Revision') && !$hdr->field('Revision')->isEmpty()) {
+			$v = $hdr->field('Revision')->getRawValue();
+			return is_int($v) ? $v : null;
+		}
+		return null;
+	}
+
+	// --- society profiles
+
+	/** Use a specific registry (default: the built-in profiles). */
+	public function setProfileRegistry(?ProfileRegistry $registry): self
+	{
+		$this->profileRegistry = $registry;
+		$this->profiles = null;
+		return $this;
+	}
+
+	public function getProfileRegistry(): ProfileRegistry
+	{
+		return $this->profileRegistry ?? ($this->profileRegistry = ProfileRegistry::builtIn());
+	}
+
+	/** Replace the profiles in force (bypasses the registry). */
+	public function setProfiles(SocietyProfile ...$profiles): self
+	{
+		$this->profiles = array_values($profiles);
+		return $this;
+	}
+
+	public function addProfile(SocietyProfile $profile): self
+	{
+		$this->profiles = $this->getProfiles();
+		$this->profiles[] = $profile;
+		return $this;
+	}
+
+	/** Disable all society profiles (spec edits only). */
+	public function withoutProfiles(): self
+	{
+		$this->profiles = [];
+		return $this;
+	}
+
+	/** @return SocietyProfile[] */
+	public function getProfiles(): array
+	{
+		if ($this->profiles === null) {
+			return $this->getProfileRegistry()->forReceivers($this->receivingSocieties);
+		}
+		return $this->profiles;
 	}
 
 	/**
@@ -183,9 +284,34 @@ final class ValidationContext
 
 	public function isSuppressed(Edit $edit): bool
 	{
-		return isset($this->suppressed[strtoupper($edit->getId())])
+		if (isset($this->suppressed[strtoupper($edit->getId())])
+			|| isset($this->suppressed[strtoupper($edit->getSpecId())])
 			|| isset($this->suppressed[(string) $edit->getNumber()])
-			|| isset($this->suppressed[strtoupper($edit->getRecordType() . '-' . $edit->getNumber())]);
+			|| isset($this->suppressed[strtoupper($edit->getRecordType() . '-' . $edit->getNumber())])) {
+			return true;
+		}
+		if ($edit->getSource() === null) {
+			$fv = $this->getFormatVersion();
+			foreach ($this->getProfiles() as $profile) {
+				if (isset($profile->suppressedIds($fv)[strtoupper($edit->getSpecId())])) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Replacement FR default from a profile for a spec edit id, if any. */
+	public function getDefaultOverride(string $specId)
+	{
+		$fv = $this->getFormatVersion();
+		foreach ($this->getProfiles() as $profile) {
+			$overrides = $profile->defaultOverrides($fv);
+			if (array_key_exists(strtoupper($specId), $overrides)) {
+				return [$overrides[strtoupper($specId)]];
+			}
+		}
+		return null;
 	}
 
 	// --- user-added edits
@@ -202,6 +328,13 @@ final class ValidationContext
 	/** @return Edit[] */
 	public function getExtraEdits(string $recordType): array
 	{
-		return array_merge($this->extraEdits['*'] ?? [], $this->extraEdits[strtoupper($recordType)] ?? []);
+		$type = strtoupper($recordType);
+		$everyRecord = in_array($type, ['FILE', 'PFX'], true) ? [] : ($this->extraEdits['*'] ?? []);
+		$edits = array_merge($everyRecord, $this->extraEdits[$type] ?? []);
+		$fv = $this->getFormatVersion();
+		foreach ($this->getProfiles() as $profile) {
+			$edits = array_merge($edits, $profile->extraEdits($recordType, $fv));
+		}
+		return $edits;
 	}
 }

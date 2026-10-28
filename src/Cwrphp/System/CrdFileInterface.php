@@ -5,22 +5,25 @@ declare(strict_types=1);
 namespace Cwrphp\System;
 
 use Cwrphp\LookupProcessor;
-use Cwrphp\Model\CRD22\Structure\Transmission;
-use Cwrphp\Model\CRD22\Record\BaseRecord;
+use Cwrphp\Model\Crd\Structure\Transmission;
+use Cwrphp\Model\Crd\Record\BaseRecord;
 use Cwrphp\Exception\ParseException;
 use Cwrphp\Exception\StructureException;
+use Cwrphp\Exception\ConfigurationException;
 
 /**
- * File naming and parsing of CRD files.
+ * File naming and parsing of CRD files (all implemented versions).
  *
- * Filename (CIS guidelines for EDI 2.1, SR09-0081 3.1; CRD 2.2 Rev0 1.3):
- *   CRD yyyymmdd hhmmss RRR SSS . vvv
+ * Filename (CIS guidelines for EDI 2.1, SR09-0081 3.1; CRD 2.2 Rev0 1.3; CRD 3.0 Rev5 1.3):
+ *   CRD yyyymmdd hhmmss RRR SSS [free text] . vvv
  *   CRD   sub-system
  *   yyyymmddhhmmss  creation date and time
  *   RRR   receiving society code ("ALL" for all societies), or the 11-digit IPI name
  *         number of a receiving publisher
  *   SSS   sending society code
- *   vvv   CRD version: 022 for this specification
+ *   text  optional free form text, up to 25 characters (CRD 3.0 Rev5)
+ *   vvv   CRD version: "022" for 2.2; "30r" for 3.0 revision r (the 3.0 Rev5 examples use
+ *         ".304"); "030" is also read as 3.0
  *
  * Parsing follows the forward-reference model: control records open/close groups, a
  * transaction header starts a transaction, and detail records attach to the current
@@ -28,6 +31,12 @@ use Cwrphp\Exception\StructureException;
  */
 class CrdFileInterface extends \Cwrphp\Root
 {
+	/** Transmission classes per CRD version. */
+	public const TRANSMISSION_CLASSES = [
+		'2.2' => \Cwrphp\Model\CRD22\Structure\Transmission::class,
+		'3.0' => \Cwrphp\Model\CRD30\Structure\Transmission::class,
+	];
+
 	private ?Transmission $Transmission = null;
 
 	private string $FilenameBase = '';
@@ -37,7 +46,8 @@ class CrdFileInterface extends \Cwrphp\Root
 	private string $ReceiverCode = '';
 	private string $SenderCode = '';
 	private ?float $Version = null;
-	/** Free text after the sender code (allowed by CRD 3.0 Rev5), kept when parsing */
+	private ?int $Revision = null;
+	/** Free form text after the sender code (CRD 3.0 Rev5), kept when parsing, written when set */
 	private string $FilenameSuffix = '';
 
 	// --- parser state
@@ -72,12 +82,28 @@ class CrdFileInterface extends \Cwrphp\Root
 		return $this->Transmission;
 	}
 
-	public function createTransmission(): Transmission
+	/** Versions this parser can create transmissions for. */
+	public static function getImplementedVersions(): array
 	{
-		if ($this->Version !== null && $this->Version !== Transmission::VERSION) {
-			throw new \Cwrphp\Exception\ConfigurationException(sprintf('CRD version %.1f is not implemented (only %.1f)', $this->Version, Transmission::VERSION));
+		return array_map('floatval', array_keys(self::TRANSMISSION_CLASSES));
+	}
+
+	/**
+	 * Create a Transmission for the version detected from the file name (default: the
+	 * latest implemented version). An explicit version overrides the file name.
+	 */
+	public function createTransmission(?float $version = null): Transmission
+	{
+		$version = $version ?? $this->Version ?? max(self::getImplementedVersions());
+		$key = sprintf('%.1f', $version);
+		if (!isset(self::TRANSMISSION_CLASSES[$key])) {
+			throw new ConfigurationException(sprintf('CRD version %s is not implemented (available: %s)', $key, implode(', ', array_keys(self::TRANSMISSION_CLASSES))));
 		}
-		$this->Transmission = new Transmission();
+		$class = self::TRANSMISSION_CLASSES[$key];
+		$this->Transmission = new $class();
+		if ($this->Revision !== null && in_array($this->Revision, $class::REVISIONS, true)) {
+			$this->Transmission->setRevision($this->Revision);
+		}
 		return $this->Transmission;
 	}
 
@@ -99,7 +125,7 @@ class CrdFileInterface extends \Cwrphp\Root
 
 	/**
 	 * ==============================================
-	 * GETTERS
+	 * GETTERS / SETTERS
 	 * ==============================================
 	 */
 	public function getFilenameBase()
@@ -130,6 +156,10 @@ class CrdFileInterface extends \Cwrphp\Root
 	{
 		return $this->Version;
 	}
+	public function getRevision(): ?int
+	{
+		return $this->Revision;
+	}
 	public function getFilenameSuffix(): string
 	{
 		return $this->FilenameSuffix;
@@ -143,6 +173,12 @@ class CrdFileInterface extends \Cwrphp\Root
 	public function setSenderCode(string $code)
 	{
 		$this->SenderCode = $code;
+		return $this;
+	}
+	/** Free form text appended to the file name (CRD 3.0 Rev5; at most 25 characters). */
+	public function setFilenameSuffix(string $text)
+	{
+		$this->FilenameSuffix = substr(preg_replace('/[^A-Za-z0-9 _-]/', '', $text), 0, 25);
 		return $this;
 	}
 
@@ -180,11 +216,21 @@ class CrdFileInterface extends \Cwrphp\Root
 			$this->ReceiverCode = $receiver === '' ? 'ALL' : $receiver;
 		}
 
-		$this->FilenameBase = 'CRD' . $date . $hms . self::formatCode($this->ReceiverCode) . self::formatCode($this->SenderCode);
-		$this->Version = Transmission::VERSION;
-		$this->FilenameExtension = sprintf('%03d', (int) round(Transmission::VERSION * 10));
+		$this->FilenameBase = 'CRD' . $date . $hms . self::formatCode($this->ReceiverCode) . self::formatCode($this->SenderCode) . $this->FilenameSuffix;
+		$this->Version = $this->Transmission->getVersion();
+		$this->Revision = $this->Transmission->getRevision();
+		$this->FilenameExtension = self::extensionFor($this->Version, $this->Revision);
 
 		return $this->getFilename();
+	}
+
+	/** File extension for a CRD version: "022" for 2.2 (the only revision), "30r" for 3.0 revision r. */
+	public static function extensionFor(float $version, int $revision = 0): string
+	{
+		if ($version < 3.0) {
+			return sprintf('%03d', (int) round($version * 10));
+		}
+		return sprintf('%02d%d', (int) round($version * 10), $revision);
 	}
 
 	/** Society codes are 3 digits; publisher IPI name numbers 11 digits; "ALL" stays. */
@@ -220,15 +266,21 @@ class CrdFileInterface extends \Cwrphp\Root
 		if (preg_match('/^CRD(\d{8})(\d{6})(.*)$/i', $base, $m)) {
 			$this->CreatedAt = \DateTimeImmutable::createFromFormat('YmdHis', $m[1] . $m[2]) ?: null;
 			$rest = $m[3];
+			// an 11-digit receiver (publisher IPNN) is preferred over a 3-digit one followed by digits of free text
 			if (preg_match('/^(ALL|\d{11}|\d{3})(\d{3})(.*)$/i', $rest, $r)) {
-				// ambiguity: 14 digits may be an 11-digit receiver + 3-digit sender (preferred) or 3 + 3 + suffix
 				$this->ReceiverCode = strtoupper($r[1]);
 				$this->SenderCode = $r[2];
 				$this->FilenameSuffix = $r[3];
 			}
 		}
 		if (preg_match('/^(\d)(\d)(\d)$/', $this->FilenameExtension, $m)) {
-			$this->Version = (float) ($m[1] . $m[2] . '.' . $m[3]);
+			if ($m[1] === '0') {
+				$this->Version = (float) ($m[2] . '.' . $m[3]); // "022" = 2.2
+				$this->Revision = null;
+			} else {
+				$this->Version = (float) ($m[1] . '.' . $m[2]); // "305" = 3.0 revision 5, "030" = 3.0
+				$this->Revision = (int) $m[3];
+			}
 		}
 
 		return $this->getFilename();
@@ -244,24 +296,39 @@ class CrdFileInterface extends \Cwrphp\Root
 	/** Parse a CRD file from a stream resource. The stream is closed afterwards. */
 	public function parseFileStream($stream): Transmission
 	{
-		if (!$this->Transmission) {
-			$this->createTransmission();
-		}
-		$this->resetParserState();
-
-		while (($RecordLine = fgets($stream)) !== false) {
-			$this->lineNumber++;
-			$this->parseLine($RecordLine);
-		}
+		$contents = stream_get_contents($stream);
 		fclose($stream);
+		return $this->parseString($contents === false ? '' : $contents);
+	}
 
-		return $this->Transmission;
+	/**
+	 * The CRD version and revision a file declares in its SDN version number (positions
+	 * 115-119 of the SDN record): "0220" = 2.2 Rev0, "0300"/"0301" = 3.0 Rev0/Rev1,
+	 * "03.05" = 3.0 Rev5. Returns [version, revision] or null when the file has no SDN.
+	 */
+	public static function detectVersion(string $contents): ?array
+	{
+		if (!preg_match('/^SDN.{111}(.{1,5})/m', $contents, $m)) {
+			return null;
+		}
+		$value = trim(str_replace("\r", '', $m[1]));
+		if (preg_match('/^(\d{2})\.(\d{2})$/', $value, $v)) {
+			return [(float) ((int) $v[1] . '.0'), (int) $v[2]];
+		}
+		if (preg_match('/^(\d)(\d)(\d)(\d)$/', $value, $v)) {
+			return [(float) ($v[2] . '.' . $v[3]), (int) $v[4]];
+		}
+		return null;
 	}
 
 	/** Parse a CRD file from a string. */
 	public function parseString(string $contents): Transmission
 	{
 		if (!$this->Transmission) {
+			$detected = self::detectVersion($contents);
+			if ($detected !== null) {
+				[$this->Version, $this->Revision] = $detected;
+			}
 			$this->createTransmission();
 		}
 		$this->resetParserState();
@@ -293,12 +360,20 @@ class CrdFileInterface extends \Cwrphp\Root
 		return null;
 	}
 
+	private function lookup(string $table): LookupProcessor
+	{
+		return new LookupProcessor($this->Transmission::NAMESPACE . '\\' . $table);
+	}
+
 	/**
 	 * Place one line of the file into the Transmission structure.
 	 * Returns the record the line was parsed into, or null if the line was skipped.
 	 */
 	public function parseLine(string $LineText)
 	{
+		if (!$this->Transmission) {
+			$this->createTransmission();
+		}
 		$LineText = rtrim($LineText, "\r\n\0");
 		if (trim($LineText) === '') {
 			return null; // blank lines are tolerated
@@ -308,7 +383,7 @@ class CrdFileInterface extends \Cwrphp\Root
 		}
 
 		$RecordType = strtoupper(substr($LineText, 0, 3));
-		$HeaderType = (new LookupProcessor('CRD22\\HeaderType'))->findValue($RecordType);
+		$HeaderType = $this->lookup('HeaderType')->findValue($RecordType);
 		if (!$HeaderType) {
 			return $this->fail("Unknown record type [{$RecordType}]");
 		}
@@ -344,7 +419,7 @@ class CrdFileInterface extends \Cwrphp\Root
 
 			case 'GRH':
 				$TransactionType = strtoupper(substr($LineText, 3, 3));
-				if (!(new LookupProcessor('CRD22\\TransactionType'))->findValue($TransactionType)) {
+				if (!$this->lookup('TransactionType')->findValue($TransactionType)) {
 					return $this->fail("GRH has unknown transaction type [{$TransactionType}]");
 				}
 				$this->currentGroup = $this->Transmission->createGroup($TransactionType);
@@ -384,7 +459,23 @@ class CrdFileInterface extends \Cwrphp\Root
 		$this->currentTransactionGroup = $this->currentGroup->createTransactionGroup();
 		$this->currentTransaction = $this->currentTransactionGroup->getTransaction();
 		$this->currentTransaction->parseData($LineText);
+
+		if ($RecordType === 'SDN') {
+			$this->adoptRevision($this->currentTransaction->getVersionNumber());
+		}
 		return $this->currentTransaction;
+	}
+
+	/** Align the transmission's revision with the SDN version number when the version knows it. */
+	private function adoptRevision($versionNumber): void
+	{
+		$class = get_class($this->Transmission);
+		if (method_exists($class, 'revisionForVersionNumber')) {
+			$revision = $class::revisionForVersionNumber(is_string($versionNumber) ? $versionNumber : null);
+			if ($revision !== null) {
+				$this->Transmission->setRevision($revision);
+			}
+		}
 	}
 
 	private function parseDetailRecord(string $RecordType, string $LineText)

@@ -109,7 +109,7 @@ final class SDN extends BaseTransactionHeaderRecord
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "CIS version number of the submitted file's data records. For CRD 2.2 Rev0 the value is \"0220\".",
-			"DefaultValue"	=> '0220',
+			"DynamicValue"	=> fn() => $this->getTransmission() ? $this->getTransmission()->getVersionNumber() : null,
 		]);
 		$this->_addField('RemittanceCurrency', [
 			"Name"			=> "Remittance currency",
@@ -250,6 +250,7 @@ final class SDN extends BaseTransactionHeaderRecord
 	}
 	public function setVersionNumber($value = null)
 	{
+		$this->field('VersionNumber')->disableDynamicValue();
 		$this->field('VersionNumber')->setValue($value);
 		return $this;
 	}

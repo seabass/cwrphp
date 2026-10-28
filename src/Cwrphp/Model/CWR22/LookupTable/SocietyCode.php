@@ -418,6 +418,10 @@ class SocietyCode extends \Cwrphp\Model\BaseLookupTable
 				'code' => 'ZIMURA',
 				'description' => 'ZIMBABWE',
 			],
+			'99' => [
+				'code' => 'NS',
+				'description' => 'No Society (CWR convention, not in the CISAC society list)',
+			],
 			'101' => [
 				'code' => 'SOCAN',
 				'description' => 'CANADA',

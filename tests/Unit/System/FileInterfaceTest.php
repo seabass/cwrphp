@@ -74,11 +74,24 @@ final class FileInterfaceTest extends TestCase
 		$fi->parseString("HDRPB817344242MATERIA COLLECTIONS\nGRHNWR0000102.200000000000\nSPU0000000000000001\n");
 	}
 
-	public function testOlderFileVersionFallsBackToNewestModel(): void
+	public function testEachImplementedVersionGetsItsOwnModel(): void
 	{
 		$fi = new FileInterface();
 		$fi->parseFilename('CW140001UN_LOU.V21');
-		$fi->createTransmission();
-		$this->assertSame(2.2, $fi->getModelVersionFallback());
+		$this->assertInstanceOf(\Cwrphp\Model\CWR21\Structure\Transmission::class, $fi->createTransmission());
+		$this->assertNull($fi->getModelVersionFallback());
+
+		$fi = new FileInterface();
+		$fi->parseFilename('CW250041RMM_000.V22');
+		$this->assertInstanceOf(\Cwrphp\Model\CWR22\Structure\Transmission::class, $fi->createTransmission());
+		$this->assertNull($fi->getModelVersionFallback());
+	}
+
+	public function testOlderFileVersionFallsBackToTheOldestNewerModel(): void
+	{
+		$fi = new FileInterface();
+		$fi->parseFilename('CW060001EMI_044.V20');
+		$this->assertInstanceOf(\Cwrphp\Model\CWR21\Structure\Transmission::class, $fi->createTransmission());
+		$this->assertSame(2.1, $fi->getModelVersionFallback());
 	}
 }

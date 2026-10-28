@@ -14,7 +14,7 @@ class WriterDesignationCode extends \Cwrphp\Model\BaseLookupTable
 		parent::__construct();
 
 		$this->setData([
-			'A ',
+			'A',
 			'AD',
 			'AR',
 			'C',

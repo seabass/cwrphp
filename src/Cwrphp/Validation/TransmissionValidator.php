@@ -67,7 +67,7 @@ final class TransmissionValidator
 		foreach ($transactionGroup->getDetailRecords() as $record) {
 			$this->validateRecord($record, $ctx, $report);
 			// AGR/NWR/REV/EXC embedded in an ACK carry their own transaction edits
-			if ($record instanceof \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord) {
+			if (method_exists($record, 'transactionEdits')) {
 				$this->runEdits($this->bind($record->transactionEdits(), $record->getRecordType()), $transactionGroup, $ctx, $report);
 			}
 		}

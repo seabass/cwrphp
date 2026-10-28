@@ -71,9 +71,10 @@ class FileInterface extends \Cwrphp\Root
 		return $this->Transmission;
 	}
 	/**
-	 * Create a Transmission for the file version detected from the filename.
-	 * Older versions (2.0, 2.1) are parsed with the newest implemented model, since
-	 * CWR 2.x revisions only append fields; the HDR/GRH version fields keep the file's values.
+	 * Create a Transmission for the file version detected from the filename (2.1 and 2.2 have
+	 * their own models). An older version (2.0) is parsed with the oldest implemented model
+	 * that is newer than it, since CWR 2.x revisions only append fields; the HDR/GRH version
+	 * fields keep the file's values.
 	 */
 	public function createTransmission()
 	{
@@ -82,7 +83,8 @@ class FileInterface extends \Cwrphp\Root
 			if ($version > TransmissionApp::getLatestImplementedCwrVersion()) {
 				throw new \Cwrphp\Exception\ConfigurationException("CWR version {$version} is newer than the implemented versions");
 			}
-			$this->modelVersionFallback = TransmissionApp::getLatestImplementedCwrVersion();
+			$newer = array_filter(TransmissionApp::getImplementedCwrVersions(), fn($v) => $v > $version);
+			$this->modelVersionFallback = (float) min($newer);
 			$version = $this->modelVersionFallback;
 		}
 		$TransmissionApp = new TransmissionApp($version);
@@ -205,7 +207,7 @@ class FileInterface extends \Cwrphp\Root
 			throw new StructureException('No Transmission set on FileInterface');
 		}
 
-		$this->Version = (float) $this->getConfig('CWR_VERSION');
+		$this->Version = method_exists($this->Transmission, 'getCwrVersion') ? $this->Transmission->getCwrVersion() : (float) $this->getConfig('CWR_VERSION');
 		$this->FilenameExtension = sprintf("V%02d", (int) str_replace(".", "", (string) $this->Version));
 
 		return $this->FilenameExtension;

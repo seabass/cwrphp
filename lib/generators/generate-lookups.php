@@ -255,6 +255,10 @@ foreach ($rows as $i => $r) {
 if (!isset($societies['0'])) {
 	$societies = ['0' => ['code' => 'DP', 'description' => 'Public Domain']] + $societies;
 }
+if (!isset($societies['99'])) {
+	// CWR convention for "no society" (used by publishers and societies alike), absent from the CISAC list
+	$societies['99'] = ['code' => 'NS', 'description' => 'No Society (CWR convention, not in the CISAC society list)'];
+}
 ksort($societies, SORT_NUMERIC);
 echo "  " . count($societies) . " society entries\n";
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Validation;
 
 /**
- * CISAC society codes referenced by society-specific edits in the CWR 2.2 specification.
+ * CISAC society codes referenced by society-specific edits in the CWR 2.1 and 2.2 specifications.
  * Codes are the numeric CISAC society codes (see LookupTable\SocietyCode).
  */
 final class Society
@@ -26,6 +26,10 @@ final class Society
 	public const UBC = 93;
 	public const APRA = 8;
 	public const AMCOS = 12;
+	public const KODA = 40;
+	public const STEF = 77;
+	public const TEOSTO = 89;
+	public const TONO = 90;
 	/** "ICE Services AB" as a receiver code */
 	public const ICE_SERVICES = 319;
 	/** "MusicMark" as a receiver code */
@@ -36,6 +40,9 @@ final class Society
 
 	/** MusicMark (ASCAP, BMI, SOCAN) */
 	public const MUSICMARK = [self::ASCAP, self::BMI, self::SOCAN, self::MUSICMARK_CODE];
+
+	/** NORD-IC societies (CWR 2.1 society-specific edits) */
+	public const NORDIC = [self::STIM, self::KODA, self::TEOSTO, self::TONO, self::STEF];
 
 	/** UK societies (PRS for Music) */
 	public const UK = [self::PRS, self::MCPS];

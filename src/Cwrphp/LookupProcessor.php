@@ -43,10 +43,11 @@ class LookupProcessor extends Root
 
 	/**
 	 * Namespaces whose tables are inherited by another namespace, searched in order.
-	 * CRD 3.0 reuses the CRD 2.2 tables unless it defines its own.
+	 * CRD 3.0 reuses the CRD 2.2 tables and CWR 2.1 the CWR 2.2 tables unless they define their own.
 	 */
 	private const FALLBACK_NAMESPACES = [
 		'CRD30' => ['CRD22'],
+		'CWR21' => ['CWR22'],
 	];
 
 	/**
@@ -64,7 +65,10 @@ class LookupProcessor extends Root
 			}
 			$table = $name;
 		}
-		$candidates[] = 'Cwrphp\\Model\\' . $this->getCwrVersionNamespace() . '\\LookupTable\\' . $table;
+		$configured = $this->getCwrVersionNamespace();
+		foreach (array_merge([$configured], self::FALLBACK_NAMESPACES[$configured] ?? []) as $ns) {
+			$candidates[] = 'Cwrphp\\Model\\' . $ns . '\\LookupTable\\' . $table;
+		}
 
 		foreach ($candidates as $fqcn) {
 			if (class_exists($fqcn)) {

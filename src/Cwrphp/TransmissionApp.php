@@ -18,7 +18,7 @@ use Cwrphp\Exception\ConfigurationException;
 
 class TransmissionApp extends Root
 {
-	private static $ImplementedCwrVersions = [2.2];
+	private static $ImplementedCwrVersions = [2.1, 2.2];
 
 	public $Transmission;
 

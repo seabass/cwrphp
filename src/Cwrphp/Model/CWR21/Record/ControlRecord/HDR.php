@@ -1,0 +1,338 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cwrphp\Model\CWR21\Record\ControlRecord;
+
+use Cwrphp\Model;
+use Cwrphp\Data\FormatData;
+use Cwrphp\Data\RequiredData;
+use Cwrphp\LookupProcessor;
+use Cwrphp\Validation\Edit;
+
+/**
+ * HDR: Transmission Header (CWR 2.1 Rev8, 3.5)
+ */
+final class HDR extends \Cwrphp\Model\CWR21\Record\ControlRecord\BaseControlRecord
+{
+	private $Transmission;
+
+	public function __construct(\Cwrphp\Model\CWR21\Structure\Transmission $Transmission)
+	{
+		parent::__construct('HDR');
+
+		$this->Transmission = $Transmission;
+
+		// Create DataElements
+		$this->_addField('RecordType', [
+			"Name"			=> "Record Type",
+			"Start"			=> 1,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "HDR = Transmission Header",
+			"Value"			=> "HDR",
+			"LookupTable"	=> "CWR21\\RecordType",
+		]);
+		$this->_addField('SenderType', [
+			"Name"			=> "Sender Type",
+			"Start"			=> 4,
+			"Size"			=> 2,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.",
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityType(),
+		]);
+		$this->_addField('SenderID', [
+			"Name"			=> "Sender ID",
+			"Start"			=> 6,
+			"Size"			=> 9,
+			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned CWR IPI # in this field. These values reside in the CWR Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If CWR Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the CWR Sender ID.",
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityID(),
+		]);
+		$this->_addField('SenderName', [
+			"Name"			=> "Sender Name",
+			"Start"			=> 15,
+			"Size"			=> 45,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The name of the sender (publisher, society, agency)",
+			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityName(),
+		]);
+		$this->_addField('EDIStandardVersionNumber', [
+			"Name"			=> "EDI Standard Version Number",
+			"Start"			=> 60,
+			"Size"			=> 5,
+			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "Indicates which version of the header and trailer records was used to create the data in this file. This field must be set to 01.10 for this version of the standard.",
+			"DynamicValue"	=> fn() => $this->getConfig('EDI_VERSION'),
+		]);
+		$this->_addField('CreationDate', [
+			"Name"			=> "Creation Date",
+			"Start"			=> 65,
+			"Size"			=> 8,
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The date that this file was created.",
+			"DynamicValue"	=> fn() => $this->getConfig('CreationDate'),
+		]);
+		$this->_addField('CreationTime', [
+			"Name"			=> "Creation Time",
+			"Start"			=> 73,
+			"Size"			=> 6,
+			"Format"		=> FormatData::FORMAT_TYPE_TIME,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The time of day that this file was created.",
+			"DynamicValue"	=> fn() => self::timeOfDay($this->getConfig('CreationDate')),
+		]);
+		$this->_addField('TransmissionDate', [
+			"Name"			=> "Transmission Date",
+			"Start"			=> 79,
+			"Size"			=> 8,
+			"Format"		=> FormatData::FORMAT_TYPE_DATE,
+			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
+			"Description"	=> "The date that this file was transmitted to all receiving entities.",
+			"DynamicValue"	=> fn() => $this->getConfig('TransmissionDate') ?? $this->getConfig('CreationDate'),
+		]);
+		$this->_addField('CharacterSet', [
+			"Name"			=> "Character Set",
+			"Start"			=> 87,
+			"Size"			=> 15,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "To be used if this file contains data in a character set other than ASCII.",
+			"LookupTable"	=> "CharacterSet",
+		]);
+
+		return $this;
+	}
+
+	private static function timeOfDay($dateTime)
+	{
+		if ($dateTime instanceof \DateTimeInterface) {
+			return ((int) $dateTime->format('G')) * 3600 + ((int) $dateTime->format('i')) * 60 + (int) $dateTime->format('s');
+		}
+		return null;
+	}
+
+
+	/**
+	 * ==============================================
+	 * SETTERS
+	 * ==============================================
+	 */
+
+	public function setSenderType($value)
+	{
+		$this->field('SenderType')->setValue($value);
+		return $this;
+	}
+	public function setSenderID($value)
+	{
+		$this->field('SenderID')->setValue($value);
+		return $this;
+	}
+	public function setSenderName($value)
+	{
+		$this->field('SenderName')->setValue($value);
+		return $this;
+	}
+	public function setEDIStandardVersionNumber($value)
+	{
+		$this->field('EDIStandardVersionNumber')->setValue($value);
+		return $this;
+	}
+	public function setCreationDate($value)
+	{
+		$this->field('CreationDate')->setValue($value);
+		return $this;
+	}
+	public function setCreationTime($value)
+	{
+		$this->field('CreationTime')->setValue($value);
+		return $this;
+	}
+	public function setTransmissionDate($value)
+	{
+		$this->field('TransmissionDate')->setValue($value);
+		return $this;
+	}
+	public function setCharacterSet($value)
+	{
+		$this->field('CharacterSet')->setValue($value);
+		return $this;
+	}
+
+
+	/**
+	 * ==============================================
+	 * GETTERS
+	 * ==============================================
+	 */
+
+	public function getSenderType()
+	{
+		return $this->field('SenderType')->getRawValue();
+	}
+	public function getSenderID()
+	{
+		return $this->field('SenderID')->getRawValue();
+	}
+	public function getSenderName()
+	{
+		return $this->field('SenderName')->getRawValue();
+	}
+	public function getEDIStandardVersionNumber()
+	{
+		return $this->field('EDIStandardVersionNumber')->getRawValue();
+	}
+	public function getCreationDate()
+	{
+		return $this->field('CreationDate')->getRawValue();
+	}
+	public function getCreationTime()
+	{
+		return $this->field('CreationTime')->getRawValue();
+	}
+	public function getTransmissionDate()
+	{
+		return $this->field('TransmissionDate')->getRawValue();
+	}
+	public function getCharacterSet()
+	{
+		return $this->field('CharacterSet')->getRawValue();
+	}
+
+
+	/**
+	 * ==============================================
+	 * VALIDATION (CWR 2.1 Rev8, 3.5 HDR Field Level Validation)
+	 * ==============================================
+	 */
+
+	/** The sender's entry in the CWR Sender ID and Codes table, when the sender is a publisher/agency/writer. */
+	public function lookupSender(): ?array
+	{
+		$id = $this->getSenderID();
+		if ($id === null || $id === '') {
+			return null;
+		}
+		$found = (new LookupProcessor('SenderID'))->findValue($id);
+		return is_array($found) ? $found : null;
+	}
+
+	/** The sender's entry in the Society Code table, when the sender is a society. */
+	public function lookupSenderSociety(): ?array
+	{
+		$id = $this->getSenderID();
+		if ($id === null || $id === '') {
+			return null;
+		}
+		$found = (new LookupProcessor('SocietyCode'))->findValue($id);
+		return is_array($found) ? $found : null;
+	}
+
+	private static function sameName(?string $a, ?string $b): bool
+	{
+		$norm = fn(?string $s) => preg_replace('/[^A-Z0-9]/', '', strtoupper(\Cwrphp\Formatter\Formatter::toAscii((string) $s)));
+		$a = $norm($a);
+		$b = $norm($b);
+		if ($a === '' || $b === '') {
+			return false;
+		}
+		// The 45-character field may truncate the registered name
+		return $a === $b || str_starts_with($b, $a) || str_starts_with($a, $b);
+	}
+
+	public function edits(): array
+	{
+		$isType = fn(string ...$types) => fn(HDR $r) => in_array($r->getSenderType(), $types, true);
+
+		return [
+			Edit::field(1, 'RecordType')->er()
+				->describe('Record Type must be equal to HDR.')
+				->mustEqual('HDR'),
+
+			Edit::field(2, 'SenderType')->er()
+				->describe('Sender Type must be equal to PB (publisher), SO (society), WR (writer), or AA (administrative agency). Rev8: a sender whose IPI name number has more than 9 digits may put its leading two digits in Sender Type.')
+				->check(fn(HDR $r) => in_array($r->getSenderType(), ['PB', 'SO', 'WR', 'AA'], true) || preg_match('/^\d{2}$/', (string) $r->getSenderType()) === 1),
+
+			Edit::field(3, 'SenderID')->er()
+				->describe('If Sender Type is equal to PB, WR, or AA, Sender ID must be entered and must match the assigned entry in the CWR Sender ID and Codes Table (Sender Type plus Sender ID when the Sender Type carries the leading digits of the IPI name number).')
+				->when(fn(HDR $r) => $isType('PB', 'WR', 'AA')($r) || preg_match('/^\d{2}$/', (string) $r->getSenderType()) === 1)
+				->check(function (HDR $r) {
+					$id = (string) $r->getSenderID();
+					if ($id === '') {
+						return false;
+					}
+					if (preg_match('/^\d{2}$/', (string) $r->getSenderType())) {
+						$id = $r->getSenderType() . str_pad($id, 9, '0', STR_PAD_LEFT);
+					}
+					return (new LookupProcessor('SenderID'))->findValue($id) !== false;
+				}),
+
+			Edit::field(4, 'SenderID')->er()
+				->describe('If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table.')
+				->when($isType('SO'))
+				->check(fn(HDR $r) => $r->lookupSenderSociety() !== null),
+
+			Edit::field(5, 'SenderName')->er()
+				->describe('If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the CWR Sender ID and Codes Table.')
+				->when(fn(HDR $r) => $isType('PB')($r) && $r->lookupSender() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
+
+			Edit::field(6, 'SenderName')->er()
+				->describe('If Sender Type is equal to SO, Sender Name must match the name on the corresponding entry in the Society Code Table.')
+				->when(fn(HDR $r) => $isType('SO')($r) && $r->lookupSenderSociety() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSenderSociety()['code'] ?? null)),
+
+			Edit::field(7, 'SenderID')->er()
+				->describe('If Sender Type is equal to AA, Sender ID must contain the IPI# of the Publisher that the Administrative Agency is acting on behalf of.')
+				->when($isType('AA'))
+				->check(fn(HDR $r) => $r->lookupSender() !== null),
+
+			Edit::field(8, 'SenderName')->er()
+				->describe('If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table.')
+				->when(fn(HDR $r) => $isType('AA')($r) && $r->lookupSender() !== null)
+				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
+
+			Edit::field(9, 'EDIStandardVersionNumber')->er()
+				->describe('EDI Standard Version Number must be equal to the constant value "01.10".')
+				->mustEqual('01.10'),
+
+			Edit::field(10, 'CreationDate')->er()
+				->describe('Creation Date must be a valid date.')
+				->mustBeEntered()->mustBeValidDate(),
+
+			Edit::field(11, 'TransmissionDate')->er()
+				->describe('Transmission Date must be a valid date.')
+				->mustBeEntered()->mustBeValidDate(),
+
+			Edit::field(12, 'SenderID')->er()
+				->describe('If the Sender Type is PB, the Sender ID must be for an approved CWR participant.')
+				->when($isType('PB'))
+				->check(function (HDR $r) {
+					$sender = $r->lookupSender();
+					if ($sender === null) {
+						return false;
+					}
+					return empty($sender['EndDate']) || $sender['EndDate'] >= date('Y-m-d');
+				}),
+
+			Edit::field(13, 'SenderID')->er()
+				->describe('If the Sender Type is equal to WR, Sender ID must be a valid IPI # for a writer.')
+				->when($isType('WR'))
+				->external('IPI database'),
+
+			Edit::field(14, 'CharacterSet')->er()
+				->describe('If entered, the Character Set must be one of Traditional [Big5] or Simplified [GB] or a value from the Unicode table, UTF-8.')
+				->check(function (HDR $r) {
+					$e = $r->field('CharacterSet');
+					return $e->isEmpty() || $e->lookupMatches() || in_array(strtoupper((string) $e->getRawValue()), ['UTF-8', 'UTF8'], true);
+				}),
+		];
+	}
+}

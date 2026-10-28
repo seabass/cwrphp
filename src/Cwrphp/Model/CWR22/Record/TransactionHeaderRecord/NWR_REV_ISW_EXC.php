@@ -1037,7 +1037,8 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 	 */
 	public function transactionEdits(): array
 	{
-		$header = fn(TransactionGroup $tg) => $tg->getTransaction();
+		// the work header these edits were collected from: the transaction header itself, or an NWR/REV/EXC embedded in an ACK
+		$header = fn(TransactionGroup $tg) => $this;
 		$writersWithRole = fn(TransactionGroup $tg, array $roles) => array_filter($header($tg)->getWriters(), fn($w) => in_array($w->getWriterDesignationCode(), $roles, true));
 
 		return [
@@ -1075,7 +1076,11 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 				->describe('Detail records other than those listed in the Transaction Format table may not be submitted for this transaction.')
 				->check(function (TransactionGroup $tg) {
 					foreach ($tg->getDetailRecords() as $record) {
-						if (!in_array($record->getRecordType(), self::ALLOWED_DETAIL_RECORDS, true) && !in_array($record->getRecordType(), ['EXC'], true)) {
+						// inside an ACK the transaction also holds the ACK's MSG records and the embedded work header(s)
+						if ($record->getRecordType() === 'MSG' || method_exists($record, 'transactionEdits')) {
+							continue;
+						}
+						if (!in_array($record->getRecordType(), self::ALLOWED_DETAIL_RECORDS, true)) {
 							return sprintf('Record type %s is not allowed in a work registration', $record->getRecordType());
 						}
 					}

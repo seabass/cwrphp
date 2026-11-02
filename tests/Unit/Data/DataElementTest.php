@@ -180,6 +180,64 @@ final class DataElementTest extends TestCase
 		$this->assertSame('000', $e->setValue(null) ?? $e->getFormattedValue());
 	}
 
+	public function testZeroFilledIpiIsEmpty(): void
+	{
+		foreach (['PublisherIpi', 'WriterIpi'] as $table) {
+			$e = $this->element(FormatData::FORMAT_TYPE_LOOKUP, 11, ['LookupTable' => $table, 'LookupNumeric' => true]);
+			$this->assertTrue($e->isEmpty(), 'unset');
+			$e->setValue('00000000000');
+			$this->assertTrue($e->isEmpty(), $table . ' zeros are not an IPI');
+			$this->assertSame('00000000000', $e->getFormattedValue(), 'the value on file is unchanged');
+			$e->setValue('00817344242');
+			$this->assertFalse($e->isEmpty());
+		}
+	}
+
+	public function testZeroFilledTerritoryIsEmpty(): void
+	{
+		$e = $this->element(FormatData::FORMAT_TYPE_LOOKUP, 4, ['LookupTable' => 'Tis', 'LookupNumeric' => true]);
+		$e->setValue('0000');
+		$this->assertTrue($e->isEmpty());
+	}
+
+	public function testSocietyZeroIsACodeNotEmpty(): void
+	{
+		$e = $this->element(FormatData::FORMAT_TYPE_LOOKUP, 3, ['LookupTable' => 'SocietyCode', 'LookupNumeric' => true]);
+		$e->setValue('000');
+		$this->assertFalse($e->isEmpty(), '000 is Public Domain');
+		$this->assertTrue($e->lookupMatches());
+	}
+
+	public function testBlankWhenEmptySociety(): void
+	{
+		$e = $this->element(FormatData::FORMAT_TYPE_LOOKUP, 3, ['LookupTable' => 'SocietyCode', 'LookupNumeric' => true, 'BlankWhenEmpty' => true]);
+		$this->assertSame('   ', $e->getFormattedValue(), 'unset');
+		foreach (['000', '010', '099'] as $code) {
+			$e->setValue($code);
+			$this->assertSame($code, $e->getFormattedValue(), 'an entered code is written as given');
+		}
+		$e->setValue('   ');
+		$this->assertNull($e->getRawValue());
+		$this->assertSame('   ', $e->getFormattedValue(), 'blank stays blank');
+	}
+
+	public function testBlankWhenEmptyIpi(): void
+	{
+		$e = $this->element(FormatData::FORMAT_TYPE_LOOKUP, 11, ['LookupTable' => 'WriterIpi', 'LookupNumeric' => true, 'BlankWhenEmpty' => true]);
+		$this->assertSame(str_repeat(' ', 11), $e->getFormattedValue(), 'unset');
+		$e->setValue('00000000000');
+		$this->assertSame(str_repeat(' ', 11), $e->getFormattedValue(), 'zeros are not an IPI');
+		$e->setValue(858132718);
+		$this->assertSame('00858132718', $e->getFormattedValue());
+	}
+
+	public function testZeroInPlainNumericFieldIsNotEmpty(): void
+	{
+		$e = $this->element(FormatData::FORMAT_TYPE_NUMERIC, 5);
+		$e->setValue(0);
+		$this->assertFalse($e->isEmpty(), 'a 0% share or sequence number is a value');
+	}
+
 	public function testDynamicValueIsParsedLikeSetValue(): void
 	{
 		$e = $this->element(FormatData::FORMAT_TYPE_TIME, 6, ['DynamicValue' => fn() => '000130']);

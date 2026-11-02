@@ -105,6 +105,7 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the first writer of the original work.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",
@@ -140,6 +141,7 @@ final class VER extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the second writer of this original work.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer2IPIBaseNumber', [
 			"Name"			=> "Writer 2 IPI Base Number",

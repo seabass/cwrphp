@@ -59,6 +59,12 @@ class DataElement
 	private bool $LookupNumeric = false;
 
 	/**
+	 * Write an empty numeric lookup as blanks instead of zeros (CWR society and IPI fields: zeros
+	 * would read as society 000, Public Domain). An entered code, including 000, is still written.
+	 */
+	private bool $BlankWhenEmpty = false;
+
+	/**
 	 * Implied decimal places of a numeric field: an int for a fixed number of places, or a
 	 * string naming a file-level setting (CRD: "amount" = SDN-11, "percentage" = SDN-12).
 	 * Null when the field has no implied decimals.
@@ -73,7 +79,7 @@ class DataElement
 		$this->key = $data['key'] ?? null;
 
 		// LookupTable and Format must come before Value so parsing works
-		$fields = ['LookupTable', 'LookupNumeric', 'Decimals', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
+		$fields = ['LookupTable', 'LookupNumeric', 'BlankWhenEmpty', 'Decimals', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
 		foreach ($fields as $field) {
 			if (!array_key_exists($field, $data)) {
@@ -142,6 +148,11 @@ class DataElement
 	public function setLookupNumeric($value)
 	{
 		$this->LookupNumeric = (bool) $value;
+	}
+
+	public function setBlankWhenEmpty($value)
+	{
+		$this->BlankWhenEmpty = (bool) $value;
 	}
 
 	public function setDecimals($value)
@@ -385,10 +396,17 @@ class DataElement
 		return $this->Value;
 	}
 
+	/**
+	 * Whether the field holds no value. Numeric lookups are zero-filled on file when unset, so a
+	 * zero is empty too, unless the table has a code 0 (society 000 is Public Domain).
+	 */
 	public function isEmpty()
 	{
 		$v = $this->getRawValue();
-		return $v === null || $v === '';
+		if ($v === null || $v === '') {
+			return true;
+		}
+		return $v === 0 && $this->LookupNumeric && $this->LookupTable && $this->LookupTable->findValue(0) === false;
 	}
 
 	/**
@@ -436,6 +454,9 @@ class DataElement
 
 			case FormatData::FORMAT_TYPE_LOOKUP:
 				if ($this->LookupNumeric) {
+					if ($this->BlankWhenEmpty && $this->isEmpty()) {
+						return str_repeat(' ', $size);
+					}
 					return (new Formatter($value))->standardFormat_N($size)->getValue();
 				}
 				return (new Formatter($value))->standardFormat_L($size)->getValue();

@@ -14,9 +14,9 @@ class WriterIpi extends \Cwrphp\Model\BaseLookupTable
 		parent::__construct();
 	}
 
-	// Dummy lookup
+	// Dummy lookup: there is no IPI data to check against, but 0 is never an IPI Name #
 	public function findValue($key = null)
 	{
-		return true;
+		return $key !== 0;
 	}
 }

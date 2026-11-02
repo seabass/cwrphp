@@ -169,7 +169,7 @@ final class ORN extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The Society code of the society whose audio visual work detail entry is referenced in the AV Index. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('AudioVisualNumber', [
 			"Name"			=> "Audio-Visual Number",

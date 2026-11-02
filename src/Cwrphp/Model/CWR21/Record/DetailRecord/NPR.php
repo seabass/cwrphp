@@ -58,6 +58,7 @@ final class NPR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name # corresponding to this performing artist. Values reside in the IPI database.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('PerformingArtistIPIBaseNumber', [
 			"Name"			=> "Performing Artist IPI Base Number",

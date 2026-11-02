@@ -1,8 +1,8 @@
 HDRPB817344242MATERIA COLLECTIONS                          01.102025042219353620250422               2.2000CWRPHP                        0.1
 GRHNWR0000002.200000000000
 NWR0000000000000000MEGALOVANIA                                                 ENMCMP-001-100  T924031300200000000            POP000000YMUS   ORI   ORIORI                                        PP 00000000000                                                   N
-SWR0000000000000001858132718FOX                                          TOBY                          N           00858132718000050000000000000000000                 000000000000
-SPU000000000000000200817344242MATERIA COLLECTIONS                          N           00000000000              000000000000000000000000
+SWR0000000000000001858132718FOX                                          TOBY                          N           00858132718   05000   00000   00000                 000000000000 
+SPU000000000000000200817344242MATERIA COLLECTIONS                          N                                       00000   00000   00000                                               
 SPT0000000000000003817344242      050001000000000I0810 001
 REC000000000000000420160603                                                            000236     UNDERTALE SOUNDTRACK                                        MATERIA COLLECTIVE                                          MCOL-0004         0841787181533USE831569698     MEGALOVANIA                                                                                                             TOBY FOX                                                    MATERIA COLLECTIVE
 REC000000000000000520160728                                                            000529     STRAIGHT FROM THE UNDERGROUND                               TINY WAVES                                                  TNYWVS-001        0191061902980USE831580909     MEGALOVANIA (FROM UNDERTALE)                                                                                            SIM GRETINA                                                 TINY WAVES
@@ -15,23 +15,23 @@ REC000000000000001120201121                                                     
 REC000000000000001220230401                                                            000522     MEGALOVANIA (DRUM SOLO)                                     MATERIA COLLECTIVE                                          MCOL-0442         0811576036887QZ6K42300194     MEGALOVANIA (DRUM SOLO)                                                                                                 TOURNAMENT ARC                                              MATERIA COLLECTIVE
 REC000000000000001320240809                                                            000354     RAVE IN THE UNDERGROUND                                     FIRAGA RECORDS                                              FIRE-0060         0811576038416QZ6K42400242     MEGALOVANIA (FROM "UNDERTALE")                              ALBUM VERSION                                               DUZZLED;GLITCHXCITY                                         FIRAGA RECORDS
 REC000000000000001420250207                                                            000358     VGM ESSENTIALS: DRUM  BASS                                  FIRAGA RECORDS                                              FIRE-0063         0811576038690QZ6K42400325     MEGALOVANIA (FROM "UNDERTALE")                              DRUM  BASS VERSION                                          5P4M                                                        FIRAGA RECORDS
-PER0000000000000015TOBY FOX                                                                   00000000000
-PER0000000000000016SIM GRETINA                                                                00000000000
-PER0000000000000017ROBKTA                                                                     00000000000
-PER0000000000000018RALFINGTON                                                                 00000000000
-PER0000000000000019STRING PLAYER GAMER                                                        00000000000
-PER0000000000000020DAVID PEACOCK                                                              00000000000
-PER0000000000000021AUGUSTINE MAYUGA GONZALES                                                  00000000000
-PER0000000000000022CORY JOHNSON                                                               00000000000
-PER0000000000000023MARSHALL ART                                                               00000000000
-PER0000000000000024HOLDER                                                                     00000000000
-PER0000000000000025VIDEO GAME MUSIC BOX                                                       00000000000
-PER0000000000000026GENTLE LOVE                                                                00000000000
-PER0000000000000027INSANEINTHERAINMUSIC                                                       00000000000
-PER0000000000000028RO PANUGANTI                                                               00000000000
-PER0000000000000029ROBOROB                                                                    00000000000
-PER0000000000000030TOURNAMENT ARC                                                             00000000000
-PER0000000000000031DUZZLED                                                                    00000000000
+PER0000000000000015TOBY FOX                                                                                           
+PER0000000000000016SIM GRETINA                                                                                        
+PER0000000000000017ROBKTA                                                                                             
+PER0000000000000018RALFINGTON                                                                                         
+PER0000000000000019STRING PLAYER GAMER                                                                                
+PER0000000000000020DAVID PEACOCK                                                                                      
+PER0000000000000021AUGUSTINE MAYUGA GONZALES                                                                          
+PER0000000000000022CORY JOHNSON                                                                                       
+PER0000000000000023MARSHALL ART                                                                                       
+PER0000000000000024HOLDER                                                                                             
+PER0000000000000025VIDEO GAME MUSIC BOX                                                                               
+PER0000000000000026GENTLE LOVE                                                                                        
+PER0000000000000027INSANEINTHERAINMUSIC                                                                               
+PER0000000000000028RO PANUGANTI                                                                                       
+PER0000000000000029ROBOROB                                                                                            
+PER0000000000000030TOURNAMENT ARC                                                                                     
+PER0000000000000031DUZZLED                                                                                            
 ORN0000000000000032MULUNDERTALE                                                                  0000                                                             0000000000000000000000000                                                                                            0000000
 ALT0000000000000033MEGALOVANIA (FR UNDERTALE)                                  ATEN
 GRT0000000000001000000880000000000000

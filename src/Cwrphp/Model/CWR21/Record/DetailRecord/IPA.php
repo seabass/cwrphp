@@ -75,6 +75,7 @@ final class IPA extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI name # assigned to this interested party. These values reside in the IPI Database.",
 			"LookupTable"	=> "PublisherIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('InterestedPartyIPIBaseNumber', [
@@ -121,7 +122,7 @@ final class IPA extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Number assigned to the performing rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if PR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('PRShare', [
@@ -142,7 +143,7 @@ final class IPA extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Number assigned to the mechanical rights society with which this interested party is affiliated. These values reside on the Society Code Table. Required if MR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('MRShare', [
@@ -163,7 +164,7 @@ final class IPA extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Number assigned to the synchronization rights society with which the IP is affiliated. These values reside on the Society Code Table. Required if SR share is greater than zero.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('SRShare', [

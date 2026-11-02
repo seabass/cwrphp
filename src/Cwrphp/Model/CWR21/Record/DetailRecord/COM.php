@@ -102,6 +102,7 @@ final class COM extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the first writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer2LastName', [
 			"Name"			=> "Writer 2 Last Name",
@@ -128,6 +129,7 @@ final class COM extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name number assigned to the second writer of this component.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",

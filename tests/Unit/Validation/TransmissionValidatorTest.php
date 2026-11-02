@@ -60,6 +60,43 @@ final class TransmissionValidatorTest extends TestCase
 		$this->assertSame(Level::TR, $report->getWorstLevel());
 	}
 
+	public function testZeroFilledIpiOnCollectingPublisherIsRejected(): void
+	{
+		$built = ExampleTransmissionBuilder::build();
+		$built['records']['SPU']->setPublisherIPINameNumber('00000000000');
+
+		$report = (new TransmissionValidator())->validate($built['transmission']);
+
+		$this->assertContains('SPU-F40', $this->ids($report));
+		$unverifiable = array_map(fn($v) => $v->getEdit()->getId(), $report->getUnverifiable());
+		$this->assertNotContains('SPU-F10', $unverifiable, 'there is no IPI to look up');
+	}
+
+	public function testUnsetWriterSocietyIsNotPublicDomainAfterRoundTrip(): void
+	{
+		$built = ExampleTransmissionBuilder::build();
+		$built['records']['SWR']->setPRAffiliationSocietyNumber(null);
+
+		$fi = new FileInterface();
+		$fi->parseFilename('CW260001MTC_000.V22');
+		$parsed = $fi->parseString($built['transmission']->getFormattedText());
+
+		$this->assertNotContains('NWR-T24', $this->ids((new TransmissionValidator())->validate($built['transmission'])));
+		$this->assertNotContains('NWR-T24', $this->ids((new TransmissionValidator())->validate($parsed)), 'same verdict after writing and reading back');
+	}
+
+	public function testExplicitPublicDomainWriterSurvivesRoundTrip(): void
+	{
+		$built = ExampleTransmissionBuilder::build();
+		$built['records']['SWR']->setPRAffiliationSocietyNumber(0);
+
+		$fi = new FileInterface();
+		$fi->parseFilename('CW260001MTC_000.V22');
+		$parsed = $fi->parseString($built['transmission']->getFormattedText());
+
+		$this->assertContains('NWR-T24', $this->ids((new TransmissionValidator())->validate($parsed)));
+	}
+
 	public function testMissingSwtAndPwrAreReported(): void
 	{
 		$built = ExampleTransmissionBuilder::build();

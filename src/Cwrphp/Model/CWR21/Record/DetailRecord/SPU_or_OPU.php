@@ -106,6 +106,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "The IPI Name # assigned to this publisher. If the record is of type SPU and followed by an SPT (and hence represents the file submitter), then the IPI Name Number is mandatory.",
 			"LookupTable"	=> "PublisherIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('SubmitterAgreementNumber', [
@@ -126,7 +127,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Performing Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('PROwnershipShare', [
@@ -147,7 +148,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the publisher is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('MROwnershipShare', [
@@ -168,7 +169,7 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Society with which the publisher is affiliated for administration of synchronization rights. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('SROwnershipShare', [

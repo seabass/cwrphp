@@ -110,6 +110,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "The IPI Name # assigned to this writer.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 
@@ -122,6 +123,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Performing Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('PROwnershipShare', [
@@ -142,7 +144,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('MROwnershipShare', [
@@ -163,7 +165,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 			"Description"	=> "Number assigned to the Mechanical Rights Society with which the writer is affiliated. These values reside on the Society Code Table.",
 			"LookupTable"	=> "SocietyCode",
 			"LookupNumeric"	=> true,
-			"DefaultValue"	=> 0,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		$this->_addField('SROwnershipShare', [

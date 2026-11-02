@@ -102,6 +102,7 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name # assigned to this writer",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer1IPIBaseNumber', [
 			"Name"			=> "Writer 1 IPI Base Number",
@@ -137,6 +138,7 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name # assigned to the second writer of the entire work.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 		$this->_addField('Writer2IPIBaseNumber', [
 			"Name"			=> "Writer 2 IPI Base Number",

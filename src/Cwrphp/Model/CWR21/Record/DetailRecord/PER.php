@@ -60,6 +60,7 @@ final class PER extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "The IPI Name # corresponding to this performing artist. Values reside in the IPI database.",
 			"LookupTable"	=> "WriterIpi",
 			"LookupNumeric"	=> true,
+			"BlankWhenEmpty"	=> true,
 		]);
 
 		// V 2.0

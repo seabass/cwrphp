@@ -35,6 +35,7 @@ final class ALT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->addPrefixData();
 
 		$this->_addField('AlternateTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Alternate Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -132,7 +133,7 @@ final class ALT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				->describe('If Language Code is entered, it must match an entry in the Language Code Table.')
 				->mustMatchLookup(),
 
-			Edit::field(4, 'AlternateTitle')->rr()
+			Edit::field(4, 'AlternateTitle')->rr()->untilRevision(2)
 				->describe('The Alternate Title must contain only valid ASCII characters from within the "Titles" section of the allowed CIS character set unless the Title Type is equal to "OL" or "AL".')
 				->when(fn(ALT $r) => !$national($r))
 				->check(fn(ALT $r) => CharacterSets::isValidTitle(trim($r->field('AlternateTitle')->getFormattedValue()))),

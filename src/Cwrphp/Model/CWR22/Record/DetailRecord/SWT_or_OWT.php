@@ -315,7 +315,7 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 					return $previous && in_array($previous->getRecordType(), ['OWR', 'NWN', 'OWT'], true);
 				}),
 
-			Edit::record(12)->tr()
+			Edit::record(12)->tr()->untilRevision(2)
 				->describe('An OWT must not follow a SWR in a controlled chain.')
 				->when($isOWT)
 				->check(fn(SWT_or_OWT $r) => $r->Writer->getRecordType() !== 'SWR'),

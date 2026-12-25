@@ -17,6 +17,7 @@ class TransactionStatus extends \Cwrphp\Model\BaseLookupTable
 			'AC',
 			'AS',
 			'CO',
+			'DI', // In Dispute (CWR08-3615R2, 2026-06-17)
 			'DU',
 			'NP',
 			'RA',

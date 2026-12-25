@@ -478,11 +478,12 @@ class FileInterface extends \Cwrphp\Root
 			$this->Transmission->setConfig($config);
 		}
 
-		$senderType = $HDR->__getFieldRawValue('SenderType');
+		// The HDR accessors read a CWR 2.2 Rev3 SenderIdentifier as its implied type and ID
+		$senderType = $HDR->getSenderType();
 		if ($senderType) {
 			$this->Transmission->setSenderType($senderType);
 		}
-		$senderID = $HDR->__getFieldRawValue('SenderID');
+		$senderID = $HDR->getSenderID();
 		if ($senderID) {
 			$this->Transmission->setSenderID($senderID);
 		}

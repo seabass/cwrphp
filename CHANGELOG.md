@@ -8,6 +8,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- CWR 2.2 Revision 3 (CWR19-1070R3 draft) for files that declare revision 3:
+  - HDR SenderIdentifier (`getSenderIdentifier()`, `setSenderIdentifier()`), with the sender type
+    implied by the identifier
+  - NWR/REV/ISW/EXC Revocation Indicator and Reason, Anomalous Work Indicator and Reason, AI Indicator
+  - PWR Relinquishment Indicator
+  - Mixed-case titles
+  - Rev3 edits (NWR 29-33, PWR 20), removed edits skipped, NWR transaction edits 49-53 renumbered
+    to 50-54
+  - Lookup tables Revocation Reason, Anomalous Work Reason and AI Indicator; Transaction Status `DI`;
+    Subject Codes `GW` and `EW`
+- `Transmission::setFileRevision()` / `getFileRevision()`; `Edit::sinceRevision()` /
+  `untilRevision()`; `SinceRevision` and `MixedCaseSinceRevision` field options
 - CWR 2.1 Revision 8 model (`Cwrphp\Model\CWR21`), with the version chosen from the file extension
 - CWR version converter between 2.1 and 2.2 for transmissions and files, with a report of dropped
   records and fields

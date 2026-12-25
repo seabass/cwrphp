@@ -39,12 +39,17 @@ class Formatter
 	// Standard CWR formats
 	// ------------------------------------------------------------------
 
-	/** Alpha or alphanumeric: upper case ASCII, left-justified, space-filled. */
-	public function standardFormat_A(?int $size = null)
+	/**
+	 * Alpha or alphanumeric: upper case ASCII, left-justified, space-filled.
+	 * $keepCase leaves lower case as entered (CWR 2.2 Rev3 titles).
+	 */
+	public function standardFormat_A(?int $size = null, bool $keepCase = false)
 	{
+		$this->trim();
+		if (!$keepCase) {
+			$this->convertToUppercase();
+		}
 		$this
-			->trim()
-			->convertToUppercase()
 			->transliterate()
 			->stripNonAscii()
 			->truncate($size)

@@ -40,8 +40,10 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Size"			=> 2,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID.",
-			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityType(),
+			"Description"	=> "Indicates if the sender of the file is a society or a publisher. Values are PB = Publisher, SO = Society, AA = Administrative Agency, WR = Writer. If CWR Sender ID (IPNN) greater than 9 digits (without the 2 leading 0) then use Sender Type field to provide leading numbers of the CWR Sender ID. From Rev3 on, positions 4-14 are one SenderIdentifier (see getSenderIdentifier()).",
+			"DynamicValue"	=> fn() => $this->isRevision3()
+				? substr($this->buildSenderIdentifier(), 0, 2)
+				: $this->Transmission->SendingEntity->getEntityType(),
 		]);
 		$this->_addField('SenderID', [
 			"Name"			=> "Sender ID",
@@ -50,7 +52,9 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			"Format"		=> FormatData::FORMAT_TYPE_NUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
 			"Description"	=> "If Sender Type is equal to PB, AA, or WR, the sender must enter their assigned CWR IPI # in this field. These values reside in the CWR Sender ID and Codes Table. If Sender Type is equal to SO, the sending society must enter their Society Code. These values reside in the Society Code Table. If CWR Sender ID (IPNN) greater than 9 digits then use Sender ID to provide remaining numbers of the CWR Sender ID.",
-			"DynamicValue"	=> fn() => $this->Transmission->SendingEntity->getEntityID(),
+			"DynamicValue"	=> fn() => $this->isRevision3()
+				? (int) substr($this->buildSenderIdentifier(), 2)
+				: $this->Transmission->SendingEntity->getEntityID(),
 		]);
 		$this->_addField('SenderName', [
 			"Name"			=> "Sender Name",
@@ -229,13 +233,87 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 	 * ==============================================
 	 */
 
+	/**
+	 * Sender Type. In a Rev3 file the type is implied by the SenderIdentifier: SO (society),
+	 * AA (administrative agency acting for a society), or PB for an 11-digit IPI Name Number
+	 * (a publisher, a writer, or an agency acting for one publisher; the file cannot tell them apart).
+	 */
 	public function getSenderType()
 	{
-		return $this->field('SenderType')->getRawValue();
+		if (!$this->isRevision3()) {
+			return $this->field('SenderType')->getRawValue();
+		}
+		$identifier = $this->getSenderIdentifier();
+		foreach (['SO', 'AA'] as $prefix) {
+			if (str_starts_with($identifier, $prefix)) {
+				return $prefix;
+			}
+		}
+		return 'PB';
 	}
+	/**
+	 * Sender ID. In a Rev3 file: the society code of an SO/AA identifier, otherwise the IPI Name
+	 * Number the identifier holds.
+	 */
 	public function getSenderID()
 	{
-		return $this->field('SenderID')->getRawValue();
+		if (!$this->isRevision3()) {
+			return $this->field('SenderID')->getRawValue();
+		}
+		$identifier = $this->getSenderIdentifier();
+		if (preg_match('/^(?:SO|AA)\d{6}(\d{3})$/', $identifier, $m)) {
+			return (int) $m[1];
+		}
+		return ctype_digit($identifier) ? (int) $identifier : $identifier;
+	}
+	/**
+	 * Positions 4-14 as one value: the Rev3 SenderIdentifier (11-digit IPI Name Number,
+	 * "SO" + 000000 + society code, or "AA" + 000000 + society code). For older revisions this is
+	 * Sender Type followed by the zero-filled Sender ID.
+	 */
+	public function getSenderIdentifier(): string
+	{
+		$type = (string) $this->field('SenderType')->getRawValue();
+		$id = $this->field('SenderID')->getRawValue();
+		$id = is_int($id) ? str_pad((string) $id, 9, '0', STR_PAD_LEFT) : (string) $id;
+		return str_pad($type, 2, ' ') . $id;
+	}
+	/**
+	 * Set positions 4-14 from a Rev3 SenderIdentifier, e.g. "00817344242", "SO000000058" or
+	 * "AA000000058", instead of deriving it from the sending entity.
+	 */
+	public function setSenderIdentifier(string $identifier)
+	{
+		$identifier = strtoupper(trim($identifier));
+		if (ctype_digit($identifier)) {
+			$identifier = str_pad($identifier, 11, '0', STR_PAD_LEFT);
+		}
+		if (!preg_match('/^(?:\d{11}|(?:SO|AA)\d{9})$/', $identifier)) {
+			throw new \Cwrphp\Exception\InvalidArgumentException("Invalid SenderIdentifier [{$identifier}]: expected 11 digits, SO000000nnn or AA000000nnn");
+		}
+		$this->field('SenderType')->setValue(substr($identifier, 0, 2));
+		$this->field('SenderType')->disableDynamicValue();
+		$this->field('SenderID')->setValue(substr($identifier, 2));
+		$this->field('SenderID')->disableDynamicValue();
+		return $this;
+	}
+	/** Whether the transmission declares CWR 2.2 Revision 3 or later. */
+	public function isRevision3(): bool
+	{
+		return $this->Transmission->isRevision3();
+	}
+	/**
+	 * The Rev3 SenderIdentifier for the sending entity: societies "SO" + 000000 + society code,
+	 * everyone else (publishers, writers, agencies acting for a publisher) the 11-digit IPI Name Number.
+	 */
+	private function buildSenderIdentifier(): string
+	{
+		$entity = $this->Transmission->SendingEntity;
+		$id = (string) $entity->getEntityID();
+		if ($entity->getEntityType() === 'SO') {
+			return 'SO000000' . str_pad(substr($id, -3), 3, '0', STR_PAD_LEFT);
+		}
+		return str_pad(substr($id, -11), 11, '0', STR_PAD_LEFT);
 	}
 	public function getSenderName()
 	{
@@ -328,7 +406,8 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 				->describe('Record Type must be equal to HDR.')
 				->mustEqual('HDR'),
 
-			Edit::field(2, 'SenderType')->er()
+			// Removed in Rev3: Sender Type and Sender ID are one SenderIdentifier
+			Edit::field(2, 'SenderType')->er()->untilRevision(2)
 				->describe('Sender Type must be equal to PB (publisher), SO (society), WR (writer), or AA (administrative agency) except where sender needs to use the Sender Type field to supply the leading 2 numbers of their IPNN.')
 				->check(fn(HDR $r) => in_array($r->getSenderType(), ['PB', 'SO', 'WR', 'AA'], true) || preg_match('/^\d{2}$/', (string) $r->getSenderType()) === 1),
 
@@ -349,7 +428,13 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			Edit::field(4, 'SenderID')->er()
 				->describe('If Sender Type is equal to SO, Sender ID must be entered and must match an entry in the Society Code Table.')
 				->when($isType('SO'))
-				->check(fn(HDR $r) => $r->lookupSenderSociety() !== null),
+				->check(function (HDR $r) {
+					// Rev3: formatted as SO000000 + 3-digit Society Code
+					if ($r->isRevision3() && !preg_match('/^SO000000\d{3}$/', $r->getSenderIdentifier())) {
+						return 'SenderIdentifier ' . trim($r->getSenderIdentifier()) . ' is not SO000000 followed by a 3-digit Society Code';
+					}
+					return $r->lookupSenderSociety() !== null;
+				}),
 
 			Edit::field(5, 'SenderName')->er()
 				->describe('If Sender Type is equal to PB, Sender Name must match the name on the corresponding entry in the CWR Sender ID and Codes Table.')
@@ -364,12 +449,20 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 			Edit::field(7, 'SenderID')->er()
 				->describe('If Sender Type is equal to AA, Sender ID must contain the IPI# of the Publisher that the Administrative Agency is acting on behalf of.')
 				->when($isType('AA'))
-				->check(fn(HDR $r) => $r->lookupSender() !== null),
+				->check(function (HDR $r) {
+					// Rev3: or AA000000 + 3-digit Society Code
+					if ($r->isRevision3()) {
+						return preg_match('/^AA000000\d{3}$/', $r->getSenderIdentifier()) === 1 && $r->lookupSenderSociety() !== null;
+					}
+					return $r->lookupSender() !== null;
+				}),
 
 			Edit::field(8, 'SenderName')->er()
-				->describe('If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table.')
-				->when(fn(HDR $r) => $isType('AA')($r) && $r->lookupSender() !== null)
-				->check(fn(HDR $r) => self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
+				->describe('If Sender Type is equal to AA, Sender Name must match the name on the corresponding entry in the Publisher Code Table (Rev3: or Society Code Table).')
+				->when(fn(HDR $r) => $isType('AA')($r) && ($r->isRevision3() ? $r->lookupSenderSociety() : $r->lookupSender()) !== null)
+				->check(fn(HDR $r) => $r->isRevision3()
+					? self::sameName((string) $r->getSenderName(), $r->lookupSenderSociety()['code'] ?? null)
+					: self::sameName((string) $r->getSenderName(), $r->lookupSender()['SenderName'] ?? null)),
 
 			Edit::field(9, 'EDIStandardVersionNumber')->er()
 				->describe('EDI Standard Version Number must be equal to the constant value "01.10".')
@@ -383,7 +476,8 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 				->describe('Transmission Date must be a valid date.')
 				->mustBeEntered()->mustBeValidDate(),
 
-			Edit::field(12, 'SenderID')->er()
+			// Removed in Rev3
+			Edit::field(12, 'SenderID')->er()->untilRevision(2)
 				->describe('If the Sender Type is PB, the Sender ID must be for an approved CWR participant.')
 				->when($isType('PB'))
 				->check(function (HDR $r) {
@@ -414,7 +508,7 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 				->describe('Revision number if entered must be a valid CWR version 2.2 revision number from the version number lookup table.')
 				->check(function (HDR $r) {
 					$e = $r->field('Revision');
-					return $e->isEmpty() || (is_int($e->getRawValue()) && $e->getRawValue() >= 0 && $e->getRawValue() <= 2);
+					return $e->isEmpty() || (is_int($e->getRawValue()) && in_array($e->getRawValue(), \Cwrphp\Model\CWR22\Structure\Transmission::REVISIONS, true));
 				}),
 		];
 	}

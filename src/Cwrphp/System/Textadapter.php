@@ -23,6 +23,14 @@ class RecordLine
 	private ?string $PrefixCallbackFn = null;
 	private ?string $SuffixCallbackFn = null;
 
+	/** Revision of the file this line belongs to (null = unknown), for revision-dependent formatting. */
+	private ?int $Revision = null;
+
+	public function setRevision(?int $Revision)
+	{
+		$this->Revision = $Revision;
+	}
+
 	public function setDataElement(\Cwrphp\Data\DataElement $DataElement)
 	{
 		$this->_data[$DataElement->getStart() - 1] = $DataElement;
@@ -79,7 +87,7 @@ class RecordLine
 			}
 
 			$Text .= $this->getPrefixText($DataElement)
-				. $DataElement->getFormattedValue()
+				. $DataElement->getFormattedValue($this->Revision)
 				. $this->getSuffixText($DataElement);
 
 			$cursor = $position + $DataElement->getSize();
@@ -122,6 +130,14 @@ class Textadapter extends \Cwrphp\Root
 	 */
 	private ?int $RecordLength = null;
 
+	/**
+	 * Revision of the file being written (CWR 2.2 HDR Revision), null when unknown. Fields that a
+	 * later revision appended are left out of older or unknown revisions; see
+	 * DataElement::existsInRevision().
+	 */
+	private ?int $Revision = null;
+	private bool $RevisionSet = false;
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -161,12 +177,29 @@ class Textadapter extends \Cwrphp\Root
 		return $text;
 	}
 
+	/** Write as this revision instead of the one the model declares. */
+	public function setRevision(?int $Revision)
+	{
+		$this->Revision = $Revision;
+		$this->RevisionSet = true;
+		return $this;
+	}
+
+	public function getRevision(): ?int
+	{
+		return $this->Revision;
+	}
+
 	/**
-	 * Collect lines from a Model by walking its Exportables.
+	 * Collect lines from a Model by walking its Exportables. A model that knows its file
+	 * revision (a CWR 2.2 transmission, or a record inside one) sets the revision written.
 	 */
 	public function setModel($Model)
 	{
 		if ($Model) {
+			if (!$this->RevisionSet && method_exists($Model, 'getFileRevision')) {
+				$this->Revision = $Model->getFileRevision();
+			}
 			$this->processModelExportables($Model);
 		}
 		return $this;
@@ -229,9 +262,13 @@ class Textadapter extends \Cwrphp\Root
 		}
 
 		$RecordLine = new RecordLine();
+		$RecordLine->setRevision($this->Revision);
 		foreach ($Record->_data[Model::MODEL_TYPE_FIELD] ?? [] as $Key => $DataElement) {
 			if ($Key === 'RecordPrefix') {
 				continue; // legacy pseudo-field
+			}
+			if (!$DataElement->existsInRevision($this->Revision)) {
+				continue; // appended by a later revision than the one written
 			}
 			$this->debug_printer(str_repeat('  ', $depth) . 'FIELD ' . $DataElement->getName() . PHP_EOL);
 			$RecordLine->setDataElement($DataElement);

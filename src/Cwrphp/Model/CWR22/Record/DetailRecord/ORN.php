@@ -46,6 +46,7 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"LookupTable"	=> "IntendedPurpose",
 		]);
 		$this->_addField('ProductionTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Production Title",
 			"Start"			=> 23,
 			"Size"			=> 60,
@@ -108,6 +109,7 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('EpisodeTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Episode Title",
 			"Start"			=> 200,
 			"Size"			=> 60,
@@ -458,11 +460,11 @@ final class ORN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				->describe('Production Title or Library must be entered.')
 				->check(fn(ORN $r) => !$r->field('ProductionTitle')->isEmpty() || !$r->field('Library')->isEmpty()),
 
-			Edit::field(11, 'ProductionTitle')->rr()
+			Edit::field(11, 'ProductionTitle')->rr()->untilRevision(2)
 				->describe('If entered, Production Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('ProductionTitle')->getFormattedValue()))),
 
-			Edit::field(12, 'EpisodeTitle')->fr()
+			Edit::field(12, 'EpisodeTitle')->fr()->untilRevision(2)
 				->describe('If entered, Episode Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('EpisodeTitle')->getFormattedValue()))),
 

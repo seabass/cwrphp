@@ -53,6 +53,10 @@ final class Edit
 	private ?float $since = null;
 	/** Last format version the edit applies to; skipped for newer files */
 	private ?float $until = null;
+	/** First revision (of the file's version) the edit applies to; files of an older or unknown revision skip it */
+	private ?int $sinceRevision = null;
+	/** Last revision the edit applies to; files of a newer revision skip it (unknown revisions keep it) */
+	private ?int $untilRevision = null;
 	/** Origin of a non-spec edit (society profile name); prefixes the id */
 	private ?string $source = null;
 
@@ -200,6 +204,36 @@ final class Edit
 	public function getUntil(): ?float
 	{
 		return $this->until;
+	}
+
+	/**
+	 * The edit was introduced by this revision of the file's version (e.g. CWR 2.2 Rev3). Files of
+	 * an older revision, or that declare none, skip it.
+	 */
+	public function sinceRevision(int $revision): self
+	{
+		$this->sinceRevision = $revision;
+		return $this;
+	}
+
+	public function getSinceRevision(): ?int
+	{
+		return $this->sinceRevision;
+	}
+
+	/**
+	 * The edit was removed or replaced after this revision. Files of a newer revision skip it;
+	 * files that declare no revision keep it.
+	 */
+	public function untilRevision(int $revision): self
+	{
+		$this->untilRevision = $revision;
+		return $this;
+	}
+
+	public function getUntilRevision(): ?int
+	{
+		return $this->untilRevision;
 	}
 
 	/** Mark the edit as coming from a society profile or house rule; the id becomes "SOURCE:TYPE-Fn". */
@@ -395,6 +429,12 @@ final class Edit
 			return false;
 		}
 		if ($this->until !== null && $ctx->getFileVersion() !== null && $ctx->getFileVersion() > $this->until + 0.001) {
+			return false;
+		}
+		if ($this->sinceRevision !== null && ($ctx->getFileRevision() === null || $ctx->getFileRevision() < $this->sinceRevision)) {
+			return false;
+		}
+		if ($this->untilRevision !== null && $ctx->getFileRevision() !== null && $ctx->getFileRevision() > $this->untilRevision) {
 			return false;
 		}
 		if ($this->when !== null && !($this->when)($subject, $ctx)) {

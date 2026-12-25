@@ -97,7 +97,8 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 			"Size"			=> 60,
 			"Format"		=> FormatData::FORMAT_TYPE_ALPHANUMERIC,
 			"Required"		=> RequiredData::REQUIRED_TYPE_MANDATORY,
-			"Description"	=> "Name/Title of the work.",
+			"Description"	=> "Name/Title of the work. May contain lower case from Rev3 on.",
+			"MixedCaseSinceRevision" => 3,
 		]);
 		$this->_addField('LanguageCode', [
 			"Name"			=> "Language Code",
@@ -301,6 +302,56 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 			"Format"		=> FormatData::FORMAT_TYPE_FLAG,
 			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
 			"Description"	=> "Indicates that this work should be processed faster because it is on the charts, is by a well-known composer, etc.",
+		]);
+
+		// Fields for Version 2.2 R3: written only to files that declare revision 3 or later
+		$this->_addField('RevocationIndicator', [
+			"Name"			=> "Revocation Indicator",
+			"Start"			=> 261,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Indicates whether this work has been revoked.",
+			"SinceRevision"	=> 3,
+		]);
+		$this->_addField('RevocationReason', [
+			"Name"			=> "Revocation Reason",
+			"Start"			=> 262,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
+			"Description"	=> "Indicates the reason of the revocation. The possible values are listed in the Work Revocation Reason Table.",
+			"LookupTable"	=> "RevocationReason",
+			"SinceRevision"	=> 3,
+		]);
+		$this->_addField('AnomalousWorkIndicator', [
+			"Name"			=> "Anomalous Work Indicator",
+			"Start"			=> 265,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Indicates whether this work should be considered as anomalous.",
+			"SinceRevision"	=> 3,
+		]);
+		$this->_addField('AnomalousWorkReason', [
+			"Name"			=> "Anomalous Work Reason",
+			"Start"			=> 266,
+			"Size"			=> 3,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_CONDITIONAL,
+			"Description"	=> "Indicates the reason why this work is considered as anomalous. The possible values are listed in the Anomalous Work Reason Table.",
+			"LookupTable"	=> "AnomalousWorkReason",
+			"SinceRevision"	=> 3,
+		]);
+		$this->_addField('AIIndicator', [
+			"Name"			=> "AI Indicator",
+			"Start"			=> 269,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_LOOKUP,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Indicates the use of AI in the creation of this work, specifying whether it applies to music, text, or both. The possible values are listed in the AI Indicator table.",
+			"LookupTable"	=> "AIIndicator",
+			"SinceRevision"	=> 3,
 		]);
 
 		return $this;
@@ -678,6 +729,53 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 		return $this;
 	}
 
+	/** Rev3: the submitter revokes this work. Reason from the Revocation Reason table (NE, NM, NC, AN). */
+	public function setRevocation(bool $revoked = true, ?string $reason = null)
+	{
+		$this->setRevocationIndicator($revoked);
+		$this->setRevocationReason($reason);
+		return $this;
+	}
+
+	public function setRevocationIndicator($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['RevocationIndicator']->setValue($value);
+		return $this;
+	}
+
+	public function setRevocationReason($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['RevocationReason']->setValue($value);
+		return $this;
+	}
+
+	/** Rev3: the work is anomalous. Reason from the Anomalous Work Reason table (IPS, UNA). */
+	public function setAnomalousWork(bool $anomalous = true, ?string $reason = null)
+	{
+		$this->setAnomalousWorkIndicator($anomalous);
+		$this->setAnomalousWorkReason($reason);
+		return $this;
+	}
+
+	public function setAnomalousWorkIndicator($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['AnomalousWorkIndicator']->setValue($value);
+		return $this;
+	}
+
+	public function setAnomalousWorkReason($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['AnomalousWorkReason']->setValue($value);
+		return $this;
+	}
+
+	/** Rev3: AI used in the creation of the work, from the AI Indicator table: M (music), T (text), A (all). */
+	public function setAIIndicator($value = null)
+	{
+		$this->_data[Model::MODEL_TYPE_FIELD]['AIIndicator']->setValue($value);
+		return $this;
+	}
+
 
 	/**
 	 * ==============================================
@@ -784,6 +882,37 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 	public function getPriorityFlag()
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['PriorityFlag']->getRawValue();
+	}
+
+	public function getRevocationIndicator()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RevocationIndicator']->getRawValue();
+	}
+
+	public function getRevocationReason()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['RevocationReason']->getRawValue();
+	}
+
+	public function getAnomalousWorkIndicator()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AnomalousWorkIndicator']->getRawValue();
+	}
+
+	public function getAnomalousWorkReason()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AnomalousWorkReason']->getRawValue();
+	}
+
+	public function getAIIndicator()
+	{
+		return $this->_data[Model::MODEL_TYPE_FIELD]['AIIndicator']->getRawValue();
+	}
+
+	/** Whether the submitter controls at least one publisher (SPU) or writer (SWR) on the work. */
+	public function hasControlledParty(): bool
+	{
+		return count($this->getDetailRecordsOfType('SPU', 'SWR')) > 0;
 	}
 
 
@@ -1012,7 +1141,8 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 				->describe('If entered, Lyric Adaptation must match an entry in the Lyric Adaptation table.')
 				->mustMatchLookup(),
 
-			Edit::field(24, 'WorkTitle')->tr()
+			// Removed in Rev3, which allows upper and lower case in titles
+			Edit::field(24, 'WorkTitle')->tr()->untilRevision(2)
 				->describe("Work Title must contain only valid ASCII characters from within the 'Titles' section of the allowed CIS character set.")
 				->check(fn(NWR_REV_ISW_EXC $r) => CharacterSets::isValidTitle(trim($r->field('WorkTitle')->getFormattedValue()))),
 
@@ -1021,10 +1151,36 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 				->when(fn(NWR_REV_ISW_EXC $r) => !$r->field('ISWC')->isEmpty())
 				->external('GEMA work database'),
 
-			Edit::field(29, 'ISWC')->fr()->default(null)->societies(Society::SACEM)
+			// Removed in Rev3; its number is reused by the revocation edit below
+			Edit::field(29, 'ISWC')->fr()->default(null)->societies(Society::SACEM)->untilRevision(2)
 				->describe('If an ISWC number is entered and is part of the SACEM number block then that number must already be registered by SACEM.')
 				->when(fn(NWR_REV_ISW_EXC $r) => !$r->field('ISWC')->isEmpty())
 				->external('SACEM work database'),
+
+			// Version 2.2 R3 Edits
+			Edit::field(29, 'RevocationReason')->tr()->sinceRevision(3)
+				->describe("If Revocation Indicator is 'Y', the Revocation Reason must be entered and match an entry in the Revocation Reason table.")
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getRevocationIndicator() === true)
+				->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(30, 'RevocationIndicator')->tr()->sinceRevision(3)
+				->describe("If Revocation Indicator is 'Y', the submitter must be identified as controlling at least one publisher or writer on the work.")
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getRevocationIndicator() === true)
+				->check(fn(NWR_REV_ISW_EXC $r) => $r->hasControlledParty()),
+
+			Edit::field(31, 'AnomalousWorkReason')->tr()->sinceRevision(3)
+				->describe("If Anomalous Work Indicator is 'Y', the Anomalous Work Reason must be entered and match an entry in the Anomalous Work Reason table.")
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getAnomalousWorkIndicator() === true)
+				->mustBeEntered()->mustMatchLookup(),
+
+			Edit::field(32, 'AnomalousWorkIndicator')->tr()->sinceRevision(3)
+				->describe("If Anomalous Work Indicator is 'Y', the submitter must be identified as controlling at least one publisher or writer on the work.")
+				->when(fn(NWR_REV_ISW_EXC $r) => $r->getAnomalousWorkIndicator() === true)
+				->check(fn(NWR_REV_ISW_EXC $r) => $r->hasControlledParty()),
+
+			Edit::field(33, 'AIIndicator')->tr()->sinceRevision(3)
+				->describe('If entered, the AI Indicator must match an entry in the AI Indicator table.')
+				->mustMatchLookup(),
 		];
 	}
 
@@ -1040,6 +1196,13 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 		// the work header these edits were collected from: the transaction header itself, or an NWR/REV/EXC embedded in an ACK
 		$header = fn(TransactionGroup $tg) => $this;
 		$writersWithRole = fn(TransactionGroup $tg, array $roles) => array_filter($header($tg)->getWriters(), fn($w) => in_array($w->getWriterDesignationCode(), $roles, true));
+
+		// Rev3 removed edit 48 (MusicMark, moved to PWR rule 22) and renumbered 49-53 to 50-54:
+		// the same rule carries its Rev2 number up to revision 2 and its Rev3 number from revision 3.
+		$renumbered = fn(int $rev2Number, callable $define) => [
+			$define(Edit::transaction($rev2Number))->untilRevision(2),
+			$define(Edit::transaction($rev2Number + 1))->sinceRevision(3),
+		];
 
 		return [
 			Edit::transaction(4)->tr()
@@ -1436,19 +1599,19 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 				->when(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['SA'])) > 0)
 				->check(fn(TransactionGroup $tg) => count($writersWithRole($tg, ['A', 'CA'])) > 0),
 
-			Edit::transaction(49)->since(2.2)->tr()->societies(Society::SGAE)
+			...$renumbered(49, fn(Edit $e) => $e->since(2.2)->tr()->societies(Society::SGAE)
 				->describe('Part of the agreements hierarchy missed: there is no agreements link registered (notified) between original publisher and the submitter of the work.')
-				->external('agreements notified to SGAE'),
+				->external('agreements notified to SGAE')),
 
-			Edit::transaction(50)->since(2.2)->tr()->societies(Society::SGAE)
+			...$renumbered(50, fn(Edit $e) => $e->since(2.2)->tr()->societies(Society::SGAE)
 				->describe('The sub-publisher of the work is not the registered (notified) for the original publisher.')
-				->external('agreements notified to SGAE'),
+				->external('agreements notified to SGAE')),
 
-			Edit::transaction(51)->since(2.2)->tr()->societies(Society::SGAE)
+			...$renumbered(51, fn(Edit $e) => $e->since(2.2)->tr()->societies(Society::SGAE)
 				->describe('The shares for the sub-publisher are different from the shares registered (notified) in the agreement.')
-				->external('agreements notified to SGAE'),
+				->external('agreements notified to SGAE')),
 
-			Edit::transaction(52)->since(2.2)->tr()->societies(Society::ASCAP)
+			...$renumbered(52, fn(Edit $e) => $e->since(2.2)->tr()->societies(Society::ASCAP)
 				->describe('The sum of collection shares for the performing rights across all writers and publishers for the territory of US must equal 100% (tolerance 00006). If no OPT or OWT is present for the US, collection defaults to ownership.')
 				->check(function (TransactionGroup $tg) use ($header) {
 					$work = $header($tg);
@@ -1462,12 +1625,12 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 						}
 					}
 					return Shares::equalsWithinTolerance($total, Shares::FULL) ? true : 'PR collection for the US totals ' . Shares::percent($total);
-				}),
+				})),
 
-			Edit::transaction(53)->since(2.2)->tr()
+			...$renumbered(53, fn(Edit $e) => $e->since(2.2)->tr()
 				->describe('If Musical Work Distribution Category is equal to "SER", the transaction must include an INS (Instrumentation Summary) record or an IND (Instrumentation Detail) record.')
 				->when(fn(TransactionGroup $tg) => $header($tg)->getMusicalWorkDistribution() === 'SER')
-				->check(fn(TransactionGroup $tg) => count($tg->getDetailRecordsOfType('INS', 'IND')) > 0),
+				->check(fn(TransactionGroup $tg) => count($tg->getDetailRecordsOfType('INS', 'IND')) > 0)),
 
 			Edit::transaction('ARI4')->since(2.2)->tr()->societies(Society::GEMA)
 				->describe('ARI records with subject code GW are mandatory where the submitter has entered Yes in Exceptional Clause (society 035, right PER, subject GW).')

@@ -45,6 +45,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->addPrefixData();
 
 		$this->_addField('Title', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -365,7 +366,7 @@ final class COM extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				->when(fn($r) => !$r->field('SubmitterWorkNumber')->isEmpty())
 				->external("the submitter work database"),
 
-			Edit::field(11, 'Title')->rr()
+			Edit::field(11, 'Title')->rr()->untilRevision(2)
 				->describe('Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('Title')->getFormattedValue()))),
 

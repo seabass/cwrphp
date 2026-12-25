@@ -26,6 +26,11 @@ final class RecordLayoutTest extends TestCase
 		'ARI' => 201, 'XRF' => 38,
 	];
 
+	/** Record lengths that CWR 2.2 Rev3 (CWR19-1070R3) extends with appended fields. */
+	private const RECORD_LENGTHS_REV3 = [
+		'NWR' => 269, 'REV' => 269, 'ISW' => 269, 'EXC' => 269, 'PWR' => 113,
+	];
+
 	/** Spot checks of field positions that were wrong before (record => field => [start, size]). */
 	private const FIELD_POSITIONS = [
 		'SWT' => ['SequenceNumber' => [50, 3]],
@@ -80,7 +85,11 @@ final class RecordLayoutTest extends TestCase
 			);
 			$expectedNext = $field->getEnd() + 1;
 		}
-		$this->assertSame(self::RECORD_LENGTHS[$type], $expectedNext - 1, "{$type}: record length");
+		$this->assertSame(self::RECORD_LENGTHS_REV3[$type] ?? self::RECORD_LENGTHS[$type], $expectedNext - 1, "{$type}: record length (Rev3)");
+
+		// The fields of earlier revisions end at the Rev2 record length
+		$rev2 = array_filter($fields, fn($f) => $f->existsInRevision(2));
+		$this->assertSame(self::RECORD_LENGTHS[$type], max(array_map(fn($f) => $f->getEnd(), $rev2)), "{$type}: record length (Rev2)");
 	}
 
 	/** @dataProvider recordTypes */

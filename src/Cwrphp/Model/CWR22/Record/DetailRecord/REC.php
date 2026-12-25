@@ -75,6 +75,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('AlbumTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Album Title",
 			"Start"			=> 99,
 			"Size"		 	=> 60,
@@ -156,6 +157,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 		// Version 2.2
 		$this->_addField('RecordingTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Recording Title",
 			"Start"			=> 267,
 			"Size"		 	=> 60,
@@ -165,6 +167,7 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		]);
 
 		$this->_addField('VersionTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Version Title",
 			"Start"			=> 327,
 			"Size"		 	=> 60,
@@ -440,15 +443,15 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				->describe('If entered, the Media type must match an entry from the BIEM/CISAC list of Media Types.')
 				->mustMatchLookup(),
 
-			Edit::field(15, 'AlbumTitle')->fr()
+			Edit::field(15, 'AlbumTitle')->fr()->untilRevision(2)
 				->describe('If entered, the First Album Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('AlbumTitle')->getFormattedValue()))),
 
-			Edit::field(16, 'RecordingTitle')->since(2.2)->tr()
+			Edit::field(16, 'RecordingTitle')->since(2.2)->tr()->untilRevision(2)
 				->describe('If entered, Recording Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('RecordingTitle')->getFormattedValue()))),
 
-			Edit::field(17, 'VersionTitle')->since(2.2)->tr()
+			Edit::field(17, 'VersionTitle')->since(2.2)->tr()->untilRevision(2)
 				->describe('If entered, Version Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('VersionTitle')->getFormattedValue()))),
 

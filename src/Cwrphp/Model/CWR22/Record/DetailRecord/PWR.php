@@ -92,6 +92,17 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			"Description"	=> "Reference to publisher chain this link relates to. This allows the specific original publisher/income participant entry for this relationship to be identified.",
 		]);
 
+		// Version 2.2R3 Fields: written only to files that declare revision 3 or later
+		$this->_addField('RelinquishmentIndicator', [
+			"Name"			=> "Relinquishment Indicator",
+			"Start"			=> 113,
+			"Size"			=> 1,
+			"Format"		=> FormatData::FORMAT_TYPE_BOOLEAN,
+			"Required"		=> RequiredData::REQUIRED_TYPE_OPTIONAL,
+			"Description"	=> "Indicates whether the publisher has relinquished his rights.",
+			"SinceRevision"	=> 3,
+		]);
+
 		return $this;
 	}
 
@@ -169,6 +180,12 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->field('PublisherSequenceNumber')->setValue($value);
 		return $this;
 	}
+	/** Rev3: whether the publisher has relinquished its rights for this writer. */
+	public function setRelinquishmentIndicator($value = null)
+	{
+		$this->field('RelinquishmentIndicator')->setValue($value);
+		return $this;
+	}
 
 
 	/**
@@ -199,6 +216,10 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	public function getPublisherSequenceNumber()
 	{
 		return $this->field('PublisherSequenceNumber')->getRawValue();
+	}
+	public function getRelinquishmentIndicator()
+	{
+		return $this->field('RelinquishmentIndicator')->getRawValue();
 	}
 
 
@@ -289,6 +310,14 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 			Edit::record(19)->since(2.2)->tr()->societies(Society::ICE)
 				->describe('Original publisher on transaction does not own the quoted agreement number.')
 				->external('ICE agreement database'),
+
+			// Version 2.2R3 Edits (the spec gives no rejection level; TR as for the other PWR edits)
+			Edit::field(20, 'RelinquishmentIndicator')->tr()->sinceRevision(3)
+				->describe('If entered, the Relinquishment Indicator must be equal to "Y" or "N".')
+				->check(function (PWR $r) {
+					$v = $r->getRelinquishmentIndicator();
+					return $v === null || $v === '' || is_bool($v);
+				}),
 		];
 	}
 }

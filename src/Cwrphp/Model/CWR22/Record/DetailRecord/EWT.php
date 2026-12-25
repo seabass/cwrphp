@@ -45,6 +45,7 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->addPrefixData();
 
 		$this->_addField('WorkTitle', [
+			"MixedCaseSinceRevision" => 3,
 			"Name"			=> "Work Title",
 			"Start"			=> 20,
 			"Size"			=> 60,
@@ -373,7 +374,7 @@ final class EWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 				->when(fn($r) => !$r->field('SubmitterWorkNumber')->isEmpty())
 				->external("the submitter work database"),
 
-			Edit::field(9, 'WorkTitle')->rr()
+			Edit::field(9, 'WorkTitle')->rr()->untilRevision(2)
 				->describe('Entire Work Title must contain only valid ASCII characters from within the Titles section of the allowed CIS character set.')
 				->check(fn($r) => CharacterSets::isValidTitle(trim($r->field('WorkTitle')->getFormattedValue()))),
 

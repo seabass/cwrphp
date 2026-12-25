@@ -71,6 +71,18 @@ class DataElement
 	 */
 	private $Decimals = null;
 
+	/**
+	 * First revision of the CWR version that defines this field (CWR 2.2 Rev3 appended fields).
+	 * Files of an older or unknown revision are written without it; null = in every revision.
+	 */
+	private ?int $SinceRevision = null;
+
+	/**
+	 * First revision from which this alphanumeric field keeps lower case on file (CWR 2.2 Rev3
+	 * titles). Older or unknown revisions are written in upper case; null = always upper case.
+	 */
+	private ?int $MixedCaseSinceRevision = null;
+
 	public function __construct(array $data = [])
 	{
 		$this->Format = new FormatData();
@@ -79,7 +91,7 @@ class DataElement
 		$this->key = $data['key'] ?? null;
 
 		// LookupTable and Format must come before Value so parsing works
-		$fields = ['LookupTable', 'LookupNumeric', 'BlankWhenEmpty', 'Decimals', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
+		$fields = ['LookupTable', 'LookupNumeric', 'BlankWhenEmpty', 'Decimals', 'SinceRevision', 'MixedCaseSinceRevision', 'Name', 'Start', 'Size', 'Format', 'Required', 'Description', 'Value', 'DynamicValue'];
 
 		foreach ($fields as $field) {
 			if (!array_key_exists($field, $data)) {
@@ -158,6 +170,32 @@ class DataElement
 	public function setDecimals($value)
 	{
 		$this->Decimals = $value;
+	}
+
+	public function setSinceRevision($value)
+	{
+		$this->SinceRevision = (int) $value;
+	}
+
+	public function getSinceRevision(): ?int
+	{
+		return $this->SinceRevision;
+	}
+
+	/** Whether a file of this revision (null = unknown) carries the field. */
+	public function existsInRevision(?int $revision): bool
+	{
+		return $this->SinceRevision === null || ($revision !== null && $revision >= $this->SinceRevision);
+	}
+
+	public function setMixedCaseSinceRevision($value)
+	{
+		$this->MixedCaseSinceRevision = (int) $value;
+	}
+
+	public function getMixedCaseSinceRevision(): ?int
+	{
+		return $this->MixedCaseSinceRevision;
 	}
 
 	public function setValue($value)
@@ -427,15 +465,19 @@ class DataElement
 
 	/**
 	 * The field exactly as it appears on file: Size characters wide.
+	 *
+	 * @param int|null $revision Revision of the file being written, when known. Fields with a
+	 *                           MixedCaseSinceRevision keep lower case from that revision on.
 	 */
-	public function getFormattedValue()
+	public function getFormattedValue(?int $revision = null)
 	{
 		$value = $this->getRawValue();
 		$size = $this->getSize();
 
 		switch ($this->getFormat()) {
 			case FormatData::FORMAT_TYPE_ALPHANUMERIC:
-				return (new Formatter($value))->standardFormat_A($size)->getValue();
+				$keepCase = $this->MixedCaseSinceRevision !== null && $revision !== null && $revision >= $this->MixedCaseSinceRevision;
+				return (new Formatter($value))->standardFormat_A($size, $keepCase)->getValue();
 
 			case FormatData::FORMAT_TYPE_BOOLEAN:
 				return (new Formatter($value))->standardFormat_B($size)->getValue();

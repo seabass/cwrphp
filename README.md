@@ -16,6 +16,7 @@ Code follows PSR-4 autoloading under the `Cwrphp\` namespace.
 |---|---|:-:|:-:|:-:|
 | CWR | 2.1 Revision 8 (`.V21`) | ✓ | ✓ | ✓ |
 | CWR | 2.2 Revision 2 (`.V22`) | ✓ | ✓ | ✓ |
+| CWR | 2.2 Revision 3 (`.V22`, draft) | ✓ | ✓ | ✓ |
 | CRD | 2.2 Revision 0 | ✓ | ✓ | ✓ |
 | CRD | 3.0 Revisions 0–5 | ✓ | ✓ | ✓ |
 | CWR | 3.0 / 3.1 | planned | planned | planned |
@@ -103,6 +104,25 @@ file_put_contents($file->getFilename(), $transmission->getFormattedText()); // C
 ```
 
 Control totals, sequence numbers and group/transmission trailers are maintained for you.
+
+### CWR 2.2 Revision 3
+
+Revision 3 (a 2026 draft) adds revocation, anomalous-work and AI fields to works, a relinquishment
+flag to PWR, mixed-case titles, and a single SenderIdentifier in HDR. Opt in per transmission; files
+of earlier revisions are written exactly as before.
+
+``` php
+$transmission->setFileRevision(3);
+
+$nwr->setRevocation(true, 'NC')        // Revocation Reason table: NE, NM, NC, AN
+    ->setAnomalousWork(true, 'UNA')    // Anomalous Work Reason table: IPS, UNA
+    ->setAIIndicator('M');             // M = music, T = text, A = all
+
+$pwr->setRelinquishmentIndicator(true);
+```
+
+See [`docs/specifications/cwr-2.2/README.md`](docs/specifications/cwr-2.2/README.md) for every
+Rev3 change and the edits that apply per revision.
 
 ### Validate
 

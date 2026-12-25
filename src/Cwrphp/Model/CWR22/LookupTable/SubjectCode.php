@@ -39,6 +39,16 @@ class SubjectCode extends \Cwrphp\Model\BaseLookupTable
 				"description" => "Work for which a notification was requested by society",
 			],
 
+			// CWR08-3615R2 (2026-06-17)
+			'GW' => [
+				"name" => "GEMA",
+				"description" => "Structured note for shares agreed by authors for performing rights",
+			],
+
+			'EW' => [
+				"name" => "SACEM",
+				"description" => "The Sacem submitter is controlling the entire work",
+			],
 
 		]);
 	}

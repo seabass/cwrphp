@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
 ### Added
 - `Cwrphp\Storage\FlysystemStorage`: read, write, list and convert CWR and CRD files on any
   league/flysystem filesystem (^2.5 or ^3.0), with format detection by file name or content
@@ -52,4 +54,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Removed
 - `lib/tis` (TIS generator script and source spreadsheets; the compiled `Tis.php` table stays)
 
-[Unreleased]: https://github.com/seabass/cwrphp/commits/main
+[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/seabass/cwrphp/releases/tag/v0.1.0

@@ -32,8 +32,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - README, changelog, contributing guide and license file
 
 ### Changed
-- Package renamed from Cwrphp to cwrphp: namespace `Cwrphp\` is now `Cwrphp\`, the HDR software
-  package name is `CWRPHP`, and `CWRPHP_BIG_FIXTURES` is now `CWRPHP_BIG_FIXTURES`
 - CWR 2.2 Revision 2 record layouts corrected against the specification; parser rewritten with
   strict and lenient modes
 - Unset society and IPI fields are written blank; zero-filled lookups read as empty

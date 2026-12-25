@@ -1,1 +1,207 @@
-# phpcwr
+# cwrphp
+
+[![Software License][ico-license]](LICENSE.md)
+[![PHP Version][ico-php]](composer.json)
+
+Read, write, validate and convert CISAC **Common Works Registration (CWR)** and **Common Royalty
+Distribution (CRD)** EDI files in PHP.
+
+cwrphp models every record of the fixed-width formats as a PHP object. It parses files into a
+transmission tree (HDR → groups → transactions → detail records), writes that tree back
+byte-for-byte, runs the published CISAC edits (ER/GR/TR/RR/FR) plus receiver-specific society rules,
+and converts between CWR 2.1 and 2.2 with a report of everything that could not be carried over.
+Code follows PSR-4 autoloading under the `Cwrphp\` namespace.
+
+| Format | Version | Read | Write | Validate |
+|---|---|:-:|:-:|:-:|
+| CWR | 2.1 Revision 8 (`.V21`) | ✓ | ✓ | ✓ |
+| CWR | 2.2 Revision 2 (`.V22`) | ✓ | ✓ | ✓ |
+| CRD | 2.2 Revision 0 | ✓ | ✓ | ✓ |
+| CRD | 3.0 Revisions 0–5 | ✓ | ✓ | ✓ |
+| CWR | 3.0 / 3.1 | planned | planned | planned |
+
+## Structure
+
+```
+docs/           CISAC specifications, lookup tables, user manuals and implementation notes
+lib/generators/ Scripts that regenerate lookup tables and CRD record classes from the CISAC sources
+src/            Library code (namespace Cwrphp\)
+tests/          PHPUnit suite (tests/Unit), fixtures and runnable examples
+```
+
+## Install
+
+Via Composer
+
+``` bash
+$ composer require seabass/cwrphp
+```
+
+Until the package is published on Packagist, add the repository first:
+
+``` bash
+$ composer config repositories.cwrphp vcs https://github.com/seabass/cwrphp
+$ composer require seabass/cwrphp:dev-main
+```
+
+Requires PHP 8.1 or later with the `mbstring` and `iconv` extensions. `intl` is optional and
+improves transliteration of non-Latin names to the CWR character set.
+
+## Usage
+
+### Parse a file
+
+The version is taken from the file name (`.V21`, `.V22`), so pass the name before the contents.
+
+``` php
+use Cwrphp\System\FileInterface;
+
+$file = new FileInterface();
+$file->parseFilename(basename($path));
+$transmission = $file->parseString(file_get_contents($path));
+
+echo $transmission->countRecords();
+```
+
+`$file->setStrict(false)` keeps parsing past malformed lines and collects them in
+`$file->getParseErrors()`.
+
+### Build and write a transmission
+
+``` php
+use Cwrphp\LookupProcessor;
+use Cwrphp\System\FileInterface;
+use Cwrphp\TransmissionApp;
+
+$app = new TransmissionApp(2.2);
+$app->init();
+
+$sender = (new LookupProcessor('SenderID'))->findValue('817344242');
+
+$transmission = $app->Transmission
+    ->setSenderType('PB')
+    ->setSenderName($sender['SenderName'])
+    ->setSenderID($sender['SenderID'])
+    ->setSenderSocietyCode($sender['Code']);
+
+$nwr = $transmission->createGroup('NWR')->createTransactionGroup()->getTransaction();
+$nwr->setWorkTitle('My Song')
+    ->setLanguageCode('en')
+    ->setSubmitterWorkNumber('WRK-0001')
+    ->setMusicalWorkDistribution('POP')
+    ->setVersionType('ORI')
+    ->setRecordedIndicator('Y');
+
+// Publishers, writers and territories hang off the transaction:
+// $nwr->createSPURecord(), $spu->createSPTRecord(), $nwr->createSWRRecord(), ...
+
+$file = new FileInterface();
+$file->setTransmission($transmission);
+$file->setFilenameFromTransmission();
+
+file_put_contents($file->getFilename(), $transmission->getFormattedText()); // CW260000MTC_000.V22
+```
+
+Control totals, sequence numbers and group/transmission trailers are maintained for you.
+
+### Validate
+
+``` php
+use Cwrphp\Validation\Society;
+use Cwrphp\Validation\TransmissionValidator;
+use Cwrphp\Validation\ValidationContext;
+
+$validator = new TransmissionValidator();
+$report = $validator->validate($transmission);
+
+echo $report->getSummary();
+// INVALID (312 edits evaluated, 1 ER, 4 GR, 33 TR, 6 RR, 2 FR, 12 unverifiable)
+
+foreach ($report->getRejections() as $violation) {
+    echo $violation, PHP_EOL;
+    // [GR] GRH-F2 GRH GroupID ["00000"]: Group ID must be entered, must start at 1, ...
+}
+
+// Apply a receiving society's own rules on top of the CISAC edits
+$context = ValidationContext::forTransmission($transmission)
+    ->setReceivingSocieties(Society::GEMA);
+
+$report = $validator->validate($transmission, $context);
+```
+
+The report is iterable, countable and `JsonSerializable`. Edits that depend on data the library
+cannot see (for example a society's work database) are listed by `getUnverifiable()` rather than
+silently passed.
+
+### Convert between CWR 2.1 and 2.2
+
+``` php
+use Cwrphp\Converter\CwrVersionConverter;
+
+$result = (new CwrVersionConverter())->convertFile('CW00000000_001.V22', 2.1);
+
+echo $result->getSummary();
+// CWR 2.2 -> 2.1, 1 OPT record dropped, 1 XRF record dropped, 2 REC.RecordingTitle values dropped, ...
+
+$result->isLossless();          // false
+$result->getSuggestedFilename(); // CW00000000_001.V21
+$result->getTransmission()->getFormattedText();
+```
+
+### CRD
+
+``` php
+use Cwrphp\System\CrdFileInterface;
+
+$contents = file_get_contents($path);
+[$version, $revision] = CrdFileInterface::detectVersion($contents); // [2.2, 0], [3.0, 5], ...
+
+$crd = (new CrdFileInterface())->parseString($contents);
+```
+
+More complete scripts live in [`tests/example-*.php`](tests), and format notes in [`docs/`](docs/README.md).
+
+## Change log
+
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
+
+## Testing
+
+``` bash
+$ composer test
+```
+
+Static analysis and coding standard:
+
+``` bash
+$ composer phpstan
+$ composer ecs
+```
+
+## Contributing
+
+Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+
+## Security
+
+If you discover any security related issues, please report them privately through
+[GitHub security advisories](https://github.com/seabass/cwrphp/security/advisories/new) instead of
+using the issue tracker.
+
+## Credits
+
+- [Sebastian Wolff][link-author]
+- [All Contributors][link-contributors]
+
+CWR and CRD are standards of CISAC. The specifications in `docs/` are published by CISAC and remain
+their property.
+
+## License
+
+The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+
+[ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
+[ico-php]: https://img.shields.io/badge/php-%3E%3D8.1-8892BF.svg?style=flat-square
+
+[link-author]: https://github.com/seabass
+[link-contributors]: ../../contributors

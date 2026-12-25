@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Cwrphp\Trait;
+namespace Cwrphp\Traits;
 
 use Cwrphp\Data\RequiredData;
 use Cwrphp\Exception\InvalidArgumentException;
@@ -24,7 +24,7 @@ trait RequiredParameterTrait
 
 
 	public $Required;
-	public function setRequired(mixed $value = '')
+	public function setRequired($value = '')
 	{
 		// Catch bools
 		if (is_bool($value) && $value === true) {

@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\Shares;
@@ -29,7 +29,7 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR22\Record\TransactionHea
 
 	public function __construct(
 		$NWR_REV_ISW_EXC,
-		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
+		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup
 	) {
 		parent::__construct($NWR_REV_ISW_EXC);
 

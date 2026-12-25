@@ -121,6 +121,9 @@ class RecordLine
  */
 class Textadapter extends \Cwrphp\Root
 {
+	/** Record terminator of CWR and CRD files. */
+	public const LINE_ENDING = "\r\n";
+
 	/** @var RecordLine[] */
 	private array $Lines = [];
 
@@ -277,11 +280,15 @@ class Textadapter extends \Cwrphp\Root
 		$this->Lines[] = $RecordLine;
 	}
 
+	/**
+	 * The file text. CWR and CRD records are CR/LF delimited on every platform (CWR 2.2 Rev3,
+	 * 2 EDI Terminology), so the line ending is fixed rather than PHP_EOL.
+	 */
 	public function getFormattedText()
 	{
 		$Text = "";
 		foreach ($this->getLines() as $RecordLine) {
-			$Text .= $this->pad($RecordLine->getDataText()) . PHP_EOL;
+			$Text .= $this->pad($RecordLine->getDataText()) . self::LINE_ENDING;
 		}
 		return $Text;
 	}

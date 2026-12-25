@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR21\Record\DetailRecord;
 use Cwrphp\Model;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 
 /**
@@ -26,7 +26,7 @@ final class PWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR21\Record\DetailRecord\SWR_or_OWR &$Writer,
+		\Cwrphp\Model\CWR21\Record\DetailRecord\SWR_or_OWR &$Writer
 	) {
 		parent::__construct('PWR');
 

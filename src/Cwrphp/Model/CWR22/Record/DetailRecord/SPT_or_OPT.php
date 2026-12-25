@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\Record\DetailRecord;
 use Cwrphp\Model;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\Territories;
@@ -27,7 +27,7 @@ abstract class SPT_or_OPT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	public function __construct(
 		string $SPT_or_OPT,
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU &$Publisher,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SPU_or_OPU &$Publisher
 	) {
 		parent::__construct($SPT_or_OPT);
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cwrphp\Trait;
+namespace Cwrphp\Traits;
 
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;

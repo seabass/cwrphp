@@ -6,7 +6,7 @@ namespace Cwrphp\Model\CWR22\Structure;
 
 use Cwrphp\Model;
 use Cwrphp\Data\DataElement;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;

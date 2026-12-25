@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR22\Record\DetailRecord;
 use Cwrphp\Model;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\Territories;
@@ -24,7 +24,7 @@ abstract class SWT_or_OWT extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 	public function __construct(
 		$SWT_or_OWT,
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR &$Writer,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\SWR_or_OWR &$Writer
 	) {
 		parent::__construct($SWT_or_OWT);
 

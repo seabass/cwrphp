@@ -16,3 +16,6 @@ tests/generated/*
 # Windows crap
 .DS_Store
 .phpunit.result.cache
+
+# Library: dependencies resolve per PHP version, so no lock file is committed
+composer.lock

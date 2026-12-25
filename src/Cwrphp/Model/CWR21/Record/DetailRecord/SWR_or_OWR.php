@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\Shares;
@@ -26,7 +26,7 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 	public function __construct(
 		$SWR_or_OWR,
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
+		\Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR
 	) {
 		// SPU_or_OPU must be in ['SWR', 'OWR']
 		parent::__construct($SWR_or_OWR);

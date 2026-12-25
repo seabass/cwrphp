@@ -7,7 +7,7 @@ namespace Cwrphp\Model\CWR21\Record\DetailRecord;
 use Cwrphp\Model;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\Territories;
@@ -26,7 +26,7 @@ final class SPT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR21\Record\DetailRecord\SPU_or_OPU &$Publisher,
+		\Cwrphp\Model\CWR21\Record\DetailRecord\SPU_or_OPU &$Publisher
 	) {
 		parent::__construct('SPT');
 

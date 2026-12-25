@@ -26,6 +26,15 @@ class LookupProcessor extends Root
 	/** @var array<string, \Cwrphp\Model\BaseLookupTable> */
 	private static array $instances = [];
 
+	/**
+	 * Resolved class per "version namespace|table name". Resolution probes candidate classes
+	 * with class_exists(), and every miss runs each registered autoloader; a lookup field is
+	 * created for every record, so the result is remembered.
+	 *
+	 * @var array<string, string|null>
+	 */
+	private static array $resolved = [];
+
 	public function __construct(string $table)
 	{
 		parent::__construct();
@@ -54,6 +63,15 @@ class LookupProcessor extends Root
 	 * Fully qualified class name of a lookup table, or null when no candidate exists.
 	 */
 	private function resolve(string $table): ?string
+	{
+		$key = $this->getCwrVersionNamespace() . '|' . $table;
+		if (!array_key_exists($key, self::$resolved)) {
+			self::$resolved[$key] = $this->findClass($table);
+		}
+		return self::$resolved[$key];
+	}
+
+	private function findClass(string $table): ?string
 	{
 		$candidates = [];
 		if (str_contains($table, '\\')) {
@@ -88,6 +106,7 @@ class LookupProcessor extends Root
 	public static function clearCache(): void
 	{
 		self::$instances = [];
+		self::$resolved = [];
 	}
 
 	public function getLookupTable()

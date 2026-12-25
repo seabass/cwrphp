@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Respect\Validation\Rules;
 use Cwrphp\LookupProcessor;
 use Respect\Validation\Exceptions\NestedValidationException;

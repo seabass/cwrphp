@@ -38,14 +38,7 @@ Via Composer
 $ composer require seabass/cwrphp
 ```
 
-Until the package is published on Packagist, add the repository first:
-
-``` bash
-$ composer config repositories.cwrphp vcs https://github.com/seabass/cwrphp
-$ composer require seabass/cwrphp:dev-main
-```
-
-Requires PHP 8.1 or later with the `mbstring` and `iconv` extensions. `intl` is optional and
+Requires PHP 7.4 or later with the `mbstring` and `iconv` extensions. `intl` is optional and
 improves transliteration of non-Latin names to the CWR character set.
 
 ## Usage

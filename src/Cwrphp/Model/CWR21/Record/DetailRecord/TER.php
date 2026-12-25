@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\CharacterSets;
@@ -27,9 +27,12 @@ final class TER extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 	private $AGR;
 	private $TER;
 
+	/**
+	 * @param \Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\AGR|\Cwrphp\Model\CWR21\Record\DetailRecord\TER $AGR_OR_TER
+	 */
 	public function __construct(
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\AGR|\Cwrphp\Model\CWR21\Record\DetailRecord\TER &$AGR_OR_TER,
+		&$AGR_OR_TER
 	) {
 		parent::__construct('TER');
 

@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\CharacterSets;
@@ -26,7 +26,7 @@ final class NPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR22\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR22\Record\DetailRecord\IPA &$IPA,
+		\Cwrphp\Model\CWR22\Record\DetailRecord\IPA &$IPA
 	) {
 		parent::__construct('NPA');
 

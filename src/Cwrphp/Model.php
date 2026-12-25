@@ -87,13 +87,13 @@ abstract class Model extends Root
 	 * ==============================================
 	 */
 
-	protected function _addStructure(string $StructureModelName, mixed $data)
+	protected function _addStructure(string $StructureModelName, $data)
 	{
 		$this->_data[self::MODEL_TYPE_STRUCTURE][$StructureModelName] = $data;
 		$this->Exportables['Traversable'][] = [self::MODEL_TYPE_STRUCTURE, $StructureModelName];
 	}
 
-	protected function _addRecord(string $RecordModelName, mixed $data)
+	protected function _addRecord(string $RecordModelName, $data)
 	{
 		$this->_data[self::MODEL_TYPE_RECORD][$RecordModelName] = $data;
 		$this->Exportables['Traversable'][] = [self::MODEL_TYPE_RECORD, $RecordModelName];

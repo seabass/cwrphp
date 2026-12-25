@@ -6,7 +6,7 @@ namespace Cwrphp\Model\CRD30\Record\TransactionHeaderRecord;
 
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\CrdPrefixHeader;
+use Cwrphp\Traits\CrdPrefixHeader;
 use Cwrphp\Model\CRD30\Structure\TransactionGroup;
 
 /**

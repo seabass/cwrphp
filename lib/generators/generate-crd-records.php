@@ -162,7 +162,7 @@ namespace Cwrphp\\Model\\{$ns}\\Record\\TransactionHeaderRecord;
 
 use Cwrphp\\Data\\FormatData;
 use Cwrphp\\Data\\RequiredData;
-use Cwrphp\\Trait\\CrdPrefixHeader;
+use Cwrphp\\Traits\\CrdPrefixHeader;
 use Cwrphp\\Model\\{$ns}\\Structure\\TransactionGroup;
 
 /**

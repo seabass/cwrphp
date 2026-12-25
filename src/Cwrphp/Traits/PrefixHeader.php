@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Cwrphp\Trait;
+namespace Cwrphp\Traits;
 
 use Cwr;
 use Cwrphp\Data\DataElement;

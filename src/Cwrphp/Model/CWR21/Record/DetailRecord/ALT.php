@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Support\CharacterSets;
 use Cwrphp\LookupProcessor;
@@ -23,7 +23,7 @@ final class ALT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 
 	public function __construct(
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-		\Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR,
+		\Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\NWR_REV_ISW_EXC &$NWR
 	) {
 		parent::__construct('ALT');
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\Crd\Record\DetailRecord;
 
-use Cwrphp\Trait\CrdPrefixHeader;
+use Cwrphp\Traits\CrdPrefixHeader;
 use Cwrphp\Model\Crd\Structure\TransactionGroup;
 use Cwrphp\Model\Crd\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord;
 

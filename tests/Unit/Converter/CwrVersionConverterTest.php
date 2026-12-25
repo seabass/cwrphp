@@ -142,10 +142,7 @@ final class CwrVersionConverterTest extends TestCase
 		$this->assertArrayNotHasKey('XRF', $types);
 		$this->assertArrayNotHasKey('OPT', $types);
 		$this->assertSame($sourceTypes['REC'], $types['REC']);
-		$this->assertSame(101, strlen(rtrim(preg_split('/
-|
-/', $T21->getFormattedText())[0], "
-")), '2.1 header');
+		$this->assertSame(101, strlen(rtrim(preg_split('/\r\n|\n|\r/', $T21->getFormattedText())[0], "\r\n")), '2.1 header');
 
 		$notes = implode("\n", $result->getNotes());
 		$this->assertStringContainsString('XRF record', $notes);

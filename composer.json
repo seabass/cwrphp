@@ -1,46 +1,52 @@
 {
     "name": "seabass/cwrphp",
     "type": "library",
-    "description": "cwr",
+    "description": "Read, write, validate and convert CISAC Common Works Registration (CWR 2.1, 2.2) and Common Royalty Distribution (CRD 2.2, 3.0) EDI files",
     "keywords": [
         "cwr",
-        "cwrphp",
-        "Common Works Registration"
+        "crd",
+        "cisac",
+        "edi",
+        "music publishing",
+        "common works registration",
+        "common royalty distribution"
     ],
     "homepage": "https://github.com/seabass/cwrphp",
     "license": "MIT",
     "authors": [
         {
-            "name": ":Sebastian Wolff",
+            "name": "Sebastian Wolff",
             "email": "seabass88@gmail.com",
             "homepage": "https://github.com/seabass",
             "role": "Developer"
         }
     ],
+    "support": {
+        "issues": "https://github.com/seabass/cwrphp/issues",
+        "source": "https://github.com/seabass/cwrphp"
+    },
     "require": {
-        "php": "~7.4 || ^8.1",
-        "brick/date-time": "^0.6.3",
-        "brick/math": "^0.12.1",
-        "codedungeon/php-cli-colors": "~1.0",
-        "league/climate": "^3.10",
-        "league/iso3166": "^4.3",
-        "respect/validation": "2.2.4"
+        "php": "^7.4 || ^8.0",
+        "ext-iconv": "*",
+        "ext-mbstring": "*",
+        "brick/math": "^0.9.3 || ^0.10 || ^0.11 || ^0.12",
+        "codedungeon/php-cli-colors": "^1.0",
+        "league/climate": "^3.8",
+        "respect/validation": "^2.2.4",
+        "symfony/polyfill-php80": "^1.27"
     },
     "require-dev": {
-        "doctrine/orm": "^2.7 || ^3.0",
-        "friendsofphp/php-cs-fixer": "^3.0",
-        "league/flysystem": "^3.19",
-        "league/flysystem-sftp-v3": "^3.19",
-        "league/flysystem-ziparchive": "^3.19",
-        "phpstan/phpstan": "^0.12.99 || ^1.7.14",
-        "phpunit/php-file-iterator": "^2.0.5 || ^3.0.6",
-        "phpunit/phpunit": "^7.5.20 || ^8.5.26 || ^9.5.20",
+        "league/flysystem": "^2.5 || ^3.0",
+        "league/flysystem-memory": "^2.0 || ^3.0",
+        "phpstan/phpstan": "^1.10",
+        "phpunit/phpunit": "^9.6",
         "rector/rector": "^1.2",
-        "squizlabs/php_codesniffer": "^3.0",
         "symplify/easy-coding-standard": "^12.1"
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
+    "suggest": {
+        "ext-intl": "Better transliteration of non-Latin names to the CWR character set",
+        "league/flysystem": "Read and write CWR/CRD files on local disk, SFTP, S3, ZIP and other storage (^2.5 || ^3.0)"
+    },
     "autoload": {
         "psr-4": {
             "Cwrphp\\": "src/Cwrphp/"
@@ -53,20 +59,15 @@
     },
     "scripts": {
         "test": "phpunit",
-        "check-style": "phpcs src tests",
-        "fix-style": "phpcbf src tests",
-
-        "ecs": "./vendor/bin/ecs",
-        "ecs:fix": "./vendor/bin/ecs --fix",
-
-        "rector": "./vendor/bin/rector process --dry-run --debug --ansi",
-        "rector:fix": "./vendor/bin/rector process --debug --ansi",
-
-        "phpstan": "./vendor/bin/phpstan analyze"
+        "ecs": "ecs",
+        "ecs:fix": "ecs --fix",
+        "rector": "rector process --dry-run --ansi",
+        "rector:fix": "rector process --ansi",
+        "phpstan": "phpstan analyze"
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.0-dev"
+            "dev-main": "0.x-dev"
         }
     },
     "config": {

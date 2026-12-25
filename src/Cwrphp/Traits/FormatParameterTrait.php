@@ -9,7 +9,7 @@
  * file that was distributed with this source code.
  */
 
-namespace Cwrphp\Trait;
+namespace Cwrphp\Traits;
 
 use Cwrphp\Data\FormatData;
 use Cwrphp\Exception\InvalidArgumentException;
@@ -17,7 +17,7 @@ use Cwrphp\Exception\InvalidArgumentException;
 trait FormatParameterTrait
 {
 	public $Format;
-	public function setFormat(mixed $value = '')
+	public function setFormat($value = '')
 	{
 		$value = strtoupper((string) $value);
 

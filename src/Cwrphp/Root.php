@@ -13,7 +13,7 @@ namespace Cwrphp;
 
 //require(__DIR__ . '/../../vendor/autoload.php');
 
-use Cwrphp\Trait\ConfigTrait;
+use Cwrphp\Traits\ConfigTrait;
 use League\CLImate\CLImate;
 
 //use Brick\DateTime\Instant;

@@ -19,7 +19,7 @@ return RectorConfig::configure()
 		deadCode: true,
 	)
 
-	->withPhpVersion(Rector\ValueObject\PhpVersion::PHP_84)
+	->withPhpVersion(Rector\ValueObject\PhpVersion::PHP_74) // the minimum PHP version supported: no newer syntax
 
 	->withRules([
 		Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector::class,
@@ -28,7 +28,7 @@ return RectorConfig::configure()
 	->withSkip([
 
 		//__DIR__ . '/vendor/',
-		// Generated lookup tables (see lib/generators, lib/tis)
+		// Generated lookup tables (see lib/generators; Tis.php is data from the CISAC TIS database)
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/Tis.php',
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SenderID.php',
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SocietyCode.php',

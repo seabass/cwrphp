@@ -5,6 +5,7 @@ declare(strict_types=1);
 use PhpCsFixer\Fixer\ArrayNotation\ArraySyntaxFixer;
 use PhpCsFixer\Fixer\Comment\MultilineCommentOpeningClosingFixer;
 use PhpCsFixer\Fixer\Import\NoUnusedImportsFixer;
+use PhpCsFixer\Fixer\ControlStructure\TrailingCommaInMultilineFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
 use Symplify\EasyCodingStandard\ValueObject\Option;
 
@@ -22,7 +23,7 @@ return ECSConfig::configure()
 	])
 
 	->withSkip([
-		// Generated lookup tables (see lib/generators, lib/tis)
+		// Generated lookup tables (see lib/generators; Tis.php is data from the CISAC TIS database)
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/Tis.php',
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SenderID.php',
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SocietyCode.php',
@@ -40,6 +41,8 @@ return ECSConfig::configure()
 		perCS20: true,
 		doctrineAnnotation: true,
 	)
+	// PHP 7.4 has no trailing commas in parameter lists: keep them to arrays and call arguments
+	->withConfiguredRule(TrailingCommaInMultilineFixer::class, ['elements' => ['arrays', 'arguments']])
 
 	->withSpacing(
 		indentation: Option::INDENTATION_TAB,

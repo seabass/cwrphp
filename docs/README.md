@@ -24,7 +24,7 @@ the copies here were obtained from CISAC directly or from public mirrors noted b
 | `sender-id-and-codes/` | CWR Sender ID and Codes (CWR06-1972): overview specification plus dated lists. The newest XLSX is the source for `SenderID.php` (see `lib/generators/generate-lookups.php`) |
 | `character-set/` | CIS Character Set (SR06-1311 working group paper, SR06-1311aR10 specification spreadsheet) |
 | `error-messages/` | CWR Error Messages specification (CWR08-2493, 2014): message codes used in ACK/MSG records |
-| `tis/` | Territory Information System: TIS09-1546R1 (2012), TIS09-1540a/c territory and hierarchy lists (2009), IS-TIS-006R2 description of the standard, ISTIS-0009R5 change log, GEMA's current territory and hierarchy analyses. TIS data used by the library is in `lib/tis/` |
+| `tis/` | Territory Information System: TIS09-1546R1 (2012), TIS09-1540a/c territory and hierarchy lists (2009), IS-TIS-006R2 description of the standard, ISTIS-0009R5 change log, GEMA's current territory and hierarchy analyses. The territory hierarchy the library uses is compiled into `Model/CWR22/LookupTable/Tis.php` |
 | `implementation/` | CWR Implementation spreadsheet (CWR06-1950) and the CISAC publisher/society questionnaires (CWR08-1983, CWR07-1411) |
 | `society-guides/` | Society-specific CWR guidance: `mlc/` The MLC CWR User Guide (May 2024) and CWR Best Practices (2021) |
 

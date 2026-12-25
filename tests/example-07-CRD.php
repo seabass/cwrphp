@@ -20,7 +20,7 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use Cwrphp\TransmissionApp;
 use Cwrphp\Model\TransmissionGroup;
 use Cwrphp\Model\Record;
-use Cwrphp\Trait\RecordTypeTrait;
+use Cwrphp\Traits\RecordTypeTrait;
 use Cwrphp\LookupProcessor;
 use Cwrphp\System\FileInterface;
 

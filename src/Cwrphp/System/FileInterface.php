@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cwrphp\System;
 
-use Cwrphp\Trait\ConfigTrait;
+use Cwrphp\Traits\ConfigTrait;
 use Cwrphp\LookupProcessor;
 use Cwrphp\TransmissionApp;
 use Cwrphp\Exception\ParseException;

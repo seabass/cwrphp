@@ -11,8 +11,8 @@
 
 namespace Cwrphp\Data;
 
-use Cwrphp\Trait\RequiredParameterTrait;
-use Cwrphp\Trait\FormatParameterTrait;
+use Cwrphp\Traits\RequiredParameterTrait;
+use Cwrphp\Traits\FormatParameterTrait;
 use Cwrphp\Formatter\Formatter;
 use Cwrphp\LookupProcessor;
 use Cwrphp\Exception\InvalidArgumentException;

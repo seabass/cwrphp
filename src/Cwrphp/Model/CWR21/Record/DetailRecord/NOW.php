@@ -11,7 +11,7 @@ use Cwrphp\Formatter\TextFormatter;
 use Cwrphp\Formatter\IswcFormatter;
 use Cwrphp\Data\FormatData;
 use Cwrphp\Data\RequiredData;
-use Cwrphp\Trait\PrefixHeader;
+use Cwrphp\Traits\PrefixHeader;
 use Cwrphp\Validation\Edit;
 use Cwrphp\Validation\Society;
 use Cwrphp\Validation\Support\CharacterSets;
@@ -24,16 +24,12 @@ final class NOW extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 	use PrefixHeader;
 	private $SOURCE_RECORD;
 
+	/**
+	 * @param \Cwrphp\Model\CWR21\Record\DetailRecord\EWT|\Cwrphp\Model\CWR21\Record\DetailRecord\VER|\Cwrphp\Model\CWR21\Record\DetailRecord\COM|\Cwrphp\Model\CWR21\Record\DetailRecord\NET|\Cwrphp\Model\CWR21\Record\DetailRecord\NCT|\Cwrphp\Model\CWR21\Record\DetailRecord\NVT $SOURCE_RECORD
+	 */
 	public function __construct(
 		\Cwrphp\Model\CWR21\Structure\TransactionGroup &$TransactionGroup,
-			\Cwrphp\Model\CWR21\Record\DetailRecord\EWT|
-			\Cwrphp\Model\CWR21\Record\DetailRecord\VER|
-			\Cwrphp\Model\CWR21\Record\DetailRecord\COM|
-			\Cwrphp\Model\CWR21\Record\DetailRecord\NET|
-			\Cwrphp\Model\CWR21\Record\DetailRecord\NCT|
-			\Cwrphp\Model\CWR21\Record\DetailRecord\NVT
-			&$SOURCE_RECORD
-		//mixed $SOURCE_RECORD, // EWT, VER, COM, NET, NCT, NVT
+		&$SOURCE_RECORD
 	) {
 		parent::__construct('NOW');
 

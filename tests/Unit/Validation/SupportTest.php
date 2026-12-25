@@ -103,7 +103,16 @@ final class SupportTest extends TestCase
 
 final class FakeTerritory
 {
-	public function __construct(private string $ie, private int $tis, private int $pr) {}
+	private string $ie;
+	private int $tis;
+	private int $pr;
+
+	public function __construct(string $ie, int $tis, int $pr)
+	{
+		$this->ie = $ie;
+		$this->tis = $tis;
+		$this->pr = $pr;
+	}
 	public function getInclusionExclusionIndicator()
 	{
 		return $this->ie;

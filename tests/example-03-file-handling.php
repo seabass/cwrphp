@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CwrPHP package.
+ * This file is part of the Cwrphp package.
  *
  * (c) Sebastian Wolff <seabass88@gmail.com>
  *
@@ -9,91 +9,39 @@
  * file that was distributed with this source code.
  */
 
+/*
+ * File handling with league/flysystem: write the transmission from example 01, read it back,
+ * list the folder, convert it to CWR 2.1, and (when league/flysystem-ziparchive is installed)
+ * write a zipped copy.
+ */
 
-// Import Transmission from example 01
+// Import $Transmission from example 01
 require('example-01-basic.php');
 
-
-use Cwrphp\System\FileInterface;
+use Cwrphp\Storage\FlysystemStorage;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use League\Flysystem\ZipArchive\ZipArchiveAdapter;
-use League\Flysystem\ZipArchive\FilesystemZipArchiveProvider;
 
-/*
-// sftp
-use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
-use League\Flysystem\PhpseclibV3\SftpAdapter;
-use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
-*/
+$storage = new FlysystemStorage(new Filesystem(new LocalFilesystemAdapter(__DIR__ . '/generated')));
 
+$path = $storage->write($Transmission, 'outgoing');
+echo "Wrote {$path}" . PHP_EOL;
 
+$again = $storage->read($path);
+echo 'Read it back: ' . $again->countRecords() . ' records, '
+	. ($again->getFormattedText() === $Transmission->getFormattedText() ? 'identical' : 'DIFFERENT') . PHP_EOL;
 
-/**
- * =================================================================
- * File handling
- * =================================================================
- *
- * We recommend using Flysystem for any file handling
- * .v22 and zip example below
- *
- * SFTP: https://flysystem.thephpleague.com/docs/adapter/sftp-v3/
- * FTP: https://flysystem.thephpleague.com/docs/adapter/ftp/
- *
- * */
+echo 'Transmission files in outgoing/: ' . implode(', ', $storage->listFiles('outgoing')) . PHP_EOL;
 
+$result = $storage->convert($path, 2.1);
+echo 'Converted: ' . $result->getSummary() . ' -> outgoing/' . $result->getSuggestedFilename() . PHP_EOL;
 
-// FileInterface helps generate filenames based on Transmission data
-$FileInterface = new FileInterface();
-$FileInterface->setTransmission($Transmission);
-$FileInterface->setSequenceNumber(1);
-
-// Filename
-$cwr_filename = $FileInterface->setFilenameFromTransmission();
-
-// File content
-$FormattedText = $Transmission->getFormattedText();
-
-
-
-/**
- * =================================================================
- * Write local file
- * =================================================================
- * */
-$LocalFilesystemAdapter = new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR,
-);
-$LocalFilesystemAdapterFilesystem = new Filesystem($LocalFilesystemAdapter);
-echo 'Writing CWR file "' . $cwr_filename . '" ... ';
-try {
-	$LocalFilesystemAdapterFilesystem->write($cwr_filename, $FormattedText);
-	echo 'done.' . PHP_EOL;
-} catch (FilesystemException | UnableToWriteFile $exception) {
-	echo 'error.' . PHP_EOL;
-	die($exception);
+// ZIP: composer require league/flysystem-ziparchive
+if (class_exists(\League\Flysystem\ZipArchive\ZipArchiveAdapter::class)) {
+	$zipFile = __DIR__ . '/generated/' . pathinfo($path, PATHINFO_FILENAME) . '.zip';
+	$zip = new FlysystemStorage(new Filesystem(new \League\Flysystem\ZipArchive\ZipArchiveAdapter(
+		new \League\Flysystem\ZipArchive\FilesystemZipArchiveProvider($zipFile),
+	)));
+	$zip->write($Transmission);
+	echo "Zipped copy: {$zipFile}" . PHP_EOL;
 }
-
-
-
-/**
- * =================================================================
- * Write ZIP file
- * =================================================================
- * */
-$ZipArchiveAdapter = new League\Flysystem\ZipArchive\ZipArchiveAdapter(
-	new FilesystemZipArchiveProvider(
-		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFilenameBase() . '.zip',
-	),
-);
-$ZipArchiveAdapterFilesystem = new Filesystem($ZipArchiveAdapter);
-echo 'Writing CWR file "' . $cwr_filename . '" and compressing to "' . $FileInterface->getFilenameBase() . '.zip' . '" ...';
-try {
-	$ZipArchiveAdapterFilesystem->write($cwr_filename, $FormattedText);
-	echo 'done.' . PHP_EOL;
-} catch (FilesystemException | UnableToWriteFile $exception) {
-	echo 'error.' . PHP_EOL;
-	die($exception);
-}
-
-exit;

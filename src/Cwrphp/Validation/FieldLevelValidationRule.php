@@ -72,7 +72,7 @@ class FieldLevelValidationRule
 	}
 
 	/** @return array{0: bool, 1: string[]} */
-	public function validate(ValidationContext $ctx = null): array
+	public function validate(?ValidationContext $ctx = null): array
 	{
 		$violation = $this->edit->evaluate($this->Record, $ctx ?? new ValidationContext());
 		return [$violation === null, $violation ? [$violation->getMessage()] : []];

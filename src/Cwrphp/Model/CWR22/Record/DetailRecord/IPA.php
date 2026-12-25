@@ -23,7 +23,7 @@ final class IPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 
-	private $TER_OR_AGR_flag;
+	private $AGR_OR_TER_flag;
 	private $TER;
 	private $AGR;
 

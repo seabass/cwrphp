@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- `Cwrphp\Storage\FlysystemStorage`: read, write, list and convert CWR and CRD files on any
+  league/flysystem filesystem (^2.5 or ^3.0), with format detection by file name or content
+- PHP 7.4 support (7.4 to 8.5)
 - CWR 2.2 Revision 3 (CWR19-1070R3 draft) for files that declare revision 3:
   - HDR SenderIdentifier (`getSenderIdentifier()`, `setSenderIdentifier()`), with the sender type
     implied by the identifier
@@ -32,9 +35,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - README, changelog, contributing guide and license file
 
 ### Changed
+- Namespace `Cwrphp\Trait` renamed to `Cwrphp\Traits` (`trait` is a reserved word before PHP 8.0)
+- Dependencies: brick/math, respect/validation and league/climate accept versions that run on
+  PHP 7.4; symfony/polyfill-php80 added; unused brick/date-time and league/iso3166 removed
 - CWR 2.2 Revision 2 record layouts corrected against the specification; parser rewritten with
   strict and lenient modes
 - Unset society and IPI fields are written blank; zero-filled lookups read as empty
 - Errors raise `Cwrphp\Exception\*` exceptions instead of calling `die()`
+
+### Fixed
+- Written files end every record with CR/LF on all platforms (Linux and macOS wrote LF only)
+- Lookup table resolution is cached: parsing under `Bootstrap::init()` no longer stats the disk
+  for every lookup field
+- PHP 8.4+ deprecations: undeclared IPA property, implicitly nullable parameter
+
+### Removed
+- `lib/tis` (TIS generator script and source spreadsheets; the compiled `Tis.php` table stays)
 
 [Unreleased]: https://github.com/seabass/cwrphp/commits/main

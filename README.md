@@ -39,7 +39,13 @@ $ composer require seabass/cwrphp
 ```
 
 Requires PHP 7.4 or later with the `mbstring` and `iconv` extensions. `intl` is optional and
-improves transliteration of non-Latin names to the CWR character set.
+improves transliteration of non-Latin names to the CWR character set. To read and write files on
+other storage (SFTP, S3, ZIP, ...), also install [Flysystem](https://flysystem.thephpleague.com/)
+2.5 or later:
+
+``` bash
+$ composer require league/flysystem
+```
 
 ## Usage
 
@@ -171,6 +177,51 @@ $contents = file_get_contents($path);
 
 $crd = (new CrdFileInterface())->parseString($contents);
 ```
+
+### Files on any storage (Flysystem)
+
+`FlysystemStorage` reads and writes CWR and CRD files through any
+[Flysystem](https://flysystem.thephpleague.com/) filesystem: local disk, SFTP, S3, ZIP or memory.
+It picks the format and version from the file name (or the content), streams files when reading,
+and writes standard file names with CR/LF record endings.
+
+``` php
+use Cwrphp\Storage\FlysystemStorage;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+
+$storage = new FlysystemStorage(new Filesystem(new LocalFilesystemAdapter('/data/cwr')));
+
+// Read: CWR 2.1/2.2 or CRD, by name or content
+$transmission = $storage->read('incoming/CW250001SOC_MTC.V22');
+
+// Write: the standard name is derived from the transmission
+$path = $storage->write($transmission, 'outgoing');     // outgoing/CW250001MTC_000.V22
+
+// Every CWR file in a folder (marker files such as *.delivery.complete are skipped)
+foreach ($storage->readAll('incoming', false, FlysystemStorage::FORMAT_CWR) as $path => $transmission) {
+    // ...
+}
+
+// Convert next to the source: incoming/CW250001SOC_MTC.V21
+$result = $storage->convert('incoming/CW250001SOC_MTC.V22', 2.1);
+```
+
+The same code works against an SFTP server, for example a society's drop folder:
+
+``` php
+use League\Flysystem\PhpseclibV3\SftpAdapter;
+use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
+
+$sftp = new FlysystemStorage(new Filesystem(new SftpAdapter(
+    new SftpConnectionProvider('sftp.example.org', 'username', 'password'),
+    '/incoming',
+)));
+$sftp->write($transmission);
+```
+
+`setStrict(false)` skips lines that cannot be parsed and collects them in `getParseErrors()`.
+Flysystem's own exceptions (missing file, no permission) are passed through.
 
 More complete scripts live in [`tests/example-*.php`](tests), and format notes in [`docs/`](docs/README.md).
 

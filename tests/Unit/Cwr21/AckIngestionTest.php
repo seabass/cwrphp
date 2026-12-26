@@ -11,9 +11,11 @@ use Cwrphp\Validation\ValidationContext;
 use Cwrphp\Validation\Support\Shares;
 use Cwrphp\Model\CWR21\Structure\Transmission;
 use Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\ACK;
+use Cwrphp\Tests\Support\Fixtures;
 
 /**
- * Ingestion of society acknowledgement files (CWR 2.1) from tests/fixtures/cwr21.
+ * Ingestion of society acknowledgement files (CWR 2.1) from fixtures/cwr21. The files hold real
+ * registration data and live in the private repository; the tests are skipped without it.
  *
  * ACK1 files are the first acknowledgement a society returns (status RA = registration
  * accepted, RJ = rejected, with MSG records), ACK2 files the second one, after processing,
@@ -23,8 +25,6 @@ use Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\ACK;
  */
 final class AckIngestionTest extends TestCase
 {
-	private const DIR = __DIR__ . '/../../fixtures/cwr21/';
-
 	private static array $parsed = [];
 
 	private static function parse(string $relative): Transmission
@@ -32,7 +32,7 @@ final class AckIngestionTest extends TestCase
 		if (!isset(self::$parsed[$relative])) {
 			$fi = new FileInterface();
 			$fi->parseFilename(basename($relative));
-			self::$parsed[$relative] = $fi->parseString(file_get_contents(self::DIR . $relative));
+			self::$parsed[$relative] = $fi->parseString(file_get_contents(Fixtures::require('cwr21/' . $relative)));
 		}
 		return self::$parsed[$relative];
 	}
@@ -56,7 +56,7 @@ final class AckIngestionTest extends TestCase
 		$this->assertSame(2.1, $fi->getVersion());
 		$this->assertSame('007', $fi->getSenderSocietyCode(), 'APDAYC');
 		$this->assertSame('UN', $fi->getReceiverSocietyCode(), 'Universal');
-		$T = $fi->parseString(file_get_contents(self::DIR . 'ACK1/CW150024007_UN.V21'));
+		$T = $fi->parseString(file_get_contents(Fixtures::require('cwr21/ACK1/CW150024007_UN.V21')));
 		$this->assertInstanceOf(Transmission::class, $T);
 		$this->assertNull($fi->getModelVersionFallback());
 		$this->assertSame([], $fi->getParseErrors());

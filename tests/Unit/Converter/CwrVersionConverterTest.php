@@ -12,6 +12,7 @@ use Cwrphp\Validation\TransmissionValidator;
 use Cwrphp\Validation\ValidationContext;
 use Cwrphp\Tests\Support\ExampleTransmissionBuilder;
 use Cwrphp\Tests\Support\ExampleCwr21TransmissionBuilder;
+use Cwrphp\Tests\Support\Fixtures;
 
 /**
  * CWR 2.1 <-> 2.2 conversion.
@@ -79,7 +80,7 @@ final class CwrVersionConverterTest extends TestCase
 
 	public function testAcknowledgementFileSurvivesTheRoundTripThrough22(): void
 	{
-		$path = self::FIXTURES . 'cwr21/ACK1/CW160013007_UN.V21';
+		$path = Fixtures::require('cwr21/ACK1/CW160013007_UN.V21');
 		$source = self::parse($path);
 		$direct = self::lines($source->getFormattedText());
 
@@ -227,7 +228,7 @@ final class CwrVersionConverterTest extends TestCase
 
 	public function testConvertFileSuggestsTheTargetFilename(): void
 	{
-		$result = (new CwrVersionConverter())->convertFile(self::FIXTURES . 'cwr21/ACK2/CW150024007_UN.V21.002', 2.2);
+		$result = (new CwrVersionConverter())->convertFile(Fixtures::require('cwr21/ACK2/CW150024007_UN.V21.002'), 2.2);
 		$this->assertSame('CW150024007_UN.V22.002', $result->getSuggestedFilename());
 		$this->assertSame(2.2, $result->getTransmission()->getCwrVersion());
 

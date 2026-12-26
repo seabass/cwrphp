@@ -1,9 +1,10 @@
 <?php
 
 /**
- * Regenerates lookup table classes from the CISAC spreadsheets in /docs.
+ * Regenerates lookup table classes from the CISAC spreadsheets in the private repository
+ * (seabass/cwrphp-private, checked out as private/ or located through CWRPHP_PRIVATE_DIR).
  *
- *   php lib/generators/generate-lookups.php            # uses the newest matching files in docs/
+ *   php lib/generators/generate-lookups.php            # uses the newest matching files in private/docs/
  *   php lib/generators/generate-lookups.php --dry-run  # print what would be written
  *
  * Sources:
@@ -16,7 +17,12 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-$docs = $root . '/docs';
+$private = rtrim(str_replace('\\', '/', getenv('CWRPHP_PRIVATE_DIR') ?: $root . '/private'), '/');
+$docs = $private . '/docs';
+if (!is_dir($docs)) {
+	fwrite(STDERR, "CISAC spreadsheets not found in {$docs}: check out seabass/cwrphp-private as private/ or set CWRPHP_PRIVATE_DIR\n");
+	exit(1);
+}
 $out = $root . '/src/Cwrphp/Model/CWR22/LookupTable';
 
 /** Repo-relative, forward-slash path, so generated headers do not record the local checkout. */
@@ -158,7 +164,7 @@ function write_class(string $path, string $contents, bool $dryRun): void
 $senderFile = newest($docs . "/sender-id-and-codes/CWR06-1972_CWR_sender_ID_and_codes_*.xlsx");
 echo "SenderID source: " . basename($senderFile) . "\n";
 $rows = xlsx_read_sheet($senderFile, 'CWR Sender ID Codes');
-$senderRel = relative_path($root, $senderFile);
+$senderRel = 'cwrphp-private/' . relative_path($private, $senderFile);
 $senders = [];
 foreach ($rows as $i => $r) {
 	$name = $r['A'] ?? '';
@@ -246,7 +252,7 @@ write_class($out . '/SenderID.php', $senderClass, $dryRun);
 $lookupFile = newest($docs . "/lookup-tables/CWR08-3615*_CWR_2x_Lookup_Table_*.xlsx");
 echo "SocietyCode source: " . basename($lookupFile) . "\n";
 $rows = xlsx_read_sheet($lookupFile, 'CISAC Society Code');
-$lookupRel = relative_path($root, $lookupFile);
+$lookupRel = 'cwrphp-private/' . relative_path($private, $lookupFile);
 $societies = [];
 foreach ($rows as $i => $r) {
 	$code = $r['A'] ?? '';

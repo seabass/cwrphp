@@ -60,9 +60,10 @@ correct) while every field both versions share is copied as it stands on file.
 
 ## Sample files
 
-`tests/fixtures/cwr21/` holds five society acknowledgement files from 2015/2016 (APDAYC and MESAM
-answering Universal Music submissions), picked from the 2026-10-28 drop folder (`tests/fixtures/2026-10-28cwr/`,
-about 530 MB, not committed). `ACK1` files are the first acknowledgement (transaction status RA/RJ, with MSG
+The tests use five society acknowledgement files from 2015/2016 (APDAYC and MESAM answering
+Universal Music submissions), picked from a 2026-10-28 drop folder of about 530 MB. They contain real
+registration data, so they are kept in the maintainers' private repository (`fixtures/cwr21/`) and the
+tests that need them are skipped without it (see `tests/Unit/Support/Fixtures.php`). `ACK1` files are the first acknowledgement (transaction status RA/RJ, with MSG
 records for rejections), `ACK2` files the second one after processing (status AS, with the society's work
 number as Recipient Creation #; file extension `.V21.001`/`.V21.002` numbers the acknowledgement round).
 The files are over ten years old and are **not treated as authoritative**. Deviations recorded by the tests:

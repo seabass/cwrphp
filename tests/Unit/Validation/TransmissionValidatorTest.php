@@ -13,6 +13,7 @@ use Cwrphp\Validation\TransmissionValidator;
 use Cwrphp\Validation\ValidationContext;
 use Cwrphp\Validation\ValidationReport;
 use Cwrphp\Tests\Support\ExampleTransmissionBuilder;
+use Cwrphp\Tests\Support\Fixtures;
 
 final class TransmissionValidatorTest extends TestCase
 {
@@ -210,7 +211,7 @@ final class TransmissionValidatorTest extends TestCase
 	{
 		$fi = new FileInterface();
 		$fi->parseFilename('CW150041RMM_000_REDACTED.V21');
-		$T = $fi->parseString(file_get_contents(dirname(__DIR__, 2) . '/fixtures/CW150041RMM_000_REDACTED.V21'));
+		$T = $fi->parseString(file_get_contents(Fixtures::require('CW150041RMM_000_REDACTED.V21')));
 
 		$ctx = ValidationContext::forTransmission($T)->setReportUnverifiable(false);
 		$this->assertSame(2.1, $ctx->getFileVersion());

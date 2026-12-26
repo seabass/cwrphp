@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+- CISAC documents and CWR files with real registration data are no longer in the repository;
+  `docs/README.md` indexes the documents. Tests that need real files are skipped without the
+  maintainers' private fixtures (`tests/Unit/Support/Fixtures.php`)
+
 ## [0.1.1] - 2026-12-25
 
 ### Changed

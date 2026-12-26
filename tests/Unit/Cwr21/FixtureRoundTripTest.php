@@ -7,27 +7,30 @@ namespace Cwrphp\Tests\Cwr21;
 use PHPUnit\Framework\TestCase;
 use Cwrphp\System\FileInterface;
 use Cwrphp\Model\CWR21\Structure\Transmission;
+use Cwrphp\Tests\Support\Fixtures;
 
 /**
  * Every CWR 2.1 fixture parses into the 2.1 model, writes back with the same number of lines
  * and record prefixes, and the written text parses again to the same output.
  *
- * The larger collection the fixtures were picked from (tests/fixtures/2026-10-28cwr/2026-10-28 tests,
+ * The fixtures hold real registration data and live in the private repository (fixtures/cwr21/);
+ * the tests are skipped without it. The larger collection they were picked from (fixtures/2026-10-28cwr/2026-10-28 tests,
  * about 530 MB of 2013-2016 UMPG submissions and society acknowledgements) is swept as well when
  * CWRPHP_BIG_FIXTURES=1 is set; those files are not committed.
  */
 final class FixtureRoundTripTest extends TestCase
 {
-	private const DIR = __DIR__ . '/../../fixtures/cwr21/';
-	private const BIG_DIR = __DIR__ . '/../../fixtures/2026-10-28cwr/2026-10-28 tests/';
-
 	public function fixtures(): array
 	{
 		$out = [];
-		foreach (array_merge(glob(self::DIR . '*.V21*'), glob(self::DIR . '*/*.V21*')) as $path) {
-			$out[substr($path, strlen(self::DIR))] = [$path];
+		$dir = Fixtures::dir('cwr21');
+		if ($dir !== null) {
+			foreach (array_merge(glob($dir . '*.V21*'), glob($dir . '*/*.V21*')) as $path) {
+				$out[substr($path, strlen($dir))] = [$path];
+			}
 		}
-		return $out;
+		// an empty provider is a PHPUnit warning: keep one case that skips
+		return $out ?: ['private fixtures not checked out' => [null]];
 	}
 
 	private static function normalised(string $line): string
@@ -41,8 +44,11 @@ final class FixtureRoundTripTest extends TestCase
 	}
 
 	/** @dataProvider fixtures */
-	public function testRoundTrip(string $path): void
+	public function testRoundTrip(?string $path): void
 	{
+		if ($path === null) {
+			$this->markTestSkipped('the CWR 2.1 fixtures are in the private repository (seabass/cwrphp-private), which is not checked out');
+		}
 		$fi = new FileInterface();
 		$fi->parseFilename(basename($path));
 		$this->assertSame(2.1, $fi->getVersion());
@@ -80,11 +86,12 @@ final class FixtureRoundTripTest extends TestCase
 
 	public function testTheWholeDropFolderParses(): void
 	{
-		if (!getenv('CWRPHP_BIG_FIXTURES') || !is_dir(self::BIG_DIR)) {
+		$bigDir = Fixtures::dir('2026-10-28cwr/2026-10-28 tests');
+		if (!getenv('CWRPHP_BIG_FIXTURES') || $bigDir === null) {
 			$this->markTestSkipped('set CWRPHP_BIG_FIXTURES=1 with the 2026-10-28 drop folder in place');
 		}
 		$files = [];
-		foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::BIG_DIR)) as $file) {
+		foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($bigDir)) as $file) {
 			if ($file->isFile() && preg_match('/\.V21(\.\d+)?$/i', $file->getFilename()) && $file->getSize() < 8 * 1024 * 1024) {
 				$files[] = $file->getPathname();
 			}

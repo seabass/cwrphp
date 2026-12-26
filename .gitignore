@@ -19,3 +19,6 @@ tests/generated/*
 
 # Library: dependencies resolve per PHP version, so no lock file is committed
 composer.lock
+
+# Private reference repo (seabass/cwrphp-private): CISAC documents and real-data fixtures
+/private/

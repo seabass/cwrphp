@@ -26,7 +26,16 @@ $climate = new CLImate();
  * =================================================================
  * The file name extension selects the model: .V21 files are read with Model\CWR21.
  * */
-$path = __DIR__ . '/fixtures/cwr21/ACK1/CW160013007_UN.V21';
+// Real society files live in the private repository (seabass/cwrphp-private, checked out as private/)
+$privateFixture = function (string $relative): ?string {
+	$dir = rtrim(str_replace('\\', '/', getenv('CWRPHP_PRIVATE_DIR') ?: dirname(__DIR__) . '/private'), '/') . '/fixtures/';
+	return is_file($dir . $relative) ? $dir . $relative : null;
+};
+$path = $privateFixture('cwr21/ACK1/CW160013007_UN.V21');
+if ($path === null) {
+	echo 'This example reads real society acknowledgements from the private repository, which is not checked out.' . PHP_EOL;
+	exit(0);
+}
 $fi = new FileInterface();
 $fi->parseFilename(basename($path));
 $T = $fi->parseString(file_get_contents($path));
@@ -64,7 +73,7 @@ $climate->br();
  * */
 $second = (new FileInterface());
 $second->parseFilename('CW150024007_UN.V21.002');
-$T2 = $second->parseString(file_get_contents(__DIR__ . '/fixtures/cwr21/ACK2/CW150024007_UN.V21.002'));
+$T2 = $second->parseString(file_get_contents($privateFixture('cwr21/ACK2/CW150024007_UN.V21.002')));
 $ack = $T2->__getStructure('Groups')[0]->__getStructure('TransactionGroups')[0]->getTransaction();
 $climate->out(sprintf('%s  %s  %s -> society work # %s', $ack->getTransactionStatus(), $ack->getCreationTitle(), $ack->getSubmitterCreationNumber(), $ack->getRecipientCreationNumber()));
 foreach ($ack->getEmbeddedTransaction()->getWriters() as $writer) {

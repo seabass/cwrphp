@@ -24,7 +24,7 @@ Code follows PSR-4 autoloading under the `Cwrphp\` namespace.
 ## Structure
 
 ```
-docs/           CISAC specifications, lookup tables, user manuals and implementation notes
+docs/           Index of the CISAC documents implemented, and implementation notes
 lib/generators/ Scripts that regenerate lookup tables and CRD record classes from the CISAC sources
 src/            Library code (namespace Cwrphp\)
 tests/          PHPUnit suite (tests/Unit), fixtures and runnable examples

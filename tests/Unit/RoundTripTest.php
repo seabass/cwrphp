@@ -6,6 +6,7 @@ namespace Cwrphp\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Cwrphp\System\FileInterface;
+use Cwrphp\Tests\Support\Fixtures;
 
 /**
  * Parses every fixture file, writes it back out, and checks the result.
@@ -13,13 +14,15 @@ use Cwrphp\System\FileInterface;
  *  - the number of records is preserved
  *  - every record keeps its 19-character prefix (record type, transaction #, record #)
  *  - writing the parsed result and parsing it again is idempotent
+ * Fixtures come from tests/fixtures/ and, when checked out, the private repository (see Support\Fixtures).
+ *
  *  - when tests/fixtures/expected/<name> exists, the output must match it exactly (trailing blanks ignored)
  */
 final class RoundTripTest extends TestCase
 {
 	public function fixtures(): array
 	{
-		$files = glob(dirname(__DIR__) . '/fixtures/*.[Vv]2*');
+		$files = Fixtures::glob('*.[Vv]2*'); // public fixtures, plus the private ones when checked out
 		$out = [];
 		foreach ($files as $f) {
 			$out[basename($f)] = [$f];

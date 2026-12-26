@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cwrphp\Tests\Storage;
 
 use PHPUnit\Framework\TestCase;
+use Cwrphp\Converter\CwrVersionConverter;
 use Cwrphp\Exception\InvalidArgumentException;
 use Cwrphp\Exception\ParseException;
 use Cwrphp\Model\CRD22\Structure\Transmission as Crd22Transmission;
@@ -44,6 +45,13 @@ final class FlysystemStorageTest extends TestCase
 		return $contents;
 	}
 
+	/** Write a CWR 2.1 file, converted from the public 2.2 fixture (no real data needed). */
+	private function putCwr21(string $path): void
+	{
+		$result = (new CwrVersionConverter())->convert(self::parseLocally('CW00000000_001.V22'), 2.1);
+		$this->filesystem->write($path, $result->getTransmission()->getFormattedText());
+	}
+
 	private static function parseLocally(string $fixture)
 	{
 		$file = new FileInterface();
@@ -63,8 +71,8 @@ final class FlysystemStorageTest extends TestCase
 
 	public function testReadsCwr21FileByExtension(): void
 	{
-		$this->put('CW150041RMM_000_REDACTED.V21', 'CW150041RMM_000_REDACTED.V21');
-		$this->assertInstanceOf(Cwr21Transmission::class, $this->storage->read('CW150041RMM_000_REDACTED.V21'));
+		$this->putCwr21('CW00000000_001.V21');
+		$this->assertInstanceOf(Cwr21Transmission::class, $this->storage->read('CW00000000_001.V21'));
 	}
 
 	public function testReadsCrdFile(): void
@@ -117,7 +125,7 @@ final class FlysystemStorageTest extends TestCase
 	public function testListsTransmissionFilesOnly(): void
 	{
 		$this->put('CW00000000_000.V22', 'in/CW00000000_000.V22');
-		$this->put('CW150041RMM_000_REDACTED.V21', 'in/archive/CW150041RMM_000_REDACTED.V21');
+		$this->putCwr21('in/archive/CW00000000_001.V21');
 		$this->put('crd/CRD20250930151410052008.022', 'in/CRD20250930151410052008.022');
 		$this->filesystem->write('in/readme.txt', 'not a transmission');
 		$this->filesystem->write('in/CW00000000_000.V22.delivery.complete', '');
@@ -127,7 +135,7 @@ final class FlysystemStorageTest extends TestCase
 			$this->storage->listFiles('in'),
 		);
 		$this->assertSame(
-			['in/CRD20250930151410052008.022', 'in/CW00000000_000.V22', 'in/archive/CW150041RMM_000_REDACTED.V21'],
+			['in/CRD20250930151410052008.022', 'in/CW00000000_000.V22', 'in/archive/CW00000000_001.V21'],
 			$this->storage->listFiles('in', true),
 		);
 		$this->assertSame(['in/CW00000000_000.V22'], $this->storage->listFiles('in', false, FlysystemStorage::FORMAT_CWR));

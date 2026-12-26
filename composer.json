@@ -39,7 +39,7 @@
         "league/flysystem": "^2.5 || ^3.0",
         "league/flysystem-memory": "^2.0 || ^3.0",
         "phpstan/phpstan": "^1.10",
-        "phpunit/phpunit": "^9.6",
+        "phpunit/phpunit": "^9.6.22",
         "rector/rector": "^1.2",
         "symplify/easy-coding-standard": "^12.1"
     },

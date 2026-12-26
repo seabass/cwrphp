@@ -25,7 +25,7 @@ class DataElementHtmlFormatter
 
 	private function form_prep($value)
 	{
-		return trim(html_escape($value, true));
+		return trim(htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 	}
 
 	public function formatDataElement(?\Cwrphp\Data\DataElement $DataElement = null)

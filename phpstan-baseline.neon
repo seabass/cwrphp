@@ -1,0 +1,76 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Method Cwrphp\\\\Model\\\\BaseStructure\\:\\:__construct\\(\\) invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR21/Structure/BaseStructure.php
+
+		-
+			message: "#^Constructor of class Cwrphp\\\\Model\\\\CWR21\\\\Structure\\\\Group has an unused parameter \\$Transmission\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR21/Structure/Group.php
+
+		-
+			message: "#^Class Cwrphp\\\\Model\\\\CWR21\\\\Entity\\\\ReceivingEntity constructor invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR21/Structure/Transmission.php
+
+		-
+			message: "#^Class Cwrphp\\\\Model\\\\CWR21\\\\Entity\\\\SendingEntity constructor invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR21/Structure/Transmission.php
+
+		-
+			message: "#^Method Cwrphp\\\\Model\\\\BaseStructure\\:\\:__construct\\(\\) invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR22/Structure/BaseStructure.php
+
+		-
+			message: "#^Constructor of class Cwrphp\\\\Model\\\\CWR22\\\\Structure\\\\Group has an unused parameter \\$Transmission\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR22/Structure/Group.php
+
+		-
+			message: "#^Class Cwrphp\\\\Model\\\\CWR22\\\\Entity\\\\ReceivingEntity constructor invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR22/Structure/Transmission.php
+
+		-
+			message: "#^Class Cwrphp\\\\Model\\\\CWR22\\\\Entity\\\\SendingEntity constructor invoked with 1 parameter, 0 required\\.$#"
+			count: 1
+			path: src/Cwrphp/Model/CWR22/Structure/Transmission.php
+
+		-
+			message: "#^Call to an undefined static method Cwrphp\\\\Model\\\\Crd\\\\Structure\\\\Transmission\\:\\:revisionForVersionNumber\\(\\)\\.$#"
+			count: 1
+			path: src/Cwrphp/System/CrdFileInterface.php
+
+		-
+			message: "#^Cannot access property \\$_data on class\\-string\\|object\\.$#"
+			count: 1
+			path: src/Cwrphp/System/Textadapter.php
+
+		-
+			message: "#^Cannot call method getGuid\\(\\) on class\\-string\\|object\\.$#"
+			count: 1
+			path: src/Cwrphp/System/Textadapter.php
+
+		-
+			message: "#^Cannot call method getModelType\\(\\) on class\\-string\\|object\\.$#"
+			count: 1
+			path: src/Cwrphp/System/Textadapter.php
+
+		-
+			message: "#^Default value of the parameter \\#2 \\$data \\(array\\{\\}\\) of method Cwrphp\\\\Validation\\\\ModelValidator\\:\\:addFieldLevelValidationRule\\(\\) is incompatible with type array\\{FieldName\\: string, ErrorLevel\\?\\: string, Description\\?\\: string, Rules\\?\\: Respect\\\\Validation\\\\Validatable\\}\\.$#"
+			count: 1
+			path: src/Cwrphp/Validation/ModelValidator.php
+
+		-
+			message: "#^Cannot call method getRecordType\\(\\) on class\\-string\\|object\\.$#"
+			count: 1
+			path: src/Cwrphp/Validation/TransmissionValidator.php
+
+		-
+			message: "#^Cannot call method __getStructure\\(\\) on class\\-string\\|object\\.$#"
+			count: 1
+			path: src/Cwrphp/Validation/ValidationContext.php

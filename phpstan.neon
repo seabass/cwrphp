@@ -1,0 +1,12 @@
+includes:
+	- phpstan-baseline.neon
+
+parameters:
+	level: 2
+	paths:
+		- src
+	excludePaths:
+		# generated lookup tables (lib/generators; Tis.php is CISAC TIS data)
+		- src/Cwrphp/Model/CWR22/LookupTable/Tis.php
+		- src/Cwrphp/Model/CWR22/LookupTable/SenderID.php
+		- src/Cwrphp/Model/CWR22/LookupTable/SocietyCode.php

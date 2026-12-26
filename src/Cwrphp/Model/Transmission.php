@@ -199,9 +199,4 @@ abstract class Transmission extends \Cwrphp\Model\BaseStructure
 		return $total_Records;
 	}
 
-
-	protected function iterateRecordSequenceNumber()
-	{
-		return $this->RecordSequenceNumber++;
-	}
 }

@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `getFormattedTextHtml()` failed on every call (it used a function that does not exist); attribute values are
+  now escaped with `htmlspecialchars()`
+
+### Removed
+- `AGR::setCopyrightNumber()` / `getCopyrightNumber()` (CWR 2.1 and 2.2): AGR has no Copyright Number field, and
+  both methods always failed. The field belongs to NWR, which keeps them
+
+### Changed
+- Continuous integration on PHP 7.4 to 8.5 with lowest and highest dependencies, ECS and PHPStan (level 2)
+- Coding standard applied across the code base (docblock layout and spacing only)
+- The legacy `tests/example.php` is now `tests/example-11-agreement.php`
+
 ## [0.1.2] - 2026-12-25
 
 ### Removed

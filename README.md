@@ -1,7 +1,10 @@
 # cwrphp
 
+[![Latest Version on Packagist][ico-version]][link-packagist]
+[![CI][ico-ci]][link-ci]
 [![Software License][ico-license]](LICENSE.md)
 [![PHP Version][ico-php]](composer.json)
+[![Total Downloads][ico-downloads]][link-packagist]
 
 Read, write, validate and convert CISAC **Common Works Registration (CWR)** and **Common Royalty
 Distribution (CRD)** EDI files in PHP.
@@ -264,8 +267,13 @@ their property.
 
 The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
 
+[ico-version]: https://img.shields.io/packagist/v/seabass/cwrphp.svg?style=flat-square
+[ico-ci]: https://img.shields.io/github/actions/workflow/status/seabass/cwrphp/ci.yml?branch=main&label=CI&style=flat-square
 [ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
-[ico-php]: https://img.shields.io/badge/php-%3E%3D8.1-8892BF.svg?style=flat-square
+[ico-php]: https://img.shields.io/packagist/dependency-v/seabass/cwrphp/php.svg?style=flat-square
+[ico-downloads]: https://img.shields.io/packagist/dt/seabass/cwrphp.svg?style=flat-square
 
+[link-packagist]: https://packagist.org/packages/seabass/cwrphp
+[link-ci]: https://github.com/seabass/cwrphp/actions/workflows/ci.yml
 [link-author]: https://github.com/seabass
 [link-contributors]: ../../contributors

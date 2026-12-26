@@ -1,7 +1,7 @@
 <?php
 
 /**
- * This file is part of the CwrPHP package.
+ * This file is part of the Cwrphp package.
  *
  * (c) Sebastian Wolff <seabass88@gmail.com>
  *
@@ -12,16 +12,10 @@
 require(dirname(__FILE__, 2) . '/bootstrap.php');
 Cwrphp\Bootstrap::init();
 
-use League\Flysystem\Filesystem;
-use League\Flysystem\Local\LocalFilesystemAdapter;
-use League\Flysystem\ZipArchive\ZipArchiveAdapter;
-use League\Flysystem\ZipArchive\FilesystemZipArchiveProvider;
 /*
-// sftp
-use League\Flysystem\PhpseclibV3\SftpConnectionProvider;
-use League\Flysystem\PhpseclibV3\SftpAdapter;
-use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
-*/
+ * An agreement (AGR with TER and IPA records) and a new work registration (NWR with every detail
+ * record type), printed in colour. Writing the file: see example-03-file-handling.php.
+ */
 
 
 /**
@@ -79,7 +73,6 @@ $AGR
 	->setDateOfSignatureOfAgreement()
 	->setNumberOfWorks(101)
 	->setSalesAndManufactureClause()
-	->setCopyrightNumber("SR0000784995")
 	->setSharesChange()
 	->setAdvanceGiven()
 	->setSocietyAssignedAgreementNumber()
@@ -514,62 +507,3 @@ echo ''
 	//. $Transmission->getFormattedText();
 	. $Transmission->getFormattedTextColored()
 ;
-
-
-
-
-/**
- * =================================================================
- * File handling
- * =================================================================
- *
- * We recommend using Flysystem for any file handling
- * .v22 and zip example below
- *
- * SFTP: https://flysystem.thephpleague.com/docs/adapter/sftp-v3/
- * FTP: https://flysystem.thephpleague.com/docs/adapter/ftp/
- *
- * */
-
-$FileInterface = new FileInterface();
-$FileInterface->loadTransmission($Transmission);
-$FileInterface->setSequenceNumber(1);
-
-// Update
-//$FileInterface->setFileBaseNameFromTransmission();
-
-$cwr_filename = $FileInterface->setFilenameFromTransmission();
-
-// File content
-$FormattedText = $Transmission->getFormattedText();
-
-
-
-// Write regular file
-$LocalFilesystemAdapter = new League\Flysystem\Local\LocalFilesystemAdapter(
-	__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR,
-);
-$LocalFilesystemAdapterFilesystem = new Filesystem($LocalFilesystemAdapter);
-try {
-	$LocalFilesystemAdapterFilesystem->write($cwr_filename, $FormattedText);
-} catch (FilesystemException | UnableToWriteFile $exception) {
-	die($exception);
-}
-
-
-
-
-// Write ZIP file
-$ZipArchiveAdapter = new League\Flysystem\ZipArchive\ZipArchiveAdapter(
-	new FilesystemZipArchiveProvider(
-		__DIR__ . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $FileInterface->getFilenameBase() . '.zip',
-	),
-);
-$ZipArchiveAdapterFilesystem = new Filesystem($ZipArchiveAdapter);
-try {
-	$ZipArchiveAdapterFilesystem->write($cwr_filename, $FormattedText);
-} catch (FilesystemException | UnableToWriteFile $exception) {
-	die($exception);
-}
-
-exit;

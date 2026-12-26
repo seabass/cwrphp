@@ -284,11 +284,6 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 		$this->_data[Model::MODEL_TYPE_FIELD]['SalesAndManufactureClause']->setValue($value);
 		return $this;
 	}
-	public function setCopyrightNumber($value = null)
-	{
-		$this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->setValue($value);
-		return $this;
-	}
 	public function setSharesChange($value = null)
 	{
 		$this->_data[Model::MODEL_TYPE_FIELD]['SharesChange']->setValue($value);
@@ -363,10 +358,6 @@ final class AGR extends \Cwrphp\Model\CWR22\Record\TransactionHeaderRecord\BaseT
 	public function getSalesAndManufactureClause()
 	{
 		return $this->_data[Model::MODEL_TYPE_FIELD]['SalesAndManufactureClause']->getRawValue();
-	}
-	public function getCopyrightNumber()
-	{
-		return $this->_data[Model::MODEL_TYPE_FIELD]['CopyrightNumber']->getRawValue();
 	}
 	public function getSharesChange()
 	{

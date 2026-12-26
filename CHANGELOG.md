@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-25
+
 ### Removed
 - CISAC documents and CWR files with real registration data are no longer in the repository;
   `docs/README.md` indexes the documents. Tests that need real files are skipped without the
@@ -65,6 +67,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Removed
 - `lib/tis` (TIS generator script and source spreadsheets; the compiled `Tis.php` table stays)
 
-[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/seabass/cwrphp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/seabass/cwrphp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/seabass/cwrphp/releases/tag/v0.1.0

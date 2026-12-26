@@ -20,7 +20,9 @@ final class MwnEdits
 	public const EXPLOITATION_TYPES = ['WEP', 'WEA', 'WER'];
 	public const PAYMENT_TYPES = ['ICC', 'ADJ', 'FEO', 'WEP', 'WEA', 'WER'];
 
-	/** True when the transaction's only payment records are FEO fees in error. */
+	/**
+	 * True when the transaction's only payment records are FEO fees in error.
+	 */
 	public static function feoOnly($tg): bool
 	{
 		$types = array_unique(array_map(fn($r) => $r->getRecordType(), $tg->getDetailRecords()));

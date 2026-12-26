@@ -8,7 +8,9 @@ use Cwrphp\Exception\StructureException;
 
 abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\Crd\Record\BaseRecord
 {
-	/** Detail record types this transaction may contain; concrete headers define it. */
+	/**
+	 * Detail record types this transaction may contain; concrete headers define it.
+	 */
 	public const DETAIL_RECORD_TYPES = [];
 
 	public function __construct($RecordType)

@@ -17,13 +17,17 @@ use Cwrphp\Exception\StructureException;
  */
 class RecordLine
 {
-	/** @var array<int, \Cwrphp\Data\DataElement> keyed by 0-based text position */
+	/**
+	 * @var array<int, \Cwrphp\Data\DataElement> keyed by 0-based text position
+	 */
 	private array $_data = [];
 
 	private ?string $PrefixCallbackFn = null;
 	private ?string $SuffixCallbackFn = null;
 
-	/** Revision of the file this line belongs to (null = unknown), for revision-dependent formatting. */
+	/**
+	 * Revision of the file this line belongs to (null = unknown), for revision-dependent formatting.
+	 */
 	private ?int $Revision = null;
 
 	public function setRevision(?int $Revision)
@@ -121,10 +125,14 @@ class RecordLine
  */
 class Textadapter extends \Cwrphp\Root
 {
-	/** Record terminator of CWR and CRD files. */
+	/**
+	 * Record terminator of CWR and CRD files.
+	 */
 	public const LINE_ENDING = "\r\n";
 
-	/** @var RecordLine[] */
+	/**
+	 * @var RecordLine[]
+	 */
 	private array $Lines = [];
 
 	/**
@@ -162,7 +170,9 @@ class Textadapter extends \Cwrphp\Root
 		return $this->RecordLength;
 	}
 
-	/** Length of the longest line collected so far (undecorated). */
+	/**
+	 * Length of the longest line collected so far (undecorated).
+	 */
 	public function getLongestLineLength(): int
 	{
 		$max = 0;
@@ -180,7 +190,9 @@ class Textadapter extends \Cwrphp\Root
 		return $text;
 	}
 
-	/** Write as this revision instead of the one the model declares. */
+	/**
+	 * Write as this revision instead of the one the model declares.
+	 */
 	public function setRevision(?int $Revision)
 	{
 		$this->Revision = $Revision;

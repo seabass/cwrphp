@@ -210,7 +210,9 @@ final class OtherEdits
 		];
 	}
 
-	/** Detail records of one type across every MWN of the file. */
+	/**
+	 * Detail records of one type across every MWN of the file.
+	 */
 	private static function detailRecords($transmission, string $type): array
 	{
 		$out = [];

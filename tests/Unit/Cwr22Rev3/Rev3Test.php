@@ -19,7 +19,9 @@ use Cwrphp\Tests\Support\ExampleTransmissionBuilder;
  */
 final class Rev3Test extends TestCase
 {
-	/** @return array{transmission: \Cwrphp\Model\CWR22\Structure\Transmission, records: array<string, object>} */
+	/**
+	 * @return array{transmission: \Cwrphp\Model\CWR22\Structure\Transmission, records: array<string, object>}
+	 */
 	private static function build(?int $revision): array
 	{
 		$built = ExampleTransmissionBuilder::build();
@@ -29,7 +31,9 @@ final class Rev3Test extends TestCase
 		return $built;
 	}
 
-	/** @return array<string, string> record type => first line of that type */
+	/**
+	 * @return array<string, string> record type => first line of that type
+	 */
 	private static function linesByType(string $text): array
 	{
 		$lines = [];

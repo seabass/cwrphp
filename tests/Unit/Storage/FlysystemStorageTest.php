@@ -45,7 +45,9 @@ final class FlysystemStorageTest extends TestCase
 		return $contents;
 	}
 
-	/** Write a CWR 2.1 file, converted from the public 2.2 fixture (no real data needed). */
+	/**
+	 * Write a CWR 2.1 file, converted from the public 2.2 fixture (no real data needed).
+	 */
 	private function putCwr21(string $path): void
 	{
 		$result = (new CwrVersionConverter())->convert(self::parseLocally('CW00000000_001.V22'), 2.1);

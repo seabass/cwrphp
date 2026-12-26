@@ -18,7 +18,9 @@ use Cwrphp\Model\Crd\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord;
  */
 final class CrdEdits
 {
-	/** Field and record level edits for a transaction header or detail record. */
+	/**
+	 * Field and record level edits for a transaction header or detail record.
+	 */
 	public static function editsFor(BaseRecord $record): array
 	{
 		$type = $record->getRecordType();
@@ -30,7 +32,9 @@ final class CrdEdits
 		return [];
 	}
 
-	/** Transaction level edits for a transaction header. */
+	/**
+	 * Transaction level edits for a transaction header.
+	 */
 	public static function transactionEditsFor(BaseTransactionHeaderRecord $header): array
 	{
 		$method = $header->getRecordType() . '_transaction';

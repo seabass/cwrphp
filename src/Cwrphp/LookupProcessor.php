@@ -23,7 +23,9 @@ class LookupProcessor extends Root
 {
 	private $LookupTable;
 
-	/** @var array<string, \Cwrphp\Model\BaseLookupTable> */
+	/**
+	 * @var array<string, \Cwrphp\Model\BaseLookupTable>
+	 */
 	private static array $instances = [];
 
 	/**
@@ -96,13 +98,17 @@ class LookupProcessor extends Root
 		return null;
 	}
 
-	/** Whether a table of that name can be resolved. */
+	/**
+	 * Whether a table of that name can be resolved.
+	 */
 	public static function exists(string $table): bool
 	{
 		return (new \ReflectionClass(self::class))->newInstanceWithoutConstructor()->resolve($table) !== null;
 	}
 
-	/** Drop cached table instances (useful in tests or after regenerating tables). */
+	/**
+	 * Drop cached table instances (useful in tests or after regenerating tables).
+	 */
 	public static function clearCache(): void
 	{
 		self::$instances = [];

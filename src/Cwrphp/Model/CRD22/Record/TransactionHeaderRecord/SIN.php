@@ -16,7 +16,9 @@ final class SIN extends BaseTransactionHeaderRecord
 {
 	use CrdPrefixHeader;
 
-	/** Detail record types this transaction may contain, in no particular order. */
+	/**
+	 * Detail record types this transaction may contain, in no particular order.
+	 */
 	public const DETAIL_RECORD_TYPES = ['SID'];
 
 	public function __construct(TransactionGroup $TransactionGroup)
@@ -51,7 +53,9 @@ final class SIN extends BaseTransactionHeaderRecord
 		return $this->createDetail('SID');
 	}
 
-	/** @return \Cwrphp\Model\CRD22\Record\DetailRecord\SID[] */
+	/**
+	 * @return \Cwrphp\Model\CRD22\Record\DetailRecord\SID[]
+	 */
 	public function getSIDRecords(): array
 	{
 		return $this->getDetailRecordsOfType('SID');

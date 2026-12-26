@@ -20,9 +20,7 @@ class BaseEntity
 	private $ContactName;
 	private $ContactID;
 
-	public function __construct()
-	{
-	}
+	public function __construct() {}
 
 	/**
 	 * ==============================================

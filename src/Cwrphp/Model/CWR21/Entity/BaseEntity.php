@@ -7,6 +7,4 @@ namespace Cwrphp\Model\CWR21\Entity;
 /**
  * Kept for backwards compatibility; the implementation lives in \Cwrphp\Model\Entity\BaseEntity.
  */
-class BaseEntity extends \Cwrphp\Model\Entity\BaseEntity
-{
-}
+class BaseEntity extends \Cwrphp\Model\Entity\BaseEntity {}

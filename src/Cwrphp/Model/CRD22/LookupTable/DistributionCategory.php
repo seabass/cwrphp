@@ -52,13 +52,17 @@ class DistributionCategory extends \Cwrphp\Model\BaseLookupTable
 		]);
 	}
 
-	/** Codes defined in a given CRD version (2.2 or 3.0), as strings without leading zeros. */
+	/**
+	 * Codes defined in a given CRD version (2.2 or 3.0), as strings without leading zeros.
+	 */
 	public function codesFor(float $version): array
 	{
 		return array_map('strval', array_keys(array_filter($this->getData(), fn($row) => $row['since'] <= $version)));
 	}
 
-	/** The replacement category of an obsolete code, the code itself when current, null when withdrawn. */
+	/**
+	 * The replacement category of an obsolete code, the code itself when current, null when withdrawn.
+	 */
 	public function currentCode($code): ?string
 	{
 		$row = $this->findValue($code);

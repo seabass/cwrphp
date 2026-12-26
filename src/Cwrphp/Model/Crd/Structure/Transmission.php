@@ -24,27 +24,43 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 {
 	public const FORMAT = 'CRD';
 
-	/** Record namespace under Cwrphp\Model, e.g. "CRD22"; set by the version subclass. */
+	/**
+	 * Record namespace under Cwrphp\Model, e.g. "CRD22"; set by the version subclass.
+	 */
 	public const NAMESPACE = '';
-	/** CRD version as a float (2.2, 3.0); set by the version subclass. */
+	/**
+	 * CRD version as a float (2.2, 3.0); set by the version subclass.
+	 */
 	public const VERSION = 0.0;
-	/** Revisions of this version whose layouts this namespace represents. */
+	/**
+	 * Revisions of this version whose layouts this namespace represents.
+	 */
 	public const REVISIONS = [0];
-	/** Revision assumed when none is set (the latest). */
+	/**
+	 * Revision assumed when none is set (the latest).
+	 */
 	public const DEFAULT_REVISION = 0;
-	/** Fixed record length: every record is padded to the longest record layout of the version. */
+	/**
+	 * Fixed record length: every record is padded to the longest record layout of the version.
+	 */
 	public const RECORD_LENGTH = 0;
 
-	/** Group order required by the spec: metadata before exploitation, RGT last (ACK files stand alone). */
+	/**
+	 * Group order required by the spec: metadata before exploitation, RGT last (ACK files stand alone).
+	 */
 	public const TRANSACTION_TYPES = ['SDN', 'MWN', 'AHP', 'SIN', 'RGT', 'ACK'];
 
 	public $SendingEntity;
 	public $ReceivingEntity;
 
-	/** Revision of the specification this file follows (affects version strings). */
+	/**
+	 * Revision of the specification this file follows (affects version strings).
+	 */
 	protected int $revision;
 
-	/** Pad records to this length when writing; null = pad to the longest record present. */
+	/**
+	 * Pad records to this length when writing; null = pad to the longest record present.
+	 */
 	private ?int $recordLength;
 
 	public function __construct(?int $revision = null)
@@ -95,13 +111,19 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 		return $this;
 	}
 
-	/** The EDI version number written in SDN-13 for this version and revision ("0220", "03.05"). */
+	/**
+	 * The EDI version number written in SDN-13 for this version and revision ("0220", "03.05").
+	 */
 	abstract public function getVersionNumber(): string;
 
-	/** The CIS EDI standard version written in HDR ("02.10"). */
+	/**
+	 * The CIS EDI standard version written in HDR ("02.10").
+	 */
 	abstract public function getEdiStandardVersion(): string;
 
-	/** The GRH version field ("02.20" for CRD 2.2; null = filler, CRD 3.0 Rev2+). */
+	/**
+	 * The GRH version field ("02.20" for CRD 2.2; null = filler, CRD 3.0 Rev2+).
+	 */
 	abstract public function getGroupVersionNumber(): ?string;
 
 
@@ -129,13 +151,17 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 		return $Group;
 	}
 
-	/** @return Group[] */
+	/**
+	 * @return Group[]
+	 */
 	public function getGroups(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_STRUCTURE]['Groups']->getArrayCopy();
 	}
 
-	/** The first group of a transaction type, or null. */
+	/**
+	 * The first group of a transaction type, or null.
+	 */
 	public function getGroup(string $TransactionType): ?Group
 	{
 		foreach ($this->getGroups() as $group) {
@@ -163,7 +189,9 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 		return $out;
 	}
 
-	/** The Society Distribution Notification of the file, or null when it has none yet. */
+	/**
+	 * The Society Distribution Notification of the file, or null when it has none yet.
+	 */
 	public function getSDN()
 	{
 		$group = $this->getGroup('SDN');
@@ -183,31 +211,41 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 		return $sdn ? $sdn->getDetailRecordsOfType($type) : [];
 	}
 
-	/** The IPI record declaring an interested party number, or null. */
+	/**
+	 * The IPI record declaring an interested party number, or null.
+	 */
 	public function findIPI($interestedPartyNumber)
 	{
 		return $this->findDeclared('IPI', 'InterestedPartyNumber', $interestedPartyNumber);
 	}
 
-	/** The ESI record declaring an exploitation source identifier, or null. */
+	/**
+	 * The ESI record declaring an exploitation source identifier, or null.
+	 */
 	public function findESI($exploitationSourceIdentifier)
 	{
 		return $this->findDeclared('ESI', 'ExploitationSourceIdentifier', $exploitationSourceIdentifier);
 	}
 
-	/** The API record declaring a society AV work identifier, or null. */
+	/**
+	 * The API record declaring a society AV work identifier, or null.
+	 */
 	public function findAPI($societyAVWorkIdentifier)
 	{
 		return $this->findDeclared('API', 'SocietyAVWorkIdentifier', $societyAVWorkIdentifier);
 	}
 
-	/** The RPI record declaring a recorded product identifier, or null. */
+	/**
+	 * The RPI record declaring a recorded product identifier, or null.
+	 */
 	public function findRPI($recordedProductIdentifier)
 	{
 		return $this->findDeclared('RPI', 'RecordedProductIdentifier', $recordedProductIdentifier);
 	}
 
-	/** The CCR record for a currency code, or null. */
+	/**
+	 * The CCR record for a currency code, or null.
+	 */
 	public function findCCR($currencyCode)
 	{
 		return $this->findDeclared('CCR', 'CurrencyCode', $currencyCode);
@@ -227,7 +265,9 @@ abstract class Transmission extends \Cwrphp\Model\Transmission
 		return null;
 	}
 
-	/** Identifiers compare trimmed and case-insensitively; numeric identifiers ignore leading zeros. */
+	/**
+	 * Identifiers compare trimmed and case-insensitively; numeric identifiers ignore leading zeros.
+	 */
 	public static function normaliseIdentifier($value): string
 	{
 		$v = strtoupper(trim((string) $value));

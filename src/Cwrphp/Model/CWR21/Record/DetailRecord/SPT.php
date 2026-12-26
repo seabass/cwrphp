@@ -21,7 +21,9 @@ use Cwrphp\Validation\Support\Territories;
 final class SPT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	/** The SPU/OPU this territory record belongs to */
+	/**
+	 * The SPU/OPU this territory record belongs to
+	 */
 	protected $Publisher;
 
 	public function __construct(
@@ -212,7 +214,9 @@ final class SPT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 		return (int) $this->getPRCollectionShare() > 0 || (int) $this->getMRCollectionShare() > 0 || (int) $this->getSRCollectionShare() > 0;
 	}
 
-	/** Position (1-based) of this record among the territory records of its publisher. */
+	/**
+	 * Position (1-based) of this record among the territory records of its publisher.
+	 */
 	public function positionUnderPublisher(): int
 	{
 		$i = 0;

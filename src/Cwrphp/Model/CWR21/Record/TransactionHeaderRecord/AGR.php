@@ -379,13 +379,17 @@ final class AGR extends \Cwrphp\Model\CWR21\Record\TransactionHeaderRecord\BaseT
 	 * VALIDATION (CWR 2.1 Rev8, 4.1 AGR)
 	 * ==============================================
 	 */
-	/** @return \Cwrphp\Model\CWR21\Record\DetailRecord\IPA[] */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Record\DetailRecord\IPA[]
+	 */
 	public function getIPARecords(): array
 	{
 		return $this->getDetailRecordsOfType('IPA');
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Record\DetailRecord\TER[] */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Record\DetailRecord\TER[]
+	 */
 	public function getTERRecords(): array
 	{
 		return $this->getDetailRecordsOfType('TER');

@@ -34,13 +34,17 @@ final class FormatVersion
 		return $this->format;
 	}
 
-	/** 2.1, 2.2 ... or null when the file does not say */
+	/**
+	 * 2.1, 2.2 ... or null when the file does not say
+	 */
 	public function getVersion(): ?float
 	{
 		return $this->version;
 	}
 
-	/** Revision within the version, or null when unknown (2.1 files carry none) */
+	/**
+	 * Revision within the version, or null when unknown (2.1 files carry none)
+	 */
 	public function getRevision(): ?int
 	{
 		return $this->revision;

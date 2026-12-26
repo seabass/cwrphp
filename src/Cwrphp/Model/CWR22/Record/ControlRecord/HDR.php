@@ -297,7 +297,9 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		$this->field('SenderID')->disableDynamicValue();
 		return $this;
 	}
-	/** Whether the transmission declares CWR 2.2 Revision 3 or later. */
+	/**
+	 * Whether the transmission declares CWR 2.2 Revision 3 or later.
+	 */
 	public function isRevision3(): bool
 	{
 		return $this->Transmission->isRevision3();
@@ -363,7 +365,9 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 	 * ==============================================
 	 */
 
-	/** The sender's entry in the CWR Sender ID and Codes table, when the sender is a publisher/agency/writer. */
+	/**
+	 * The sender's entry in the CWR Sender ID and Codes table, when the sender is a publisher/agency/writer.
+	 */
 	public function lookupSender(): ?array
 	{
 		$id = $this->getSenderID();
@@ -374,7 +378,9 @@ final class HDR extends \Cwrphp\Model\CWR22\Record\ControlRecord\BaseControlReco
 		return is_array($found) ? $found : null;
 	}
 
-	/** The sender's entry in the Society Code table, when the sender is a society. */
+	/**
+	 * The sender's entry in the Society Code table, when the sender is a society.
+	 */
 	public function lookupSenderSociety(): ?array
 	{
 		$id = $this->getSenderID();

@@ -11,7 +11,9 @@ abstract class BaseRecord extends Model
 	protected $HeaderType; // [ControlRecord, TransactionHeaderRecord, DetailRecord]
 	protected $RecordType; // [HDR, GRH, GRT, TRL, NWR, ...]
 
-	/** The transaction this record belongs to (null for control records). */
+	/**
+	 * The transaction this record belongs to (null for control records).
+	 */
 	protected $TransactionGroup = null;
 
 	public const HEADER_TYPE_CONTROL_RECORD = "ControlRecord"; // one of [HDR, GRH, GRT, TRL]
@@ -49,7 +51,9 @@ abstract class BaseRecord extends Model
 		return $this->TransactionGroup;
 	}
 
-	/** The transaction header record (NWR, AGR, ACK...) this record belongs to, or itself. */
+	/**
+	 * The transaction header record (NWR, AGR, ACK...) this record belongs to, or itself.
+	 */
 	public function getTransactionHeader()
 	{
 		return $this->TransactionGroup ? $this->TransactionGroup->getTransaction() : null;

@@ -520,12 +520,18 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		return $this->getRecordType() === 'OWR';
 	}
 
-	/** Writer designation codes of creators (as opposed to arrangers, adapters, translators...). */
+	/**
+	 * Writer designation codes of creators (as opposed to arrangers, adapters, translators...).
+	 */
 	public const CREATOR_ROLES = ['C', 'CA', 'A'];
-	/** Writer designation codes that modify an existing work. */
+	/**
+	 * Writer designation codes that modify an existing work.
+	 */
 	public const MODIFIER_ROLES = ['AR', 'AD', 'SR', 'SA', 'TR'];
 
-	/** Territory records (SWT for SWR, OWT for OWR) in file order. */
+	/**
+	 * Territory records (SWT for SWR, OWT for OWR) in file order.
+	 */
 	public function getTerritoryRecords(): array
 	{
 		$key = $this->isSWR() ? 'SWTRecords' : 'OWTRecords';
@@ -533,7 +539,9 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		return $collection ? $collection->getArrayCopy() : [];
 	}
 
-	/** @return PWR[] */
+	/**
+	 * @return PWR[]
+	 */
 	public function getPWRRecords(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['PWRRecords']->getArrayCopy();
@@ -554,7 +562,9 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		return false;
 	}
 
-	/** Society codes (PR, MR, SR) this writer is affiliated with. */
+	/**
+	 * Society codes (PR, MR, SR) this writer is affiliated with.
+	 */
 	public function getAffiliations(): array
 	{
 		return array_values(array_filter([
@@ -564,7 +574,9 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDe
 		], fn($s) => is_int($s) && $s > 0));
 	}
 
-	/** All SWR/OWR records of this transaction in file order. */
+	/**
+	 * All SWR/OWR records of this transaction in file order.
+	 */
 	public function getAllWriters(): array
 	{
 		return $this->TransactionGroup ? $this->TransactionGroup->getDetailRecordsOfType('SWR', 'OWR') : [$this];

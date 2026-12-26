@@ -18,7 +18,9 @@ use Cwrphp\Validation\Support\Territories;
 final class SWT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
-	/** The SWR this territory record belongs to */
+	/**
+	 * The SWR this territory record belongs to
+	 */
 	protected $Writer;
 
 	public function __construct(
@@ -201,7 +203,9 @@ final class SWT extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 		return (int) $this->getPRCollectionShare() > 0 || (int) $this->getMRCollectionShare() > 0 || (int) $this->getSRCollectionShare() > 0;
 	}
 
-	/** Position (1-based) of this record among the territory records of its writer. */
+	/**
+	 * Position (1-based) of this record among the territory records of its writer.
+	 */
 	public function positionUnderWriter(): int
 	{
 		$i = 0;

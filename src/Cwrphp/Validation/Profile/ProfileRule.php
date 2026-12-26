@@ -24,7 +24,9 @@ final class ProfileRule
 	public const DEFAULT = 'default';
 
 	private string $kind;
-	/** @var string[] */
+	/**
+	 * @var string[]
+	 */
 	private array $ids = [];
 	private ?string $recordType = null;
 	private ?Edit $edit = null;
@@ -89,7 +91,9 @@ final class ProfileRule
 		return $this->kind;
 	}
 
-	/** @return string[] */
+	/**
+	 * @return string[]
+	 */
 	public function getIds(): array
 	{
 		return $this->ids;

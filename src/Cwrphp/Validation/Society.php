@@ -30,27 +30,43 @@ final class Society
 	public const STEF = 77;
 	public const TEOSTO = 89;
 	public const TONO = 90;
-	/** "ICE Services AB" as a receiver code */
+	/**
+	 * "ICE Services AB" as a receiver code
+	 */
 	public const ICE_SERVICES = 319;
-	/** "MusicMark" as a receiver code */
+	/**
+	 * "MusicMark" as a receiver code
+	 */
 	public const MUSICMARK_CODE = 707;
 
-	/** ICE (PRS for Music, STIM, GEMA) */
+	/**
+	 * ICE (PRS for Music, STIM, GEMA)
+	 */
 	public const ICE = [self::PRS, self::MCPS, self::STIM, self::GEMA, self::ICE_SERVICES];
 
-	/** MusicMark (ASCAP, BMI, SOCAN) */
+	/**
+	 * MusicMark (ASCAP, BMI, SOCAN)
+	 */
 	public const MUSICMARK = [self::ASCAP, self::BMI, self::SOCAN, self::MUSICMARK_CODE];
 
-	/** NORD-IC societies (CWR 2.1 society-specific edits) */
+	/**
+	 * NORD-IC societies (CWR 2.1 society-specific edits)
+	 */
 	public const NORDIC = [self::STIM, self::KODA, self::TEOSTO, self::TONO, self::STEF];
 
-	/** UK societies (PRS for Music) */
+	/**
+	 * UK societies (PRS for Music)
+	 */
 	public const UK = [self::PRS, self::MCPS];
 
-	/** Societies that require Society-Assigned Agreement Numbers */
+	/**
+	 * Societies that require Society-Assigned Agreement Numbers
+	 */
 	public const REQUIRE_SOCIETY_AGREEMENT_NUMBER = [self::GEMA, self::SACEM, self::SGAE, self::PRS, self::MCPS, self::STIM];
 
-	/** Normalise any code input ("010", 10, "10") to int. */
+	/**
+	 * Normalise any code input ("010", 10, "10") to int.
+	 */
 	public static function code($code): ?int
 	{
 		if ($code === null || $code === '') {

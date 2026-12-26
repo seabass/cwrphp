@@ -17,10 +17,14 @@ use Cwrphp\Validation\Edit;
  */
 abstract class SocietyProfile
 {
-	/** CISAC society code of the society this profile describes. */
+	/**
+	 * CISAC society code of the society this profile describes.
+	 */
 	abstract public function getSocietyCode(): int;
 
-	/** Short name used as the id prefix of the profile's own edits ("MLC:SPU-F1"). */
+	/**
+	 * Short name used as the id prefix of the profile's own edits ("MLC:SPU-F1").
+	 */
 	abstract public function getName(): string;
 
 	/**
@@ -50,7 +54,9 @@ abstract class SocietyProfile
 	 */
 	abstract public function rules(): array;
 
-	/** Where the rules come from (document title, URL, date) for the report reader. */
+	/**
+	 * Where the rules come from (document title, URL, date) for the report reader.
+	 */
 	public function getSource(): ?string
 	{
 		return null;
@@ -58,7 +64,9 @@ abstract class SocietyProfile
 
 	// --- derived views, filtered to a file version
 
-	/** @return ProfileRule[] */
+	/**
+	 * @return ProfileRule[]
+	 */
 	public function rulesFor(FormatVersion $fv): array
 	{
 		return array_values(array_filter($this->rules(), fn(ProfileRule $r) => $r->appliesTo($fv)));
@@ -78,7 +86,9 @@ abstract class SocietyProfile
 		return false;
 	}
 
-	/** @return array<string, true> suppressed edit ids (upper case) */
+	/**
+	 * @return array<string, true> suppressed edit ids (upper case)
+	 */
 	public function suppressedIds(FormatVersion $fv): array
 	{
 		$ids = [];
@@ -92,7 +102,9 @@ abstract class SocietyProfile
 		return $ids;
 	}
 
-	/** @return Edit[] extra edits for a record type ('*' rules included), tagged with the profile name */
+	/**
+	 * @return Edit[] extra edits for a record type ('*' rules included), tagged with the profile name
+	 */
 	public function extraEdits(string $recordType, FormatVersion $fv): array
 	{
 		$edits = [];
@@ -109,7 +121,9 @@ abstract class SocietyProfile
 		return $edits;
 	}
 
-	/** @return array<string, mixed> edit id => replacement default */
+	/**
+	 * @return array<string, mixed> edit id => replacement default
+	 */
 	public function defaultOverrides(FormatVersion $fv): array
 	{
 		$defaults = [];

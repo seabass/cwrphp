@@ -132,7 +132,9 @@ final class NWN extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	/** The SWR/OWR this name belongs to: the record immediately preceding it. */
+	/**
+	 * The SWR/OWR this name belongs to: the record immediately preceding it.
+	 */
 	private function writer(): ?SWR_or_OWR
 	{
 		$previous = $this->getPreviousRecord();

@@ -137,7 +137,9 @@ final class NPA extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION (CWR 2.2 Rev2, 5.3 NPA)
 	 * ==============================================
 	 */
-	/** The IPA this name belongs to: the record immediately preceding it. */
+	/**
+	 * The IPA this name belongs to: the record immediately preceding it.
+	 */
 	private function interestedParty(): ?IPA
 	{
 		$previous = $this->getPreviousRecord();

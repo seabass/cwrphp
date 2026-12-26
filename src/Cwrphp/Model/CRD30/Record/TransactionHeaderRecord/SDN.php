@@ -16,7 +16,9 @@ final class SDN extends BaseTransactionHeaderRecord
 {
 	use CrdPrefixHeader;
 
-	/** Detail record types this transaction may contain, in no particular order. */
+	/**
+	 * Detail record types this transaction may contain, in no particular order.
+	 */
 	public const DETAIL_RECORD_TYPES = ['CCR', 'TDI', 'ESI', 'IPI', 'API', 'RPI'];
 
 	public function __construct(TransactionGroup $TransactionGroup)
@@ -161,37 +163,49 @@ final class SDN extends BaseTransactionHeaderRecord
 		return $this->createDetail('RPI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\CCR[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\CCR[]
+	 */
 	public function getCCRRecords(): array
 	{
 		return $this->getDetailRecordsOfType('CCR');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\TDI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\TDI[]
+	 */
 	public function getTDIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('TDI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\ESI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\ESI[]
+	 */
 	public function getESIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('ESI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\IPI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\IPI[]
+	 */
 	public function getIPIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('IPI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\API[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\API[]
+	 */
 	public function getAPIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('API');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\RPI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\RPI[]
+	 */
 	public function getRPIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('RPI');

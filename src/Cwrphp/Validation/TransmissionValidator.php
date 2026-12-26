@@ -151,7 +151,9 @@ final class TransmissionValidator
 		return $n;
 	}
 
-	/** @param Edit[] $edits */
+	/**
+	 * @param Edit[] $edits
+	 */
 	private function runEdits(array $edits, $subject, ValidationContext $ctx, ValidationReport $report): void
 	{
 		foreach ($edits as $edit) {
@@ -169,7 +171,9 @@ final class TransmissionValidator
 		}
 	}
 
-	/** @param Edit[] $edits */
+	/**
+	 * @param Edit[] $edits
+	 */
 	private function bind(array $edits, string $recordType): array
 	{
 		return array_map(fn(Edit $e) => $e->forRecordType($recordType), $edits);

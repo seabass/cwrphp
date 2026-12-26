@@ -37,7 +37,9 @@ final class AckIngestionTest extends TestCase
 		return self::$parsed[$relative];
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Structure\TransactionGroup[] every transaction of every group */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Structure\TransactionGroup[] every transaction of every group
+	 */
 	private static function transactions(Transmission $T): array
 	{
 		$out = [];

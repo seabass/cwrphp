@@ -132,7 +132,9 @@ final class GRH extends \Cwrphp\Model\CWR21\Record\ControlRecord\BaseControlReco
 	 * ==============================================
 	 */
 
-	/** 0-based position of this group within the transmission, or -1. */
+	/**
+	 * 0-based position of this group within the transmission, or -1.
+	 */
 	private function positionInFile($transmission): int
 	{
 		if (!$transmission) {

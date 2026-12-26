@@ -13,13 +13,21 @@ final class ConversionResult
 	private $transmission;
 	private float $sourceVersion;
 	private float $targetVersion;
-	/** @var string[] human readable notes, in file order */
+	/**
+	 * @var string[] human readable notes, in file order
+	 */
 	private array $notes = [];
-	/** @var array<string, int> record type => number of records dropped */
+	/**
+	 * @var array<string, int> record type => number of records dropped
+	 */
 	private array $droppedRecords = [];
-	/** @var array<string, int> "TYPE.Field" => number of non-empty fields dropped */
+	/**
+	 * @var array<string, int> "TYPE.Field" => number of non-empty fields dropped
+	 */
 	private array $droppedFields = [];
-	/** @var array<string, int> "TYPE.Field" => number of values derived from other fields */
+	/**
+	 * @var array<string, int> "TYPE.Field" => number of values derived from other fields
+	 */
 	private array $derivedFields = [];
 	private ?string $suggestedFilename = null;
 
@@ -30,7 +38,9 @@ final class ConversionResult
 		$this->targetVersion = $targetVersion;
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Structure\Transmission|\Cwrphp\Model\CWR22\Structure\Transmission */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Structure\Transmission|\Cwrphp\Model\CWR22\Structure\Transmission
+	 */
 	public function getTransmission()
 	{
 		return $this->transmission;
@@ -46,37 +56,49 @@ final class ConversionResult
 		return $this->targetVersion;
 	}
 
-	/** The converted file text. */
+	/**
+	 * The converted file text.
+	 */
 	public function getFormattedText(): string
 	{
 		return $this->transmission->getFormattedText();
 	}
 
-	/** @return string[] */
+	/**
+	 * @return string[]
+	 */
 	public function getNotes(): array
 	{
 		return $this->notes;
 	}
 
-	/** @return array<string, int> */
+	/**
+	 * @return array<string, int>
+	 */
 	public function getDroppedRecords(): array
 	{
 		return $this->droppedRecords;
 	}
 
-	/** @return array<string, int> */
+	/**
+	 * @return array<string, int>
+	 */
 	public function getDroppedFields(): array
 	{
 		return $this->droppedFields;
 	}
 
-	/** @return array<string, int> */
+	/**
+	 * @return array<string, int>
+	 */
 	public function getDerivedFields(): array
 	{
 		return $this->derivedFields;
 	}
 
-	/** True when every record and every non-empty field made it into the target version. */
+	/**
+	 * True when every record and every non-empty field made it into the target version.
+	 */
 	public function isLossless(): bool
 	{
 		return $this->droppedRecords === [] && $this->droppedFields === [];

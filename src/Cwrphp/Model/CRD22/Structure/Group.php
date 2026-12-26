@@ -7,6 +7,4 @@ namespace Cwrphp\Model\CRD22\Structure;
 /**
  * A GRH/GRT pair of a CRD 2.2 file.
  */
-final class Group extends \Cwrphp\Model\Crd\Structure\Group
-{
-}
+final class Group extends \Cwrphp\Model\Crd\Structure\Group {}

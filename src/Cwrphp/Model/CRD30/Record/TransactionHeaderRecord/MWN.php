@@ -16,7 +16,9 @@ final class MWN extends BaseTransactionHeaderRecord
 {
 	use CrdPrefixHeader;
 
-	/** Detail record types this transaction may contain, in no particular order. */
+	/**
+	 * Detail record types this transaction may contain, in no particular order.
+	 */
 	public const DETAIL_RECORD_TYPES = ['OIP', 'MDS', 'MDR', 'MDT', 'MIP', 'ICC', 'ADJ', 'FEO', 'WEP', 'WEA', 'WER', 'WBI', 'WUI'];
 
 	public function __construct(TransactionGroup $TransactionGroup)
@@ -201,79 +203,105 @@ final class MWN extends BaseTransactionHeaderRecord
 		return $this->createDetail('WUI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\OIP[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\OIP[]
+	 */
 	public function getOIPRecords(): array
 	{
 		return $this->getDetailRecordsOfType('OIP');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDS[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDS[]
+	 */
 	public function getMDSRecords(): array
 	{
 		return $this->getDetailRecordsOfType('MDS');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDR[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDR[]
+	 */
 	public function getMDRRecords(): array
 	{
 		return $this->getDetailRecordsOfType('MDR');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDT[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\MDT[]
+	 */
 	public function getMDTRecords(): array
 	{
 		return $this->getDetailRecordsOfType('MDT');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\MIP[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\MIP[]
+	 */
 	public function getMIPRecords(): array
 	{
 		return $this->getDetailRecordsOfType('MIP');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\ICC[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\ICC[]
+	 */
 	public function getICCRecords(): array
 	{
 		return $this->getDetailRecordsOfType('ICC');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\ADJ[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\ADJ[]
+	 */
 	public function getADJRecords(): array
 	{
 		return $this->getDetailRecordsOfType('ADJ');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\FEO[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\FEO[]
+	 */
 	public function getFEORecords(): array
 	{
 		return $this->getDetailRecordsOfType('FEO');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\WEP[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\WEP[]
+	 */
 	public function getWEPRecords(): array
 	{
 		return $this->getDetailRecordsOfType('WEP');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\WEA[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\WEA[]
+	 */
 	public function getWEARecords(): array
 	{
 		return $this->getDetailRecordsOfType('WEA');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\WER[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\WER[]
+	 */
 	public function getWERRecords(): array
 	{
 		return $this->getDetailRecordsOfType('WER');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\WBI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\WBI[]
+	 */
 	public function getWBIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('WBI');
 	}
 
-	/** @return \Cwrphp\Model\CRD30\Record\DetailRecord\WUI[] */
+	/**
+	 * @return \Cwrphp\Model\CRD30\Record\DetailRecord\WUI[]
+	 */
 	public function getWUIRecords(): array
 	{
 		return $this->getDetailRecordsOfType('WUI');

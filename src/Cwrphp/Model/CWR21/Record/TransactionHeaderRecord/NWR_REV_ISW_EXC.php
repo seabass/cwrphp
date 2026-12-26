@@ -779,7 +779,9 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR21\Record\TransactionHea
 	 * ==============================================
 	 */
 
-	/** Detail record types allowed in an NWR/REV/ISW/EXC transaction (Transaction Format table). */
+	/**
+	 * Detail record types allowed in an NWR/REV/ISW/EXC transaction (Transaction Format table).
+	 */
 	public const ALLOWED_DETAIL_RECORDS = [
 		'SPU', 'NPN', 'SPT', 'OPU', 'SWR', 'NWN', 'SWT', 'PWR', 'OWR',
 		'ALT', 'NAT', 'EWT', 'NET', 'NOW', 'VER', 'NVT', 'PER', 'NPR', 'REC', 'ORN',
@@ -791,13 +793,17 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR21\Record\TransactionHea
 		return $this->getRecordType() === 'EXC';
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Record\DetailRecord\SPU_or_OPU[] */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Record\DetailRecord\SPU_or_OPU[]
+	 */
 	public function getPublishers(): array
 	{
 		return $this->getDetailRecordsOfType('SPU', 'OPU');
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Record\DetailRecord\SWR_or_OWR[] */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Record\DetailRecord\SWR_or_OWR[]
+	 */
 	public function getWriters(): array
 	{
 		return $this->getDetailRecordsOfType('SWR', 'OWR');
@@ -817,7 +823,9 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR21\Record\TransactionHea
 		return $chains;
 	}
 
-	/** Sum of a share getter over records. */
+	/**
+	 * Sum of a share getter over records.
+	 */
 	private static function total(array $records, string $getter): int
 	{
 		return Shares::sum($records, $getter);
@@ -841,7 +849,9 @@ abstract class NWR_REV_ISW_EXC extends \Cwrphp\Model\CWR21\Record\TransactionHea
 		return $result;
 	}
 
-	/** Whether a writer record represents the public domain. */
+	/**
+	 * Whether a writer record represents the public domain.
+	 */
 	private static function isPublicDomainWriter($writer): bool
 	{
 		return $writer->getPRAffiliationSocietyNumber() === 0

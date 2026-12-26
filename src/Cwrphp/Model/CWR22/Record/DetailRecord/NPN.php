@@ -132,7 +132,9 @@ final class NPN extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * ==============================================
 	 */
 
-	/** The SPU/OPU this name belongs to: the record immediately preceding it. */
+	/**
+	 * The SPU/OPU this name belongs to: the record immediately preceding it.
+	 */
 	private function publisher(): ?SPU_or_OPU
 	{
 		$previous = $this->getPreviousRecord();

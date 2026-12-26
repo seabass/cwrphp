@@ -114,8 +114,6 @@ final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 
 	/**
 	 * Detail records in file order (includes transaction headers embedded after an ACK).
-	 *
-	 * @return array
 	 */
 	public function getDetailRecords(): array
 	{
@@ -141,7 +139,9 @@ final class TransactionGroup extends \Cwrphp\Model\CWR22\Structure\BaseStructure
 		return $this->TransactionSequenceNumber;
 	}
 
-	/** Number of records in this transaction (header + detail records). */
+	/**
+	 * Number of records in this transaction (header + detail records).
+	 */
 	public function countRecords()
 	{
 		return sizeof($this->_data[Model::MODEL_TYPE_RECORD]['DetailRecords']) + 1;

@@ -15,7 +15,9 @@ use Cwrphp\Tests\Support\ExampleCwr21TransmissionBuilder;
  */
 final class RecordLayoutTest extends TestCase
 {
-	/** Record length per CWR 2.1 Rev8 record format tables (last field start + size - 1). */
+	/**
+	 * Record length per CWR 2.1 Rev8 record format tables (last field start + size - 1).
+	 */
 	public const RECORD_LENGTHS = [
 		'HDR' => 101, 'GRH' => 28, 'GRT' => 37, 'TRL' => 24,
 		'AGR' => 121, 'NWR' => 260, 'REV' => 260, 'ISW' => 260, 'EXC' => 260, 'ACK' => 159,
@@ -28,10 +30,14 @@ final class RecordLayoutTest extends TestCase
 		'ARI' => 201,
 	];
 
-	/** Record types that CWR 2.2 added and a 2.1 file must not contain. */
+	/**
+	 * Record types that CWR 2.2 added and a 2.1 file must not contain.
+	 */
 	private const NOT_IN_21 = ['OPT', 'OWT', 'XRF'];
 
-	/** Positions that differ from CWR 2.2 or are easy to get wrong (record => field => [start, size]). */
+	/**
+	 * Positions that differ from CWR 2.2 or are easy to get wrong (record => field => [start, size]).
+	 */
 	private const FIELD_POSITIONS = [
 		'HDR' => ['TransmissionDate' => [79, 8], 'CharacterSet' => [87, 15]],
 		'GRH' => ['VersionNumber' => [12, 5], 'BatchRequest' => [17, 10], 'SubmissionType' => [27, 2]],
@@ -76,7 +82,9 @@ final class RecordLayoutTest extends TestCase
 		$this->assertSame($expected, $actual, 'exactly the 2.1 record types');
 	}
 
-	/** @dataProvider recordTypes */
+	/**
+	 * @dataProvider recordTypes
+	 */
 	public function testFieldsDoNotOverlapAndCoverTheRecord(string $type): void
 	{
 		$fields = array_values(self::$records[$type]->_data[Model::MODEL_TYPE_FIELD]);
@@ -95,7 +103,9 @@ final class RecordLayoutTest extends TestCase
 		$this->assertSame(self::RECORD_LENGTHS[$type], $expectedNext - 1, "{$type}: record length");
 	}
 
-	/** @dataProvider recordTypes */
+	/**
+	 * @dataProvider recordTypes
+	 */
 	public function testFormattedLineHasRecordLength(string $type): void
 	{
 		$line = rtrim(self::$records[$type]->getFormattedText(), "\r\n");

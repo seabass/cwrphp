@@ -40,24 +40,38 @@ final class Edit
 	private string $level = Level::TR;
 	private string $description = '';
 	private ?string $recordType = null;
-	/** @var int[] */
+	/**
+	 * @var int[]
+	 */
 	private array $societies = [];
 	private ?string $external = null;
 	private $default = null;
 	private bool $hasDefault = false;
 	private $when = null;
-	/** @var callable[] */
+	/**
+	 * @var callable[]
+	 */
 	private array $checks = [];
 	private ?Validatable $rule = null;
-	/** Format version that introduced the field/edit; skipped for older files */
+	/**
+	 * Format version that introduced the field/edit; skipped for older files
+	 */
 	private ?float $since = null;
-	/** Last format version the edit applies to; skipped for newer files */
+	/**
+	 * Last format version the edit applies to; skipped for newer files
+	 */
 	private ?float $until = null;
-	/** First revision (of the file's version) the edit applies to; files of an older or unknown revision skip it */
+	/**
+	 * First revision (of the file's version) the edit applies to; files of an older or unknown revision skip it
+	 */
 	private ?int $sinceRevision = null;
-	/** Last revision the edit applies to; files of a newer revision skip it (unknown revisions keep it) */
+	/**
+	 * Last revision the edit applies to; files of a newer revision skip it (unknown revisions keep it)
+	 */
 	private ?int $untilRevision = null;
-	/** Origin of a non-spec edit (society profile name); prefixes the id */
+	/**
+	 * Origin of a non-spec edit (society profile name); prefixes the id
+	 */
 	private ?string $source = null;
 
 	private function __construct(string $scope, $number, ?string $fieldKey = null)
@@ -131,28 +145,36 @@ final class Edit
 		return $this;
 	}
 
-	/** Precondition: the edit only applies when this returns true. */
+	/**
+	 * Precondition: the edit only applies when this returns true.
+	 */
 	public function when(callable $when): self
 	{
 		$this->when = $when;
 		return $this;
 	}
 
-	/** Add a check: fn($subject, ValidationContext $ctx): bool|string|null */
+	/**
+	 * Add a check: fn($subject, ValidationContext $ctx): bool|string|null
+	 */
 	public function check(callable $check): self
 	{
 		$this->checks[] = $check;
 		return $this;
 	}
 
-	/** A Respect\Validation rule applied to the field's trimmed on-file text (field edits only). */
+	/**
+	 * A Respect\Validation rule applied to the field's trimmed on-file text (field edits only).
+	 */
 	public function rule(Validatable $rule): self
 	{
 		$this->rule = $rule;
 		return $this;
 	}
 
-	/** Restrict the edit to files received by these societies (CISAC codes or Society::* lists). */
+	/**
+	 * Restrict the edit to files received by these societies (CISAC codes or Society::* lists).
+	 */
 	public function societies(...$codes): self
 	{
 		foreach ($codes as $code) {
@@ -167,14 +189,18 @@ final class Edit
 		return $this;
 	}
 
-	/** The edit needs data the library does not have (IPI database, agreements on file at the society...). */
+	/**
+	 * The edit needs data the library does not have (IPI database, agreements on file at the society...).
+	 */
 	public function external(string $source): self
 	{
 		$this->external = $source;
 		return $this;
 	}
 
-	/** Default applied by the receiver when an FR edit fails ("FR - default to spaces"). */
+	/**
+	 * Default applied by the receiver when an FR edit fails ("FR - default to spaces").
+	 */
 	public function default($value): self
 	{
 		$this->default = $value;
@@ -182,7 +208,9 @@ final class Edit
 		return $this;
 	}
 
-	/** The edit (or its field) only exists from this CWR version on; older files skip it. */
+	/**
+	 * The edit (or its field) only exists from this CWR version on; older files skip it.
+	 */
 	public function since(float $version): self
 	{
 		$this->since = $version;
@@ -194,7 +222,9 @@ final class Edit
 		return $this->since;
 	}
 
-	/** The edit applies up to and including this format version; newer files skip it. */
+	/**
+	 * The edit applies up to and including this format version; newer files skip it.
+	 */
 	public function until(float $version): self
 	{
 		$this->until = $version;
@@ -236,7 +266,9 @@ final class Edit
 		return $this->untilRevision;
 	}
 
-	/** Mark the edit as coming from a society profile or house rule; the id becomes "SOURCE:TYPE-Fn". */
+	/**
+	 * Mark the edit as coming from a society profile or house rule; the id becomes "SOURCE:TYPE-Fn".
+	 */
 	public function source(string $source): self
 	{
 		$clone = clone $this;
@@ -249,7 +281,9 @@ final class Edit
 		return $this->source;
 	}
 
-	/** A copy of this edit with another FR default. */
+	/**
+	 * A copy of this edit with another FR default.
+	 */
 	public function withDefault($value): self
 	{
 		$clone = clone $this;
@@ -258,7 +292,9 @@ final class Edit
 		return $clone;
 	}
 
-	/** Bind to the record type the edit was collected from. Returns a bound clone. */
+	/**
+	 * Bind to the record type the edit was collected from. Returns a bound clone.
+	 */
 	public function forRecordType(string $recordType): self
 	{
 		if ($this->recordType === $recordType) {
@@ -343,7 +379,9 @@ final class Edit
 		});
 	}
 
-	/** @param mixed|callable $expected a value, or fn($subject, $ctx) returning the expected value */
+	/**
+	 * @param mixed|callable $expected a value, or fn($subject, $ctx) returning the expected value
+	 */
 	public function mustEqual($expected): self
 	{
 		return $this->check(function ($r, $ctx) use ($expected) {
@@ -360,7 +398,9 @@ final class Edit
 		return ($this->source !== null ? $this->source . ':' : '') . ($this->recordType ?? '???') . '-' . $this->scope . $this->number;
 	}
 
-	/** The id without the source prefix ("SPU-F13"). */
+	/**
+	 * The id without the source prefix ("SPU-F13").
+	 */
 	public function getSpecId(): string
 	{
 		return ($this->recordType ?? '???') . '-' . $this->scope . $this->number;
@@ -389,7 +429,9 @@ final class Edit
 	{
 		return $this->recordType;
 	}
-	/** @return int[] */
+	/**
+	 * @return int[]
+	 */
 	public function getSocieties(): array
 	{
 		return $this->societies;

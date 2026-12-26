@@ -21,7 +21,9 @@ use Cwrphp\Validation\Support\Territories;
  */
 final class TheMlcProfile extends SocietyProfile
 {
-	/** Territories whose inclusion on a collection record translates to a claim at The MLC. */
+	/**
+	 * Territories whose inclusion on a collection record translates to a claim at The MLC.
+	 */
 	public const ACCEPTED_TERRITORIES = [840, 2136, 2101, 2102, 2104, 2126, 2129];
 
 	public const MAX_TRANSACTIONS_PER_FILE = 10000;

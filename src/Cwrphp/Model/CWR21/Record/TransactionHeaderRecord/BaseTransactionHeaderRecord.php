@@ -38,8 +38,6 @@ abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\CWR21\Record\Ba
 
 	/**
 	 * Detail records of one type, in file order.
-	 *
-	 * @return array
 	 */
 	public function getDetailRecordsOfType(string ...$types): array
 	{

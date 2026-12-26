@@ -43,7 +43,9 @@ final class FixtureRoundTripTest extends TestCase
 		return array_values(array_filter(array_map('rtrim', preg_split('/\r\n|\n|\r/', $text)), fn($l) => $l !== ''));
 	}
 
-	/** @dataProvider fixtures */
+	/**
+	 * @dataProvider fixtures
+	 */
 	public function testRoundTrip(?string $path): void
 	{
 		if ($path === null) {

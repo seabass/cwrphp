@@ -21,7 +21,9 @@ final class PWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 
-	/** The SWR (or, invalidly, OWR) this PWR follows */
+	/**
+	 * The SWR (or, invalidly, OWR) this PWR follows
+	 */
 	private $Writer;
 
 	public function __construct(

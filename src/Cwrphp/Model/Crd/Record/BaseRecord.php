@@ -23,16 +23,22 @@ abstract class BaseRecord extends Model
 	protected $HeaderType; // [ControlRecord, TransactionHeaderRecord, DetailRecord]
 	protected $RecordType; // [HDR, GRH, GRT, TRL, SDN, MWN, ...]
 
-	/** The transaction this record belongs to (null for control records). */
+	/**
+	 * The transaction this record belongs to (null for control records).
+	 */
 	protected $TransactionGroup = null;
 
 	public const HEADER_TYPE_CONTROL_RECORD = "ControlRecord"; // one of [HDR, GRH, GRT, TRL]
 	public const HEADER_TYPE_TRANSACTION_HEADER_RECORD = "TransactionHeaderRecord";
 	public const HEADER_TYPE_DETAIL_RECORD = "DetailRecord";
 
-	/** Decimals tag of a field whose implied decimals are SDN-11 (amount decimal places). */
+	/**
+	 * Decimals tag of a field whose implied decimals are SDN-11 (amount decimal places).
+	 */
 	public const DECIMALS_AMOUNT = 'amount';
-	/** Decimals tag of a field whose implied decimals are SDN-12 (percentage decimal places). */
+	/**
+	 * Decimals tag of a field whose implied decimals are SDN-12 (percentage decimal places).
+	 */
 	public const DECIMALS_PERCENTAGE = 'percentage';
 
 	public function __construct($RecordType)
@@ -66,13 +72,17 @@ abstract class BaseRecord extends Model
 		return $this->TransactionGroup;
 	}
 
-	/** The transaction header record (SDN, MWN, ...) this record belongs to, or null for control records. */
+	/**
+	 * The transaction header record (SDN, MWN, ...) this record belongs to, or null for control records.
+	 */
 	public function getTransactionHeader()
 	{
 		return $this->TransactionGroup ? $this->TransactionGroup->getTransaction() : null;
 	}
 
-	/** The transmission this record belongs to, or null when detached. */
+	/**
+	 * The transmission this record belongs to, or null when detached.
+	 */
 	public function getTransmission()
 	{
 		if ($this->TransactionGroup) {
@@ -140,7 +150,9 @@ abstract class BaseRecord extends Model
 	 * ==============================================
 	 */
 
-	/** Field and record level edits of this record (CRD specification numbering). */
+	/**
+	 * Field and record level edits of this record (CRD specification numbering).
+	 */
 	public function edits(): array
 	{
 		return \Cwrphp\Validation\Crd\CrdEdits::editsFor($this);
@@ -238,7 +250,9 @@ abstract class BaseRecord extends Model
 		return $this;
 	}
 
-	/** The signed decimal value of an amount/sign pair, or null when the amount is empty. */
+	/**
+	 * The signed decimal value of an amount/sign pair, or null when the amount is empty.
+	 */
 	public function getSignedDecimal(string $amountKey, string $signKey): ?BigDecimal
 	{
 		$amount = $this->getDecimal($amountKey);

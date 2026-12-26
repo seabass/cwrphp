@@ -4,6 +4,4 @@ declare(strict_types=1);
 
 namespace Cwrphp\Model\CRD22\Record\TransactionHeaderRecord;
 
-abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\Crd\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord
-{
-}
+abstract class BaseTransactionHeaderRecord extends \Cwrphp\Model\Crd\Record\TransactionHeaderRecord\BaseTransactionHeaderRecord {}

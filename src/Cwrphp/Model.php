@@ -148,7 +148,9 @@ abstract class Model extends Root
 		return isset($this->_data[self::MODEL_TYPE_FIELD][$key]);
 	}
 
-	/** @return array<string, DataElement> */
+	/**
+	 * @return array<string, DataElement>
+	 */
 	public function getFields(): array
 	{
 		return $this->_data[self::MODEL_TYPE_FIELD];

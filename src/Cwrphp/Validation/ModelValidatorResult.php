@@ -35,7 +35,9 @@ class ModelValidatorResult
 		return $this->violation;
 	}
 
-	/** True when the edit passed (unverifiable edits count as passed). */
+	/**
+	 * True when the edit passed (unverifiable edits count as passed).
+	 */
 	public function getValidationResult(): bool
 	{
 		return $this->violation === null || $this->violation->isUnverifiable();

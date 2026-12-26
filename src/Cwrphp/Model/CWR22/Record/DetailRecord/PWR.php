@@ -21,7 +21,9 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 {
 	use PrefixHeader;
 
-	/** The SWR or OWR this PWR follows */
+	/**
+	 * The SWR or OWR this PWR follows
+	 */
 	private $Writer;
 
 	public function __construct(
@@ -180,7 +182,9 @@ final class PWR extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 		$this->field('PublisherSequenceNumber')->setValue($value);
 		return $this;
 	}
-	/** Rev3: whether the publisher has relinquished its rights for this writer. */
+	/**
+	 * Rev3: whether the publisher has relinquished its rights for this writer.
+	 */
 	public function setRelinquishmentIndicator($value = null)
 	{
 		$this->field('RelinquishmentIndicator')->setValue($value);

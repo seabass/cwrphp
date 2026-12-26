@@ -15,7 +15,9 @@ use Cwrphp\Validation\ValidationContext;
  */
 final class CrdFileEdits
 {
-	/** @return Edit[] */
+	/**
+	 * @return Edit[]
+	 */
 	public static function fileEdits(): array
 	{
 		return array_map(fn(Edit $e) => $e->forRecordType('FILE'), [

@@ -15,7 +15,9 @@ final class Transmission extends \Cwrphp\Model\Transmission
 	public $SendingEntity;
 	public $ReceivingEntity;
 
-	/** CWR version this model implements. */
+	/**
+	 * CWR version this model implements.
+	 */
 	public const CWR_VERSION = 2.2;
 
 	/**
@@ -25,7 +27,9 @@ final class Transmission extends \Cwrphp\Model\Transmission
 	 */
 	public const REVISIONS = [0, 1, 2, 3];
 
-	/** First revision with the Rev3 changes (CWR19-1070R3). */
+	/**
+	 * First revision with the Rev3 changes (CWR19-1070R3).
+	 */
 	public const REVISION_3 = 3;
 
 	public function getCwrVersion(): float
@@ -62,7 +66,9 @@ final class Transmission extends \Cwrphp\Model\Transmission
 		return $this;
 	}
 
-	/** Whether this file follows CWR 2.2 Revision 3 or later. */
+	/**
+	 * Whether this file follows CWR 2.2 Revision 3 or later.
+	 */
 	public function isRevision3(): bool
 	{
 		$revision = $this->getFileRevision();

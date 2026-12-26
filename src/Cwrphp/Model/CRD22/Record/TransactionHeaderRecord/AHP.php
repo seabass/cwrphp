@@ -16,7 +16,9 @@ final class AHP extends BaseTransactionHeaderRecord
 {
 	use CrdPrefixHeader;
 
-	/** Detail record types this transaction may contain, in no particular order. */
+	/**
+	 * Detail record types this transaction may contain, in no particular order.
+	 */
 	public const DETAIL_RECORD_TYPES = [];
 
 	public function __construct(TransactionGroup $TransactionGroup)

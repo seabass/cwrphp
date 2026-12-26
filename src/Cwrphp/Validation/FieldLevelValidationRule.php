@@ -60,7 +60,9 @@ class FieldLevelValidationRule
 		return $this->edit->getDescription();
 	}
 
-	/** The field's on-file text, trimmed; null for record level edits. */
+	/**
+	 * The field's on-file text, trimmed; null for record level edits.
+	 */
 	public function getFormattedValue(): ?string
 	{
 		$key = $this->edit->getFieldKey();
@@ -71,7 +73,9 @@ class FieldLevelValidationRule
 		return $field ? trim($field->getFormattedValue()) : null;
 	}
 
-	/** @return array{0: bool, 1: string[]} */
+	/**
+	 * @return array{0: bool, 1: string[]}
+	 */
 	public function validate(?ValidationContext $ctx = null): array
 	{
 		$violation = $this->edit->evaluate($this->Record, $ctx ?? new ValidationContext());

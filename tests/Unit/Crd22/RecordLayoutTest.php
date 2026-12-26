@@ -13,7 +13,9 @@ use Cwrphp\Tests\Support\ExampleCrdTransmissionBuilder;
  */
 final class RecordLayoutTest extends TestCase
 {
-	/** Record length per record format table (last field start + size - 1). */
+	/**
+	 * Record length per record format table (last field start + size - 1).
+	 */
 	private const RECORD_LENGTHS = [
 		'HDR' => 139, 'GRH' => 28, 'GRT' => 37, 'TRL' => 24,
 		'SDN' => 122, 'CCR' => 34, 'TDI' => 511, 'ESI' => 111, 'IPI' => 177, 'API' => 567, 'RPI' => 252,
@@ -22,7 +24,9 @@ final class RecordLayoutTest extends TestCase
 		'AHP' => 221, 'SIN' => 25, 'SID' => 605, 'RGT' => 149, 'ACK' => 109, 'SPW' => 44, 'UPA' => 368,
 	];
 
-	/** Spot checks of positions that are easy to get wrong (record => field => [start, size]). */
+	/**
+	 * Spot checks of positions that are easy to get wrong (record => field => [start, size]).
+	 */
 	private const FIELD_POSITIONS = [
 		'HDR' => ['OriginalFile' => [102, 27], 'SenderIPNameNumber' => [129, 11]],
 		'SDN' => ['AmountDecimalPlaces' => [113, 1], 'PercentageDecimalPlaces' => [114, 1], 'VersionNumber' => [115, 5], 'RemittanceCurrency' => [120, 3]],
@@ -59,7 +63,9 @@ final class RecordLayoutTest extends TestCase
 		$this->assertCount(count(self::RECORD_LENGTHS), self::$records);
 	}
 
-	/** @dataProvider recordTypes */
+	/**
+	 * @dataProvider recordTypes
+	 */
 	public function testFieldsDoNotOverlapAndCoverTheRecord(string $type): void
 	{
 		$fields = array_values(self::$records[$type]->_data[Model::MODEL_TYPE_FIELD]);
@@ -74,7 +80,9 @@ final class RecordLayoutTest extends TestCase
 		$this->assertSame(self::RECORD_LENGTHS[$type], $expectedNext - 1, "{$type}: record length");
 	}
 
-	/** @dataProvider recordTypes */
+	/**
+	 * @dataProvider recordTypes
+	 */
 	public function testFormattedLineHasTheRecordLength(string $type): void
 	{
 		$line = self::$records[$type]->getFormattedText();

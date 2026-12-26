@@ -41,8 +41,16 @@ $fi->parseFilename(basename($path));
 $T = $fi->parseString(file_get_contents($path));
 
 $climate->border();
-$climate->out(sprintf('%s (CWR %.1f) from %s %s: %d groups, %d transactions, %d records',
-	basename($path), $T->getCwrVersion(), $T->getSenderType(), $T->getSenderName(), $T->countGroups(), $T->countTransactions(), $T->countRecords()));
+$climate->out(sprintf(
+	'%s (CWR %.1f) from %s %s: %d groups, %d transactions, %d records',
+	basename($path),
+	$T->getCwrVersion(),
+	$T->getSenderType(),
+	$T->getSenderName(),
+	$T->countGroups(),
+	$T->countTransactions(),
+	$T->countRecords(),
+));
 $climate->border();
 
 foreach ($T->__getStructure('Groups') as $group) {
@@ -52,8 +60,14 @@ foreach ($T->__getStructure('Groups') as $group) {
 			continue; // accepted: nothing to report
 		}
 		$work = $ack->getEmbeddedTransaction();
-		$climate->out(sprintf('%s  %-40s %s  submitter # %s  processed %s',
-			$ack->getTransactionStatus(), $ack->getCreationTitle(), $work ? $work->getRecordType() : '-', $ack->getSubmitterCreationNumber(), $ack->getProcessingDate()->format('Y-m-d')));
+		$climate->out(sprintf(
+			'%s  %-40s %s  submitter # %s  processed %s',
+			$ack->getTransactionStatus(),
+			$ack->getCreationTitle(),
+			$work ? $work->getRecordType() : '-',
+			$ack->getSubmitterCreationNumber(),
+			$ack->getProcessingDate()->format('Y-m-d'),
+		));
 		foreach ($tg->getDetailRecordsOfType('MSG') as $msg) {
 			$climate->out(sprintf('      %s %s %s: %s', $msg->getOriginalRecordType(), $msg->getMessageLevel(), $msg->getValidationNumber(), $msg->getMessageText()));
 		}

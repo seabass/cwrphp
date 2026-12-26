@@ -10,10 +10,14 @@ namespace Cwrphp\Validation\Support;
  */
 final class CharacterSets
 {
-	/** Titles: printable ASCII except lower case; typographic extras are not allowed. */
+	/**
+	 * Titles: printable ASCII except lower case; typographic extras are not allowed.
+	 */
 	public const TITLES = "/^[ !\"#$%&'()*+,\\-.\\/0-9:;<=>?@A-Z\\[\\\\\\]^_`{}~]*$/";
 
-	/** Names: letters, digits and a small set of punctuation. */
+	/**
+	 * Names: letters, digits and a small set of punctuation.
+	 */
 	public const NAMES = "/^[ !#$%&'()+,\\-.\\/0-9?@A-Z`]*$/";
 
 	public static function isValidTitle(?string $text): bool

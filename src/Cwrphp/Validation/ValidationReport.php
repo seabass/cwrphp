@@ -9,9 +9,13 @@ namespace Cwrphp\Validation;
  */
 final class ValidationReport implements \Countable, \IteratorAggregate, \JsonSerializable
 {
-	/** @var Violation[] */
+	/**
+	 * @var Violation[]
+	 */
 	private array $violations = [];
-	/** @var Violation[] */
+	/**
+	 * @var Violation[]
+	 */
 	private array $unverifiable = [];
 	private int $editsEvaluated = 0;
 
@@ -43,7 +47,9 @@ final class ValidationReport implements \Countable, \IteratorAggregate, \JsonSer
 		return $this;
 	}
 
-	/** No violation at a rejecting level (ER, GR, TR, RR). FR violations are allowed. */
+	/**
+	 * No violation at a rejecting level (ER, GR, TR, RR). FR violations are allowed.
+	 */
 	public function isValid(): bool
 	{
 		foreach ($this->violations as $v) {
@@ -59,7 +65,9 @@ final class ValidationReport implements \Countable, \IteratorAggregate, \JsonSer
 		return $this->violations === [];
 	}
 
-	/** @return Violation[] */
+	/**
+	 * @return Violation[]
+	 */
 	public function getViolations(?string $level = null): array
 	{
 		if ($level === null) {
@@ -68,25 +76,33 @@ final class ValidationReport implements \Countable, \IteratorAggregate, \JsonSer
 		return array_values(array_filter($this->violations, fn(Violation $v) => $v->getLevel() === $level));
 	}
 
-	/** @return Violation[] rejecting violations only (ER, GR, TR, RR) */
+	/**
+	 * @return Violation[] rejecting violations only (ER, GR, TR, RR)
+	 */
 	public function getRejections(): array
 	{
 		return array_values(array_filter($this->violations, fn(Violation $v) => $v->isRejecting()));
 	}
 
-	/** @return Violation[] FR violations (field replaced by default) */
+	/**
+	 * @return Violation[] FR violations (field replaced by default)
+	 */
 	public function getFieldRejections(): array
 	{
 		return $this->getViolations(Level::FR);
 	}
 
-	/** @return Violation[] edits that need external data to verify */
+	/**
+	 * @return Violation[] edits that need external data to verify
+	 */
 	public function getUnverifiable(): array
 	{
 		return $this->unverifiable;
 	}
 
-	/** @return Violation[] violations whose subject is the given record/model */
+	/**
+	 * @return Violation[] violations whose subject is the given record/model
+	 */
 	public function forSubject($subject): array
 	{
 		return array_values(array_filter($this->violations, fn(Violation $v) => $v->getSubject() === $subject));
@@ -113,7 +129,9 @@ final class ValidationReport implements \Countable, \IteratorAggregate, \JsonSer
 		return $this->editsEvaluated;
 	}
 
-	/** @return array<string, int> violations per level */
+	/**
+	 * @return array<string, int> violations per level
+	 */
 	public function getCounts(): array
 	{
 		$counts = array_fill_keys(Level::ALL, 0);

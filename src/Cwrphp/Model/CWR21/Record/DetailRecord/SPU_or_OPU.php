@@ -518,9 +518,13 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return $this->getRecordType() === 'OPU';
 	}
 
-	/** Publisher types that may carry ownership shares. */
+	/**
+	 * Publisher types that may carry ownership shares.
+	 */
 	public const OWNING_PUBLISHER_TYPES = ['E', 'AQ'];
-	/** Publisher types that start a chain. */
+	/**
+	 * Publisher types that start a chain.
+	 */
 	public const CHAIN_START_TYPES = ['E', 'PA'];
 
 	/**
@@ -540,7 +544,9 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		));
 	}
 
-	/** The first record of this record's chain (its original publisher / income participant). */
+	/**
+	 * The first record of this record's chain (its original publisher / income participant).
+	 */
 	public function getChainStart(): SPU_or_OPU
 	{
 		$chain = $this->getChainRecords();
@@ -552,7 +558,9 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return $this->getChainStart() === $this;
 	}
 
-	/** SPU/OPU records of this transaction that precede this one, in file order. */
+	/**
+	 * SPU/OPU records of this transaction that precede this one, in file order.
+	 */
 	public function getPrecedingPublishers(): array
 	{
 		if (!$this->TransactionGroup) {
@@ -568,20 +576,26 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return $preceding;
 	}
 
-	/** @return \Cwrphp\Model\CWR21\Record\DetailRecord\SPT[] */
+	/**
+	 * @return \Cwrphp\Model\CWR21\Record\DetailRecord\SPT[]
+	 */
 	public function getSPTRecords(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['SPTRecords']->getArrayCopy();
 	}
 
 
-	/** Territory records (SPT) in file order. OPU chains carry no territory records in CWR 2.1 (record edit 7). */
+	/**
+	 * Territory records (SPT) in file order. OPU chains carry no territory records in CWR 2.1 (record edit 7).
+	 */
 	public function getTerritoryRecords(): array
 	{
 		return $this->isSPU() ? $this->getSPTRecords() : [];
 	}
 
-	/** Whether any territory record carries a collection share greater than zero. */
+	/**
+	 * Whether any territory record carries a collection share greater than zero.
+	 */
 	public function hasCollectionShares(): bool
 	{
 		foreach ($this->getTerritoryRecords() as $t) {
@@ -597,7 +611,9 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return (int) $this->getPROwnershipShare() > 0 || (int) $this->getMROwnershipShare() > 0 || (int) $this->getSROwnershipShare() > 0;
 	}
 
-	/** Society codes (PR, MR, SR) this publisher is affiliated with. */
+	/**
+	 * Society codes (PR, MR, SR) this publisher is affiliated with.
+	 */
 	public function getAffiliations(): array
 	{
 		return array_values(array_filter([
@@ -619,7 +635,9 @@ abstract class SPU_or_OPU extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 	 * ==============================================
 	 */
 
-	/** Characters allowed in names per the CIS character set ("Names" section). */
+	/**
+	 * Characters allowed in names per the CIS character set ("Names" section).
+	 */
 	private const NAME_CHARACTERS = "/^[ !#$%&'()+\\-.\\/0-9?@A-Z`,]*$/";
 
 	public function edits(): array

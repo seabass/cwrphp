@@ -18,19 +18,33 @@ final class CrdIndex
 {
 	private ?Transmission $transmission;
 
-	/** @var array<string, array<string, int>> kind => normalised identifier => number of declarations */
+	/**
+	 * @var array<string, array<string, int>> kind => normalised identifier => number of declarations
+	 */
 	private array $declared = ['ESI' => [], 'IPI' => [], 'API' => [], 'RPI' => [], 'CCR' => []];
-	/** @var array<string, array<string, true>> kind => normalised identifier => referenced */
+	/**
+	 * @var array<string, array<string, true>> kind => normalised identifier => referenced
+	 */
 	private array $referenced = ['ESI' => [], 'IPI' => [], 'API' => [], 'RPI' => []];
-	/** @var array<string, true> currencies used by amount-carrying records (upper case) */
+	/**
+	 * @var array<string, true> currencies used by amount-carrying records (upper case)
+	 */
 	private array $currencies = [];
-	/** @var array<string, int> normalised work identifier + composite identifier => occurrences */
+	/**
+	 * @var array<string, int> normalised work identifier + composite identifier => occurrences
+	 */
 	private array $works = [];
-	/** @var array<string, int> normalised reference identifiers (rule C) => occurrences */
+	/**
+	 * @var array<string, int> normalised reference identifiers (rule C) => occurrences
+	 */
 	private array $references = [];
-	/** @var array<string, int> record type => count across the file */
+	/**
+	 * @var array<string, int> record type => count across the file
+	 */
 	private array $recordCounts = [];
-	/** @var string[] transaction types of the groups in file order */
+	/**
+	 * @var string[] transaction types of the groups in file order
+	 */
 	private array $groupTypes = [];
 
 	public static function for(ValidationContext $ctx): self
@@ -190,38 +204,50 @@ final class CrdIndex
 
 	// --- queries
 
-	/** Whether an identifier was declared by a record of that kind (ESI, IPI, API, RPI, CCR). */
+	/**
+	 * Whether an identifier was declared by a record of that kind (ESI, IPI, API, RPI, CCR).
+	 */
 	public function isDeclared(string $kind, $id): bool
 	{
 		return isset($this->declared[$kind][Transmission::normaliseIdentifier($id)]);
 	}
 
-	/** Number of records declaring the identifier (duplicates when > 1). */
+	/**
+	 * Number of records declaring the identifier (duplicates when > 1).
+	 */
 	public function declarations(string $kind, $id): int
 	{
 		return $this->declared[$kind][Transmission::normaliseIdentifier($id)] ?? 0;
 	}
 
-	/** Whether an identifier declared in the SDN group is used by at least one record. */
+	/**
+	 * Whether an identifier declared in the SDN group is used by at least one record.
+	 */
 	public function isReferenced(string $kind, $id): bool
 	{
 		return isset($this->referenced[$kind][Transmission::normaliseIdentifier($id)]);
 	}
 
-	/** Currencies used by amount-carrying records, upper case, without the SDN remittance currency. */
+	/**
+	 * Currencies used by amount-carrying records, upper case, without the SDN remittance currency.
+	 */
 	public function currenciesOtherThan(?string $remittance): array
 	{
 		$remittance = strtoupper(trim((string) $remittance));
 		return array_values(array_filter(array_keys($this->currencies), fn($c) => $c !== $remittance));
 	}
 
-	/** How often a work (society work identifier + composite identifier) occurs as an MWN. */
+	/**
+	 * How often a work (society work identifier + composite identifier) occurs as an MWN.
+	 */
 	public function workOccurrences($workId, $compositeId): int
 	{
 		return $this->works[Transmission::normaliseIdentifier($workId) . '|' . Transmission::normaliseIdentifier($compositeId)] ?? 0;
 	}
 
-	/** How often a reference identifier (rule C) is used in the file. */
+	/**
+	 * How often a reference identifier (rule C) is used in the file.
+	 */
 	public function referenceOccurrences($id): int
 	{
 		return $this->references[Transmission::normaliseIdentifier($id)] ?? 0;
@@ -232,7 +258,9 @@ final class CrdIndex
 		return $this->recordCounts[$type] ?? 0;
 	}
 
-	/** @return string[] group transaction types in file order */
+	/**
+	 * @return string[] group transaction types in file order
+	 */
 	public function getGroupTypes(): array
 	{
 		return $this->groupTypes;

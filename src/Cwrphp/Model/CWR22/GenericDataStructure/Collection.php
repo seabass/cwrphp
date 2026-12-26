@@ -14,6 +14,4 @@ namespace Cwrphp\Model\CWR22\GenericDataStructure;
 /**
  * Kept for backwards compatibility; the implementation lives in \Cwrphp\Model\Collection.
  */
-class Collection extends \Cwrphp\Model\Collection
-{
-}
+class Collection extends \Cwrphp\Model\Collection {}

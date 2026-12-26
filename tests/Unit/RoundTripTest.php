@@ -44,7 +44,9 @@ final class RoundTripTest extends TestCase
 		return array_values(array_filter($lines, fn($l) => $l !== ''));
 	}
 
-	/** @dataProvider fixtures */
+	/**
+	 * @dataProvider fixtures
+	 */
 	public function testRoundTrip(string $path): void
 	{
 		$Transmission = $this->parseFile($path);

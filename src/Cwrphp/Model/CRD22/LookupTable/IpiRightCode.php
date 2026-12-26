@@ -45,7 +45,9 @@ class IpiRightCode extends \Cwrphp\Model\BaseLookupTable
 		]);
 	}
 
-	/** Right codes belonging to a type of right category (PER, MEC, SYN); BOT returns PER and MEC. */
+	/**
+	 * Right codes belonging to a type of right category (PER, MEC, SYN); BOT returns PER and MEC.
+	 */
 	public function codesForCategory(string $category): array
 	{
 		$category = strtoupper($category);

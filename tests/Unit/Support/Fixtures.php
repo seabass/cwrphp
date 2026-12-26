@@ -15,13 +15,17 @@ use PHPUnit\Framework\Assert;
  */
 final class Fixtures
 {
-	/** Public fixture folder, with trailing slash. */
+	/**
+	 * Public fixture folder, with trailing slash.
+	 */
 	public static function publicDir(): string
 	{
 		return dirname(__DIR__, 2) . '/fixtures/';
 	}
 
-	/** Private fixture folder, with trailing slash, or null when no private checkout is available. */
+	/**
+	 * Private fixture folder, with trailing slash, or null when no private checkout is available.
+	 */
 	public static function privateDir(): ?string
 	{
 		$root = getenv('CWRPHP_PRIVATE_DIR') ?: dirname(__DIR__, 3) . '/private';
@@ -29,7 +33,9 @@ final class Fixtures
 		return is_dir($dir) ? $dir : null;
 	}
 
-	/** Full path of a fixture (public first, then private), or null when it is in neither. */
+	/**
+	 * Full path of a fixture (public first, then private), or null when it is in neither.
+	 */
 	public static function path(string $relative): ?string
 	{
 		foreach ([self::publicDir(), self::privateDir()] as $dir) {
@@ -40,7 +46,9 @@ final class Fixtures
 		return null;
 	}
 
-	/** Full path of a fixture; skips the calling test when the fixture is not available. */
+	/**
+	 * Full path of a fixture; skips the calling test when the fixture is not available.
+	 */
 	public static function require(string $relative): string
 	{
 		$path = self::path($relative);
@@ -50,7 +58,9 @@ final class Fixtures
 		return $path;
 	}
 
-	/** Full path of a fixture directory (public first, then private), or null. */
+	/**
+	 * Full path of a fixture directory (public first, then private), or null.
+	 */
 	public static function dir(string $relative): ?string
 	{
 		foreach ([self::publicDir(), self::privateDir()] as $dir) {
@@ -77,7 +87,9 @@ final class Fixtures
 		return $files;
 	}
 
-	/** The expected output for a fixture file name, or null when there is none. */
+	/**
+	 * The expected output for a fixture file name, or null when there is none.
+	 */
 	public static function expected(string $filename): ?string
 	{
 		return self::path('expected/' . $filename);

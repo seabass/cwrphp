@@ -15,31 +15,49 @@ use Cwrphp\Validation\Profile\SocietyProfile;
  */
 final class ValidationContext
 {
-	/** @var int[] CISAC society codes the file is being validated for */
+	/**
+	 * @var int[] CISAC society codes the file is being validated for
+	 */
 	private array $receivingSocieties = [];
 
 	private $transmission = null;
 
-	/** @var array<string, true> suppressed edit ids ("SPU-F13") or bare numbers ("13") */
+	/**
+	 * @var array<string, true> suppressed edit ids ("SPU-F13") or bare numbers ("13")
+	 */
 	private array $suppressed = [];
 
-	/** @var array<string, Edit[]> extra edits per record type ("*" = every record) */
+	/**
+	 * @var array<string, Edit[]> extra edits per record type ("*" = every record)
+	 */
 	private array $extraEdits = [];
 
-	/** Report edits that cannot be verified locally (IPI database, agreements on file, ...) */
+	/**
+	 * Report edits that cannot be verified locally (IPI database, agreements on file, ...)
+	 */
 	private bool $reportUnverifiable = true;
 
-	/** Evaluate society-specific edits for all societies, regardless of receiver */
+	/**
+	 * Evaluate society-specific edits for all societies, regardless of receiver
+	 */
 	private bool $allSocieties = false;
 
-	/** CWR version of the file being validated (2.1, 2.2); null = unknown, all edits apply */
+	/**
+	 * CWR version of the file being validated (2.1, 2.2); null = unknown, all edits apply
+	 */
 	private ?float $fileVersion = null;
-	/** Revision within the version (HDR Revision, 2.2+); null = unknown */
+	/**
+	 * Revision within the version (HDR Revision, 2.2+); null = unknown
+	 */
 	private ?int $fileRevision = null;
-	/** Exchange format of the file (CWR, later CRD) */
+	/**
+	 * Exchange format of the file (CWR, later CRD)
+	 */
 	private string $format = FormatVersion::CWR;
 
-	/** Society profiles in force; loaded from the registry for the receiving societies unless set explicitly */
+	/**
+	 * Society profiles in force; loaded from the registry for the receiving societies unless set explicitly
+	 */
 	private ?array $profiles = null;
 	private ?ProfileRegistry $profileRegistry = null;
 
@@ -67,7 +85,9 @@ final class ValidationContext
 		return $this;
 	}
 
-	/** Format, version and revision from the transmission: CRD transmissions know theirs, CWR files declare them in HDR/GRH. */
+	/**
+	 * Format, version and revision from the transmission: CRD transmissions know theirs, CWR files declare them in HDR/GRH.
+	 */
 	private function detectFormat($transmission): void
 	{
 		if ($transmission instanceof \Cwrphp\Model\Crd\Structure\Transmission) {
@@ -80,10 +100,14 @@ final class ValidationContext
 		$this->fileRevision = self::detectFileRevision($transmission);
 	}
 
-	/** @var array<string, mixed> per-validation cache for expensive derived data (reference indexes) */
+	/**
+	 * @var array<string, mixed> per-validation cache for expensive derived data (reference indexes)
+	 */
 	private array $memo = [];
 
-	/** Compute once per transmission and remember the result under $key. */
+	/**
+	 * Compute once per transmission and remember the result under $key.
+	 */
 	public function memo(string $key, callable $compute)
 	{
 		if (!array_key_exists($key, $this->memo)) {
@@ -130,13 +154,17 @@ final class ValidationContext
 		return $this->format;
 	}
 
-	/** Format, version and revision of the file as one value. */
+	/**
+	 * Format, version and revision of the file as one value.
+	 */
 	public function getFormatVersion(): FormatVersion
 	{
 		return new FormatVersion($this->format, $this->fileVersion, $this->fileRevision);
 	}
 
-	/** HDR Revision when the file carries one (CWR 2.2+). */
+	/**
+	 * HDR Revision when the file carries one (CWR 2.2+).
+	 */
 	public static function detectFileRevision($transmission): ?int
 	{
 		if (!$transmission || !method_exists($transmission, '__getRecord')) {
@@ -152,7 +180,9 @@ final class ValidationContext
 
 	// --- society profiles
 
-	/** Use a specific registry (default: the built-in profiles). */
+	/**
+	 * Use a specific registry (default: the built-in profiles).
+	 */
 	public function setProfileRegistry(?ProfileRegistry $registry): self
 	{
 		$this->profileRegistry = $registry;
@@ -165,7 +195,9 @@ final class ValidationContext
 		return $this->profileRegistry ?? ($this->profileRegistry = ProfileRegistry::builtIn());
 	}
 
-	/** Replace the profiles in force (bypasses the registry). */
+	/**
+	 * Replace the profiles in force (bypasses the registry).
+	 */
 	public function setProfiles(SocietyProfile ...$profiles): self
 	{
 		$this->profiles = array_values($profiles);
@@ -179,14 +211,18 @@ final class ValidationContext
 		return $this;
 	}
 
-	/** Disable all society profiles (spec edits only). */
+	/**
+	 * Disable all society profiles (spec edits only).
+	 */
 	public function withoutProfiles(): self
 	{
 		$this->profiles = [];
 		return $this;
 	}
 
-	/** @return SocietyProfile[] */
+	/**
+	 * @return SocietyProfile[]
+	 */
 	public function getProfiles(): array
 	{
 		if ($this->profiles === null) {
@@ -251,13 +287,17 @@ final class ValidationContext
 		return $this;
 	}
 
-	/** @return int[] */
+	/**
+	 * @return int[]
+	 */
 	public function getReceivingSocieties(): array
 	{
 		return $this->receivingSocieties;
 	}
 
-	/** Whether any of the given societies is a receiver of this file. */
+	/**
+	 * Whether any of the given societies is a receiver of this file.
+	 */
 	public function isReceiving(array $societies): bool
 	{
 		if ($this->allSocieties) {
@@ -325,7 +365,9 @@ final class ValidationContext
 		return false;
 	}
 
-	/** Replacement FR default from a profile for a spec edit id, if any. */
+	/**
+	 * Replacement FR default from a profile for a spec edit id, if any.
+	 */
 	public function getDefaultOverride(string $specId)
 	{
 		$fv = $this->getFormatVersion();
@@ -349,7 +391,9 @@ final class ValidationContext
 		return $this;
 	}
 
-	/** @return Edit[] */
+	/**
+	 * @return Edit[]
+	 */
 	public function getExtraEdits(string $recordType): array
 	{
 		$type = strtoupper($recordType);

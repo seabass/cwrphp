@@ -15,7 +15,9 @@ use Cwrphp\Model\Crd\Structure\Transmission;
  */
 trait CrdEditHelpers
 {
-	/** The SDN of the file the record belongs to, or null. */
+	/**
+	 * The SDN of the file the record belongs to, or null.
+	 */
 	protected static function sdnOf($record)
 	{
 		$t = $record->getTransmission();
@@ -29,7 +31,9 @@ trait CrdEditHelpers
 		return $c ? strtoupper(trim((string) $c)) : null;
 	}
 
-	/** True when the field is empty or holds an identifier declared by a record of $kind in the SDN group. */
+	/**
+	 * True when the field is empty or holds an identifier declared by a record of $kind in the SDN group.
+	 */
 	protected static function declared(string $kind, string $fieldKey): callable
 	{
 		return function ($r, ValidationContext $ctx) use ($kind, $fieldKey) {
@@ -47,7 +51,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** Currency code must be ISO 4217 and, when it differs from the SDN currency, have a CCR record. */
+	/**
+	 * Currency code must be ISO 4217 and, when it differs from the SDN currency, have a CCR record.
+	 */
 	protected static function currencyWithRate(string $fieldKey): callable
 	{
 		return function ($r, ValidationContext $ctx) use ($fieldKey) {
@@ -71,7 +77,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** A sign column must be "+" or "-" (when present). */
+	/**
+	 * A sign column must be "+" or "-" (when present).
+	 */
 	protected static function signValid(string $signKey): callable
 	{
 		return function ($r) use ($signKey) {
@@ -80,7 +88,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** A sign column must be present ("+"/"-") when the amount is not zero. */
+	/**
+	 * A sign column must be present ("+"/"-") when the amount is not zero.
+	 */
 	protected static function signRequiredWhenNonZero(string $amountKey, string $signKey): callable
 	{
 		return function ($r) use ($amountKey, $signKey) {
@@ -163,7 +173,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** Sum of fractional and percentage shares of a set of records as a rational number (1 = 100%). */
+	/**
+	 * Sum of fractional and percentage shares of a set of records as a rational number (1 = 100%).
+	 */
 	protected static function shareSum(array $records, int $percentageDecimals, string $numKey, string $denKey, string $pctKey): BigRational
 	{
 		$sum = BigRational::zero();
@@ -180,7 +192,9 @@ trait CrdEditHelpers
 		return $sum;
 	}
 
-	/** Exploitation date/time rules shared by WEP, WEA, WER (3.0 ICC): time only for single instances. */
+	/**
+	 * Exploitation date/time rules shared by WEP, WEA, WER (3.0 ICC): time only for single instances.
+	 */
 	protected static function timeOnlyForInstances(string $aggregationKey, string $timeKey): callable
 	{
 		return function ($r) use ($aggregationKey, $timeKey) {
@@ -194,7 +208,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** Distribution category code must exist in the version of CRD the file follows. */
+	/**
+	 * Distribution category code must exist in the version of CRD the file follows.
+	 */
 	protected static function categoryForVersion(string $fieldKey): callable
 	{
 		return function ($r, ValidationContext $ctx) use ($fieldKey) {
@@ -214,7 +230,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** MDR/MDT sequence number must point at an MDR/MDT earlier in the same transaction (CRD 3.0). */
+	/**
+	 * MDR/MDT sequence number must point at an MDR/MDT earlier in the same transaction (CRD 3.0).
+	 */
 	protected static function sequenceLink(string $fieldKey, string $targetType): callable
 	{
 		return function ($r) use ($fieldKey, $targetType) {
@@ -233,7 +251,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** A record must be preceded by one of the given record types (or the transaction header when listed as "HEADER"). */
+	/**
+	 * A record must be preceded by one of the given record types (or the transaction header when listed as "HEADER").
+	 */
 	protected static function precededBy(string ...$types): callable
 	{
 		return function ($r) use ($types) {
@@ -246,7 +266,9 @@ trait CrdEditHelpers
 		};
 	}
 
-	/** Records of the transaction that follow the given record, in file order. */
+	/**
+	 * Records of the transaction that follow the given record, in file order.
+	 */
 	protected static function recordsAfter($record): array
 	{
 		$out = [];
@@ -261,7 +283,9 @@ trait CrdEditHelpers
 		return $out;
 	}
 
-	/** Whether the recipient of the file is a publisher (SDN-8 holds an 11-digit IPI name number rather than a society code). */
+	/**
+	 * Whether the recipient of the file is a publisher (SDN-8 holds an 11-digit IPI name number rather than a society code).
+	 */
 	protected static function recipientIsPublisher($record): bool
 	{
 		$sdn = self::sdnOf($record);
@@ -269,7 +293,9 @@ trait CrdEditHelpers
 		return is_int($code) && $code > 999;
 	}
 
-	/** Checks a numeric amount field is numeric; the field helpers do not know implied decimals. */
+	/**
+	 * Checks a numeric amount field is numeric; the field helpers do not know implied decimals.
+	 */
 	protected static function numeric(string ...$keys): callable
 	{
 		return function ($r) use ($keys) {

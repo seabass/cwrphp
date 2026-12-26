@@ -23,7 +23,6 @@ use Cwrphp\Exception\StructureException;
  */
 class FileInterface extends \Cwrphp\Root
 {
-
 	private $Transmission;
 
 	private string $FilenameBase = '';
@@ -39,13 +38,19 @@ class FileInterface extends \Cwrphp\Root
 	private ?object $currentGroup = null;
 	private ?object $currentTransactionGroup = null;
 	private ?object $currentTransaction = null;
-	/** Records parsed within the current transaction, in file order (used to find a parent for detail records). */
+	/**
+	 * Records parsed within the current transaction, in file order (used to find a parent for detail records).
+	 */
 	private array $currentTransactionRecords = [];
 	private int $lineNumber = 0;
-	/** @var ParseException[] non-fatal problems collected while parsing (when not in strict mode) */
+	/**
+	 * @var ParseException[] non-fatal problems collected while parsing (when not in strict mode)
+	 */
 	private array $parseErrors = [];
 	private bool $strict = true;
-	/** Set when an older file version is parsed with a newer model */
+	/**
+	 * Set when an older file version is parsed with a newer model
+	 */
 	private ?float $modelVersionFallback = null;
 
 

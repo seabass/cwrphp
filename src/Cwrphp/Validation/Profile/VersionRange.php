@@ -23,7 +23,9 @@ final class VersionRange
 	private ?float $exact = null;
 	private ?float $from = null;
 	private ?float $to = null;
-	/** @var int[] */
+	/**
+	 * @var int[]
+	 */
 	private array $revisions = [];
 
 	public static function any(): self

@@ -55,7 +55,9 @@ class DataElement
 
 	private ?LookupProcessor $LookupTable = null;
 
-	/** Lookup codes that are numeric on file (zero-filled), e.g. society codes, TIS codes */
+	/**
+	 * Lookup codes that are numeric on file (zero-filled), e.g. society codes, TIS codes
+	 */
 	private bool $LookupNumeric = false;
 
 	/**
@@ -182,7 +184,9 @@ class DataElement
 		return $this->SinceRevision;
 	}
 
-	/** Whether a file of this revision (null = unknown) carries the field. */
+	/**
+	 * Whether a file of this revision (null = unknown) carries the field.
+	 */
 	public function existsInRevision(?int $revision): bool
 	{
 		return $this->SinceRevision === null || ($revision !== null && $revision >= $this->SinceRevision);

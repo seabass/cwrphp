@@ -23,10 +23,14 @@ final class Transmission extends \Cwrphp\Model\Crd\Structure\Transmission
 	public const REVISIONS = [0, 1, 2, 3, 4, 5];
 	public const DEFAULT_REVISION = 5;
 
-	/** Every record is padded to the longest record layout of the specification (FEO, 617 characters). */
+	/**
+	 * Every record is padded to the longest record layout of the specification (FEO, 617 characters).
+	 */
 	public const RECORD_LENGTH = 617;
 
-	/** SDN-13 value per revision (section 1.11 / 1.10 "EDI Version Number Domain" of each revision). */
+	/**
+	 * SDN-13 value per revision (section 1.11 / 1.10 "EDI Version Number Domain" of each revision).
+	 */
 	public const VERSION_NUMBERS = [0 => '0300', 1 => '0301', 2 => '03.02', 3 => '03.03', 4 => '03.04', 5 => '03.05'];
 
 	public function getVersionNumber(): string
@@ -44,7 +48,9 @@ final class Transmission extends \Cwrphp\Model\Crd\Structure\Transmission
 		return $this->revision >= 2 ? null : '03.00';
 	}
 
-	/** The revision a file declares through its SDN-13 value, or null when unknown. */
+	/**
+	 * The revision a file declares through its SDN-13 value, or null when unknown.
+	 */
 	public static function revisionForVersionNumber(?string $versionNumber): ?int
 	{
 		$key = array_search(trim((string) $versionNumber), self::VERSION_NUMBERS, true);

@@ -15,7 +15,9 @@ final class Transmission extends \Cwrphp\Model\Transmission
 	public $SendingEntity;
 	public $ReceivingEntity;
 
-	/** CWR version this model implements. */
+	/**
+	 * CWR version this model implements.
+	 */
 	public const CWR_VERSION = 2.1;
 
 	public function getCwrVersion(): float

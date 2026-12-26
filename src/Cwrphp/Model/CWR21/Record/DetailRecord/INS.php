@@ -139,7 +139,9 @@ final class INS extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION (CWR 2.1 Rev8, 5.21 INS)
 	 * ==============================================
 	 */
-	/** @return IND[] */
+	/**
+	 * @return IND[]
+	 */
 	public function getINDRecords(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['INDRecords']->getArrayCopy();

@@ -75,13 +75,17 @@ abstract class Group extends BaseStructure
 		return $this->createTransactionGroup()->getTransaction();
 	}
 
-	/** @return TransactionGroup[] */
+	/**
+	 * @return TransactionGroup[]
+	 */
 	public function getTransactionGroups(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_STRUCTURE]['TransactionGroups']->getArrayCopy();
 	}
 
-	/** Transaction header records of this group, in file order. */
+	/**
+	 * Transaction header records of this group, in file order.
+	 */
 	public function getTransactions(): array
 	{
 		return array_map(fn(TransactionGroup $tg) => $tg->getTransaction(), $this->getTransactionGroups());
@@ -98,7 +102,9 @@ abstract class Group extends BaseStructure
 		return $groups->count() ? $groups->last() : false;
 	}
 
-	/** Physical records in this group: GRH + GRT + every transaction's header and detail records. */
+	/**
+	 * Physical records in this group: GRH + GRT + every transaction's header and detail records.
+	 */
 	public function countRecords()
 	{
 		$total = 2;

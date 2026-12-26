@@ -42,10 +42,10 @@ $loop_through_ModelValidatorResult_list = function ($ModelValidatorResult_list) 
 		$climate->tab()->out(
 			'Rule '
 			. $ModelValidatorResult->getFieldLevelValidationRule()->getRuleNumber()
-			. ' ' 
+			. ' '
 			. '(' . $ModelValidatorResult->getFieldLevelValidationRule()->getErrorLevel() . ')'
 			. ': '
-			. $ModelValidatorResult->getFieldLevelValidationRule()->getDescription()
+			. $ModelValidatorResult->getFieldLevelValidationRule()->getDescription(),
 		);
 
 		$climate->tab()->out(
@@ -61,7 +61,7 @@ $loop_through_ModelValidatorResult_list = function ($ModelValidatorResult_list) 
 
 			$climate->out(
 				//. ($ModelValidatorResult->getValidationResultMessages() ? implode(',', $ModelValidatorResult->getValidationResultMessages()) : null)
-				($ModelValidatorResult->getValidationResultMessages())
+				($ModelValidatorResult->getValidationResultMessages()),
 			);
 		}
 	}

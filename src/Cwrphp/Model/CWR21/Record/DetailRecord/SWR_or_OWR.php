@@ -502,24 +502,34 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return $this->getRecordType() === 'OWR';
 	}
 
-	/** Writer designation codes of creators (as opposed to arrangers, adapters, translators...). */
+	/**
+	 * Writer designation codes of creators (as opposed to arrangers, adapters, translators...).
+	 */
 	public const CREATOR_ROLES = ['C', 'CA', 'A'];
-	/** Writer designation codes that modify an existing work. */
+	/**
+	 * Writer designation codes that modify an existing work.
+	 */
 	public const MODIFIER_ROLES = ['AR', 'AD', 'SR', 'SA', 'TR'];
 
-	/** Territory records (SWT) in file order. OWR records carry no territory records in CWR 2.1. */
+	/**
+	 * Territory records (SWT) in file order. OWR records carry no territory records in CWR 2.1.
+	 */
 	public function getTerritoryRecords(): array
 	{
 		return $this->isSWR() ? $this->getSWTRecords() : [];
 	}
 
-	/** @return SWT[] SWT records attached to this writer, in file order (including stray ones after an OWR). */
+	/**
+	 * @return SWT[] SWT records attached to this writer, in file order (including stray ones after an OWR).
+	 */
 	public function getSWTRecords(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['SWTRecords']->getArrayCopy();
 	}
 
-	/** @return PWR[] */
+	/**
+	 * @return PWR[]
+	 */
 	public function getPWRRecords(): array
 	{
 		return $this->_data[Model::MODEL_TYPE_RECORD]['PWRRecords']->getArrayCopy();
@@ -540,7 +550,9 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		return false;
 	}
 
-	/** Society codes (PR, MR, SR) this writer is affiliated with. */
+	/**
+	 * Society codes (PR, MR, SR) this writer is affiliated with.
+	 */
 	public function getAffiliations(): array
 	{
 		return array_values(array_filter([
@@ -550,7 +562,9 @@ abstract class SWR_or_OWR extends \Cwrphp\Model\CWR21\Record\DetailRecord\BaseDe
 		], fn($s) => is_int($s) && $s > 0));
 	}
 
-	/** All SWR/OWR records of this transaction in file order. */
+	/**
+	 * All SWR/OWR records of this transaction in file order.
+	 */
 	public function getAllWriters(): array
 	{
 		return $this->TransactionGroup ? $this->TransactionGroup->getDetailRecordsOfType('SWR', 'OWR') : [$this];

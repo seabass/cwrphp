@@ -58,13 +58,17 @@ class Formatter
 		return $this;
 	}
 
-	/** Lookup code: same text rules as A. */
+	/**
+	 * Lookup code: same text rules as A.
+	 */
 	public function standardFormat_L(?int $size = null)
 	{
 		return $this->standardFormat_A($size);
 	}
 
-	/** Boolean: Y or N; blank when not set. */
+	/**
+	 * Boolean: Y or N; blank when not set.
+	 */
 	public function standardFormat_B(?int $size = 1)
 	{
 		$v = $this->value;
@@ -80,7 +84,9 @@ class Formatter
 		return $this->truncate($size)->padWhitespace($size);
 	}
 
-	/** Flag: Y, N or U; blank when not set. */
+	/**
+	 * Flag: Y, N or U; blank when not set.
+	 */
 	public function standardFormat_F(?int $size = 1)
 	{
 		$v = $this->value;
@@ -96,7 +102,9 @@ class Formatter
 		return $this->truncate($size)->padWhitespace($size);
 	}
 
-	/** Date: YYYYMMDD, zeros when empty. */
+	/**
+	 * Date: YYYYMMDD, zeros when empty.
+	 */
 	public function standardFormat_D(?int $size = 8)
 	{
 		$v = $this->value;
@@ -110,7 +118,9 @@ class Formatter
 		return $this->truncate($size)->padZero($size);
 	}
 
-	/** Numeric: right-justified, zero-filled. */
+	/**
+	 * Numeric: right-justified, zero-filled.
+	 */
 	public function standardFormat_N(?int $size = null)
 	{
 		$v = $this->value;
@@ -124,7 +134,9 @@ class Formatter
 		return $this->truncateLeft($size)->padZero($size);
 	}
 
-	/** Time or duration: HHMMSS from a number of seconds, zeros when empty. */
+	/**
+	 * Time or duration: HHMMSS from a number of seconds, zeros when empty.
+	 */
 	public function standardFormat_T(?int $size = 6)
 	{
 		$v = $this->value;
@@ -147,7 +159,9 @@ class Formatter
 	// Text transformations
 	// ------------------------------------------------------------------
 
-	/** Replace accented/extended characters by their closest ASCII equivalent. */
+	/**
+	 * Replace accented/extended characters by their closest ASCII equivalent.
+	 */
 	public function transliterate()
 	{
 		if ($this->value !== null && $this->value !== '') {
@@ -209,7 +223,9 @@ class Formatter
 		'–' => '-', '—' => '-', '‐' => '-', '…' => '...', '•' => '*', ' ' => ' ', '€' => 'EUR', '£' => 'GBP',
 	];
 
-	/** Remove anything outside printable ASCII (0x20-0x7E). */
+	/**
+	 * Remove anything outside printable ASCII (0x20-0x7E).
+	 */
 	public function stripNonAscii()
 	{
 		if ($this->value !== null && $this->value !== '') {
@@ -218,7 +234,9 @@ class Formatter
 		return $this;
 	}
 
-	/** @deprecated use stripNonAscii() */
+	/**
+	 * @deprecated use stripNonAscii()
+	 */
 	public function stripSpecialCharacters()
 	{
 		return $this->stripNonAscii();
@@ -261,7 +279,9 @@ class Formatter
 		return $this;
 	}
 
-	/** Keep the first $length characters. */
+	/**
+	 * Keep the first $length characters.
+	 */
 	public function truncate(?int $length = null)
 	{
 		if ($length && $this->value !== null && strlen((string) $this->value) > $length) {
@@ -270,7 +290,9 @@ class Formatter
 		return $this;
 	}
 
-	/** Keep the last $length characters (numeric overflow drops leading digits). */
+	/**
+	 * Keep the last $length characters (numeric overflow drops leading digits).
+	 */
 	public function truncateLeft(?int $length = null)
 	{
 		if ($length && $this->value !== null && strlen((string) $this->value) > $length) {

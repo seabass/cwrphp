@@ -241,7 +241,9 @@ final class MwnDetailEdits
 		];
 	}
 
-	/** Edits shared by WEP, WEA and WER (numbers follow the WEP table; WEA/WER map the same rules). */
+	/**
+	 * Edits shared by WEP, WEA and WER (numbers follow the WEP table; WEA/WER map the same rules).
+	 */
 	private static function exploitationCommon(array $numbers, string $recordType): array
 	{
 		$deductions = ['TaxAmount', 'CommissionAmount', 'SourceSocietyTaxAmount', 'SourceSocietyCommissionAmount'];

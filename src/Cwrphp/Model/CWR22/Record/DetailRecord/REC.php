@@ -382,7 +382,9 @@ final class REC extends \Cwrphp\Model\CWR22\Record\DetailRecord\BaseDetailRecord
 	 * VALIDATION (CWR 2.2 Rev2, 5.21 REC)
 	 * ==============================================
 	 */
-	/** Whether any SPU/SWR in this transaction is affiliated with the given society. */
+	/**
+	 * Whether any SPU/SWR in this transaction is affiliated with the given society.
+	 */
 	private function transactionHasInterest(int $society): bool
 	{
 		if (!$this->TransactionGroup) {

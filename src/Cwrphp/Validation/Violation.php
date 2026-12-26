@@ -32,13 +32,17 @@ final class Violation implements \JsonSerializable
 		return $this->edit;
 	}
 
-	/** The Model the edit was evaluated against: a Record, a TransactionGroup, a Group or the Transmission. */
+	/**
+	 * The Model the edit was evaluated against: a Record, a TransactionGroup, a Group or the Transmission.
+	 */
 	public function getSubject()
 	{
 		return $this->subject;
 	}
 
-	/** The record this violation points at, when the subject is a record. */
+	/**
+	 * The record this violation points at, when the subject is a record.
+	 */
 	public function getRecord()
 	{
 		return $this->subject instanceof \Cwrphp\Model && $this->subject->getModelType() === \Cwrphp\Model::MODEL_TYPE_RECORD && method_exists($this->subject, 'getRecordType') ? $this->subject : null;
@@ -55,7 +59,9 @@ final class Violation implements \JsonSerializable
 		return $this->edit->getFieldKey();
 	}
 
-	/** The offending field value as written on file (trimmed), when applicable. */
+	/**
+	 * The offending field value as written on file (trimmed), when applicable.
+	 */
 	public function getValue(): ?string
 	{
 		return $this->value;
@@ -86,7 +92,9 @@ final class Violation implements \JsonSerializable
 		return $this->kind === self::KIND_VIOLATION && in_array($this->getLevel(), Level::REJECTING, true);
 	}
 
-	/** Record sequence number of the subject record, when known. */
+	/**
+	 * Record sequence number of the subject record, when known.
+	 */
 	public function getRecordSequenceNumber(): ?int
 	{
 		$record = $this->getRecord();

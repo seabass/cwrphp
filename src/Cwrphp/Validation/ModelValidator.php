@@ -28,7 +28,9 @@ class ModelValidator
 	private ValidationContext $context;
 	private TransmissionValidator $validator;
 
-	/** @var ModelValidatorResult[]|null */
+	/**
+	 * @var ModelValidatorResult[]|null
+	 */
 	private ?array $results = null;
 	private ?ValidationReport $report = null;
 
@@ -84,7 +86,9 @@ class ModelValidator
 		return $this->report;
 	}
 
-	/** No rejecting violation (ER/GR/TR/RR). */
+	/**
+	 * No rejecting violation (ER/GR/TR/RR).
+	 */
 	public function isValid(): bool
 	{
 		return $this->getReport()->isValid();

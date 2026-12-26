@@ -12,7 +12,9 @@ abstract class BaseDetailRecord extends \Cwrphp\Model\Crd\Record\BaseRecord
 {
 	use CrdPrefixHeader;
 
-	/** The transaction header (SDN, MWN, SIN, ACK) this detail record belongs to. */
+	/**
+	 * The transaction header (SDN, MWN, SIN, ACK) this detail record belongs to.
+	 */
 	protected $Header;
 
 	public function __construct(string $RecordType, TransactionGroup $TransactionGroup, BaseTransactionHeaderRecord $Header)
@@ -28,7 +30,9 @@ abstract class BaseDetailRecord extends \Cwrphp\Model\Crd\Record\BaseRecord
 		return $this;
 	}
 
-	/** The transaction header record this detail record belongs to. */
+	/**
+	 * The transaction header record this detail record belongs to.
+	 */
 	public function getHeader()
 	{
 		return $this->Header;

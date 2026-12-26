@@ -16,7 +16,9 @@ final class ACK extends BaseTransactionHeaderRecord
 {
 	use CrdPrefixHeader;
 
-	/** Detail record types this transaction may contain, in no particular order. */
+	/**
+	 * Detail record types this transaction may contain, in no particular order.
+	 */
 	public const DETAIL_RECORD_TYPES = ['SPW', 'UPA'];
 
 	public function __construct(TransactionGroup $TransactionGroup)
@@ -80,13 +82,17 @@ final class ACK extends BaseTransactionHeaderRecord
 		return $this->createDetail('UPA');
 	}
 
-	/** @return \Cwrphp\Model\CRD22\Record\DetailRecord\SPW[] */
+	/**
+	 * @return \Cwrphp\Model\CRD22\Record\DetailRecord\SPW[]
+	 */
 	public function getSPWRecords(): array
 	{
 		return $this->getDetailRecordsOfType('SPW');
 	}
 
-	/** @return \Cwrphp\Model\CRD22\Record\DetailRecord\UPA[] */
+	/**
+	 * @return \Cwrphp\Model\CRD22\Record\DetailRecord\UPA[]
+	 */
 	public function getUPARecords(): array
 	{
 		return $this->getDetailRecordsOfType('UPA');

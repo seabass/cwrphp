@@ -120,7 +120,9 @@ final class Identifiers
 		return self::mod3736CheckCharacter($root) === $check;
 	}
 
-	/** A plausible production year: four digits, 1880 to next year. */
+	/**
+	 * A plausible production year: four digits, 1880 to next year.
+	 */
 	public static function isValidYear($year): bool
 	{
 		$y = is_int($year) ? $year : (ctype_digit((string) $year) ? (int) $year : 0);

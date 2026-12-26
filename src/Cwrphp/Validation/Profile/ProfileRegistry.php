@@ -13,9 +13,13 @@ use Cwrphp\Validation\Profile\Societies\TheMlcProfile;
  */
 final class ProfileRegistry
 {
-	/** @var array<int, SocietyProfile> receiver code => profile */
+	/**
+	 * @var array<int, SocietyProfile> receiver code => profile
+	 */
 	private array $byReceiver = [];
-	/** @var SocietyProfile[] */
+	/**
+	 * @var SocietyProfile[]
+	 */
 	private array $profiles = [];
 
 	public static function builtIn(): self
@@ -63,7 +67,9 @@ final class ProfileRegistry
 		return $found;
 	}
 
-	/** @return SocietyProfile[] */
+	/**
+	 * @return SocietyProfile[]
+	 */
 	public function all(): array
 	{
 		return $this->profiles;

@@ -22,7 +22,9 @@ final class Territories
 	public const BRAZIL = 76;
 	public const UNITED_KINGDOM = 826;
 
-	/** @var array<int, int[]> cache: TIS code => country codes */
+	/**
+	 * @var array<int, int[]> cache: TIS code => country codes
+	 */
 	private static array $expanded = [];
 
 	/**

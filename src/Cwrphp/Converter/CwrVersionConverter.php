@@ -41,10 +41,14 @@ use Cwrphp\System\FileInterface;
  */
 final class CwrVersionConverter
 {
-	/** Prefix fields: the target structure numbers its records itself. */
+	/**
+	 * Prefix fields: the target structure numbers its records itself.
+	 */
 	private const SKIP_ALWAYS = ['RecordType', 'TransactionSequenceNumber', 'RecordSequenceNumber'];
 
-	/** Fields the target control records compute (counts, ids, version markers). */
+	/**
+	 * Fields the target control records compute (counts, ids, version markers).
+	 */
 	private const SKIP_BY_TYPE = [
 		'HDR' => ['Version', 'Revision', 'SoftwarePackage', 'SoftwarePackageVersion'],
 		'GRH' => ['TransactionType', 'GroupID', 'VersionNumber'],
@@ -59,13 +63,17 @@ final class CwrVersionConverter
 	 */
 	private const SILENT_DROP = ['PWR' => ['PublisherSequenceNumber'], 'ORN' => ['Filler']];
 
-	/** Fields that carry the same data under another key: direction => record type => source key => target key. */
+	/**
+	 * Fields that carry the same data under another key: direction => record type => source key => target key.
+	 */
 	private const RENAMED = [
 		'2.1>2.2' => ['ORN' => ['VISANCheckDigit' => 'VISANCheckDigit1']],
 		'2.2>2.1' => ['ORN' => ['VISANCheckDigit1' => 'VISANCheckDigit']],
 	];
 
-	/** 2.1 ORN carries the V-ISAN in numeric fields; 2.2 values that are not digits cannot be moved there. */
+	/**
+	 * 2.1 ORN carries the V-ISAN in numeric fields; 2.2 values that are not digits cannot be moved there.
+	 */
 	private const NUMERIC_ONLY_IN_21 = ['ORN' => ['ISAN', 'VISANEpisode', 'VISANVersion', 'VISANCheckDigit1']];
 
 	private ConversionResult $result;
@@ -132,7 +140,9 @@ final class CwrVersionConverter
 		return $result;
 	}
 
-	/** CW150024007_UN.V21.002 -> CW150024007_UN.V22.002 */
+	/**
+	 * CW150024007_UN.V21.002 -> CW150024007_UN.V22.002
+	 */
 	public static function targetFilename(string $filename, float $targetVersion): string
 	{
 		$extension = sprintf('V%d%d', (int) floor($targetVersion), (int) round(($targetVersion - floor($targetVersion)) * 10));

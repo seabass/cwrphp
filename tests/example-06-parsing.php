@@ -83,17 +83,11 @@ exit;
 /*
 $app = new TransmissionApp();
 $app->enableDebugger();
-
 // Link
 $Transmission = $app->Transmission;
 $FileInterface->loadTransmission($Transmission);
-
 $FileInterface->parseFileStream($stream);
 echo $Transmission->getFormattedTextColored();
-
-
-
-
 /**
  * =================================================================
  * Parsing

@@ -6,6 +6,7 @@ use PhpCsFixer\Fixer\ArrayNotation\ArraySyntaxFixer;
 use PhpCsFixer\Fixer\Comment\MultilineCommentOpeningClosingFixer;
 use PhpCsFixer\Fixer\Import\NoUnusedImportsFixer;
 use PhpCsFixer\Fixer\ControlStructure\TrailingCommaInMultilineFixer;
+use PhpCsFixer\Fixer\Whitespace\LineEndingFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
 use Symplify\EasyCodingStandard\ValueObject\Option;
 
@@ -23,6 +24,8 @@ return ECSConfig::configure()
 	])
 
 	->withSkip([
+		// Line endings are git's job (core.autocrlf): checkouts differ per platform
+		LineEndingFixer::class,
 		// Generated lookup tables (see lib/generators; Tis.php is data from the CISAC TIS database)
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/Tis.php',
 		__DIR__ . '/src/Cwrphp/Model/CWR22/LookupTable/SenderID.php',

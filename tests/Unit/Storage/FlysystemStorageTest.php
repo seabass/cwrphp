@@ -31,6 +31,10 @@ final class FlysystemStorageTest extends TestCase
 
 	protected function setUp(): void
 	{
+		// league/flysystem is optional; on PHP 7.4 no release is free of known security advisories
+		if (!class_exists(InMemoryFilesystemAdapter::class)) {
+			$this->markTestSkipped('league/flysystem and league/flysystem-memory are not installed');
+		}
 		$this->filesystem = new Filesystem(new InMemoryFilesystemAdapter());
 		$this->storage = new FlysystemStorage($this->filesystem);
 	}

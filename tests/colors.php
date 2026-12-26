@@ -50,7 +50,6 @@ foreach ($colors as $colorItem) {
 	$bold_method = 'bold_' . $colorItem;
 	$light_method = 'light_' . $colorItem;
 	$bg_method = 'bg_' . $colorItem;
-
 	echo Color::$method() . "Regular {$colorItem}, "
 		. Color::reset()
 		. Color::$bold_method() . "Bold {$colorItem}, "
@@ -64,5 +63,5 @@ foreach ($colors as $colorItem) {
 		. Color::reset()
 		. PHP_EOL;
 }
-*/
+ */
 exit;

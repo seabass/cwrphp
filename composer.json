@@ -36,16 +36,16 @@
         "symfony/polyfill-php80": "^1.27"
     },
     "require-dev": {
-        "league/flysystem": "^2.5 || ^3.0",
-        "league/flysystem-memory": "^2.0 || ^3.0",
+        "league/flysystem": "^3.35.3",
+        "league/flysystem-memory": "^3.0",
         "phpstan/phpstan": "^1.10",
         "phpunit/phpunit": "^9.6.22",
         "rector/rector": "^1.2",
-        "symplify/easy-coding-standard": "^12.1"
+        "symplify/easy-coding-standard": "^12.6.2"
     },
     "suggest": {
         "ext-intl": "Better transliteration of non-Latin names to the CWR character set",
-        "league/flysystem": "Read and write CWR/CRD files on local disk, SFTP, S3, ZIP and other storage (^2.5 || ^3.0)"
+        "league/flysystem": "Read and write CWR/CRD files on local disk, SFTP, S3, ZIP and other storage (^3.35.3, PHP 8.0.2+)"
     },
     "autoload": {
         "psr-4": {

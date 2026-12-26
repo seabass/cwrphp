@@ -21,31 +21,24 @@ abstract class Transmission extends \Cwrphp\Model\BaseStructure
 
 	/*
 	Data Hierarchy:
-
 	TransactionGroup is a wrapper for a single Transaction
-
 	Transmission (Model\Collection)
 		HDR (Model\Record\ControlRecord\HDR)
 		Groups[] (Model\Collection)
-
 			Group (Model\Collection)
 				GroupHeader (Model\Record\ControlRecord\GRT)
 				TransactionGroups[] (Model\Collection)
 					Transaction (Model\Record\TransactionHeader\???)
 						DetailRecords[] (Model\Collection)
 							DetailRecord (Model\Record\DetailRecord\???)
-
 					Transaction (Model\Record\TransactionHeader\???)
 						DetailRecords[] (Model\Collection)
 							DetailRecord (Model\Record\DetailRecord\???)
-
 					...Transaction
 				GroupTrailer (Model\Record\ControlRecord\GRT)
-
 			...Group
 		TRL (Model\Record\ControlRecord\TRL)
-
-	*/
+	 */
 
 
 	public function __construct()

@@ -17,7 +17,8 @@ use League\Flysystem\StorageAttributes;
 
 /**
  * Reads and writes CWR and CRD files on any league/flysystem filesystem (local disk, SFTP, S3,
- * ZIP, in-memory, ...). Requires league/flysystem ^2.5 or ^3.0.
+ * ZIP, in-memory, ...). Use league/flysystem 3.35.3 or later (PHP 8.0.2+): earlier releases, including
+ * every release that runs on PHP 7.4, are affected by CVE-2026-102601.
  *
  *   $storage = new FlysystemStorage(new Filesystem(new LocalFilesystemAdapter('/data/cwr')));
  *   $transmission = $storage->read('incoming/CW250001MTC_000.V22');

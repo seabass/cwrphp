@@ -15,6 +15,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `AGR::setCopyrightNumber()` / `getCopyrightNumber()` (CWR 2.1 and 2.2): AGR has no Copyright Number field, and
   both methods always failed. The field belongs to NWR, which keeps them
 
+### Security
+- Flysystem: use league/flysystem 3.35.3 or later (CVE-2026-102601 affects every earlier release). The
+  suggested and tested version is now ^3.35.3, which needs PHP 8.0.2+; on PHP 7.4 no Flysystem release is
+  free of known advisories, so use `FlysystemStorage` on PHP 8
+
 ### Changed
 - Continuous integration on PHP 7.4 to 8.5 with lowest and highest dependencies, ECS and PHPStan (level 2)
 - Coding standard applied across the code base (docblock layout and spacing only)

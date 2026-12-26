@@ -44,7 +44,8 @@ $ composer require seabass/cwrphp
 Requires PHP 7.4 or later with the `mbstring` and `iconv` extensions. `intl` is optional and
 improves transliteration of non-Latin names to the CWR character set. To read and write files on
 other storage (SFTP, S3, ZIP, ...), also install [Flysystem](https://flysystem.thephpleague.com/)
-2.5 or later:
+3.35.3 or later, which needs PHP 8.0.2+ (every Flysystem release that runs on PHP 7.4 has a known
+security vulnerability):
 
 ``` bash
 $ composer require league/flysystem

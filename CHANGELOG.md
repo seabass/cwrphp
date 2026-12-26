@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-26
+
 ### Fixed
 - `getFormattedTextHtml()` failed on every call (it used a function that does not exist); attribute values are
   now escaped with `htmlspecialchars()`
@@ -85,7 +87,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Removed
 - `lib/tis` (TIS generator script and source spreadsheets; the compiled `Tis.php` table stays)
 
-[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/seabass/cwrphp/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/seabass/cwrphp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/seabass/cwrphp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/seabass/cwrphp/releases/tag/v0.1.0

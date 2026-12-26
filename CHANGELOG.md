@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
+### Changed
+- The Composer package contains only `src/`, `composer.json`, the README, changelog, contributing guide
+  and license: docs, tests, generators and tool configs are excluded (download 23 MB -> 0.6 MB)
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
@@ -54,5 +60,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Removed
 - `lib/tis` (TIS generator script and source spreadsheets; the compiled `Tis.php` table stays)
 
-[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/seabass/cwrphp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/seabass/cwrphp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/seabass/cwrphp/releases/tag/v0.1.0
